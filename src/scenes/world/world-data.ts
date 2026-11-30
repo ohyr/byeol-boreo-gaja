@@ -112,7 +112,7 @@ export const NPCS: readonly NpcDef[] = [
     id: 'horoscope',
     name: '권토끼',
     place: '별자리 운세',
-    route: null,
+    route: '/horoscope',
     model: { file: 'npc-horoscope.glb', position: [-45, 2.5, -156], rotationDeg: [0, 100, 0], scale: 15 },
     mark: { position: [-41.555, 5, -156.6], rotationDeg: [0, 100, 0] },
     lines: [
