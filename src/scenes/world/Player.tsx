@@ -2,8 +2,10 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { CapsuleCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier'
 import { useEffect, useRef } from 'react'
 import { MathUtils, Vector3, type Group } from 'three'
-import { useUiStore } from '@/store/ui'
-import { Avatar, type AvatarMotion } from './Avatar'
+import { scarfColor } from '@/lib/scarf'
+import { useSessionStore } from '@/store/session'
+import { isPaused, useUiStore } from '@/store/ui'
+import { Avatar, type AvatarMotion } from '@/scenes/avatar/Avatar'
 import { angleDelta, intentToWorld, isRunning, moveIntent, useKeyboard, type MoveIntent } from './controls'
 import { playerPosition } from './player-state'
 import { PLAYER } from './world-data'
@@ -45,6 +47,7 @@ export function Player() {
     distance: CAMERA.distance as number,
     boom: CAMERA.distance as number,
   })
+  const scarf = useSessionStore((session) => session.scarf)
   const pressed = useKeyboard()
   const { world, rapier } = useRapier()
   const gl = useThree((three) => three.gl)
@@ -118,7 +121,7 @@ export function Player() {
     const delta = Math.min(rawDelta, 0.1)
     const view = state.current
     const keys = pressed.current
-    const paused = useUiStore.getState().dialogNpc !== null
+    const paused = isPaused(useUiStore.getState())
 
     // --- movement
     const intent = paused ? IDLE : moveIntent(keys)
@@ -174,7 +177,7 @@ export function Player() {
     <RigidBody ref={body} type="kinematicPosition" colliders={false} position={PLAYER.spawn}>
       <CapsuleCollider args={[PLAYER.capsuleHalfHeight, PLAYER.capsuleRadius]} />
       <group ref={avatar} position={[0, -FEET_OFFSET, 0]} rotation={[0, Math.PI, 0]}>
-        <Avatar motion={motion} />
+        <Avatar motion={motion} scarfColor={scarfColor(scarf).hex} />
       </group>
     </RigidBody>
   )

@@ -59,7 +59,8 @@ export function useKeyboard(): RefObject<Set<string>> {
   useEffect(() => {
     const keys = pressed.current
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!HANDLED.has(event.code) || isTyping(event.target)) return
+      // defaultPrevented: an open menu or dialog already used this key (arrow keys in a menu, say).
+      if (!HANDLED.has(event.code) || event.defaultPrevented || isTyping(event.target)) return
       // Arrow keys and space would otherwise scroll the page or press the focused button.
       if (event.code.startsWith('Arrow') || event.code === 'Space') event.preventDefault()
       keys.add(event.code)

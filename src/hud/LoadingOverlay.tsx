@@ -1,4 +1,5 @@
 import { useProgress } from '@react-three/drei'
+import { FACT_OF_THE_VISIT } from '@/data/space-facts'
 import { cn } from '@/lib/utils'
 import { useUiStore } from '@/store/ui'
 
@@ -22,6 +23,10 @@ export function LoadingOverlay() {
         <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${progress}%` }} />
       </div>
       <p className="text-sm text-muted-foreground">월드를 불러오는 중… {Math.round(progress)}%</p>
+      <p className="max-w-sm px-6 text-center text-sm text-foreground/80">
+        <span className="mr-1.5 font-semibold text-primary">알고 있나요?</span>
+        {FACT_OF_THE_VISIT}
+      </p>
     </div>
   )
 }

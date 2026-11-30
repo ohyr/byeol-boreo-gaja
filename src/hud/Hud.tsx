@@ -1,25 +1,56 @@
+import { useSessionStore } from '@/store/session'
+import { useUiStore } from '@/store/ui'
 import { ControlsHint } from './ControlsHint'
+import { GuideDialog } from './GuideDialog'
 import { InteractHint } from './InteractHint'
 import { LoadingOverlay } from './LoadingOverlay'
 import { NpcDialog } from './NpcDialog'
+import { SoundDialog } from './SoundDialog'
+import { WorldMenu } from './WorldMenu'
+
+/** Greets the visitor once the world is on screen, then fades away by itself (CSS only). */
+function WelcomeToast() {
+  const nickname = useSessionStore((session) => session.nickname)
+  const sceneReady = useUiStore((state) => state.sceneReady)
+  if (!sceneReady) return null
+
+  return (
+    <p role="status" className="animate-toast rounded-full border bg-card/90 px-5 py-2 text-sm shadow-lg backdrop-blur">
+      <strong className="font-semibold text-primary">{nickname}</strong> 님! 별보러가자와 함께 즐거운 우주 여행 되세요!
+    </p>
+  )
+}
 
 /** Everything drawn on top of the 3D scene. The layer itself lets pointer events through to the canvas. */
 export function Hud() {
+  const nickname = useSessionStore((session) => session.nickname)
+
   return (
     <>
       <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-4">
-        <header>
-          <p className="text-xl font-extrabold tracking-tight text-primary drop-shadow">별 보러 가자</p>
-          <p className="text-xs text-foreground/70">느낌표가 떠 있는 주민에게 말을 걸어 보세요</p>
+        <header className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-xl font-extrabold tracking-tight text-primary drop-shadow">별 보러 가자</p>
+            <p className="text-xs text-foreground/70">느낌표가 떠 있는 주민에게 말을 걸어 보세요</p>
+          </div>
+          <p className="max-w-[45vw] truncate rounded-full border bg-card/80 px-3 py-1 text-xs font-medium shadow backdrop-blur">{nickname}</p>
         </header>
+        <div className="absolute inset-x-0 top-16 flex justify-center px-4">
+          <WelcomeToast />
+        </div>
         <footer className="flex items-end justify-between gap-4">
           <ControlsHint />
           <div className="absolute inset-x-0 bottom-6 flex justify-center">
             <InteractHint />
           </div>
+          <div className="pointer-events-auto">
+            <WorldMenu />
+          </div>
         </footer>
       </div>
       <NpcDialog />
+      <GuideDialog />
+      <SoundDialog />
       <LoadingOverlay />
     </>
   )

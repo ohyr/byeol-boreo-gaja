@@ -9,18 +9,9 @@ export default defineConfig({
     alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
   },
   build: {
-    // three + rapier(wasm) are large by nature; split them out so app code stays small.
-    chunkSizeWarningLimit: 1200,
-    rolldownOptions: {
-      output: {
-        codeSplitting: {
-          groups: [
-            { name: 'three', test: /node_modules[\\/](three|@react-three[\\/](fiber|drei))[\\/]/ },
-            { name: 'physics', test: /node_modules[\\/](@dimforge|@react-three[\\/]rapier)[\\/]/ },
-          ],
-        },
-      },
-    },
+    // three.js and the physics engine (rapier ships its WebAssembly inline) are large by nature. They are
+    // only reached through the lazily imported 3D pages, so the landing page never downloads them.
+    chunkSizeWarningLimit: 2600,
   },
   test: {
     environment: 'node',

@@ -1,0 +1,10 @@
+// Cloudflare Workers, static assets only. Not deployed yet: see "배포" in README.md.
+{
+  "name": "byeol-boreo-gaja",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./dist",
+    // Every path that is not a file serves index.html, so /world and /character survive a reload.
+    "not_found_handling": "single-page-application"
+  }
+}

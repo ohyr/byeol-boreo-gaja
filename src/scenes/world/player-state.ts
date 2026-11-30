@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import { exposeDebug } from '@/lib/debug'
 import { PLAYER } from './world-data'
 
 /**
@@ -7,11 +8,4 @@ import { PLAYER } from './world-data'
  */
 export const playerPosition = new Vector3(...PLAYER.spawn)
 
-declare global {
-  interface Window {
-    /** Development-only handle for poking at the scene from the console or a browser test. */
-    __byeol?: { playerPosition: Vector3 }
-  }
-}
-
-if (import.meta.env.DEV && typeof window !== 'undefined') window.__byeol = { playerPosition }
+exposeDebug('playerPosition', playerPosition)

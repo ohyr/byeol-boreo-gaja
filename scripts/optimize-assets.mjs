@@ -59,10 +59,12 @@ const MODELS = [
   { from: 'model/world/mdl-exclamation-mark.glb', to: 'models/world/exclamation-mark.glb' },
 ]
 
-/** @type {{ from: string, to: string, width: number, height: number, quality: number }[]} */
+/** @type {{ from: string, to: string, width: number, height?: number, quality: number }[]} */
 const IMAGES = [
   // 8000x4000 equirectangular night sky, 25 MB as shipped in 2022.
   { from: 'img/world/bg-world.jpg', to: 'textures/sky-world.webp', width: 4096, height: 2048, quality: 80 },
+  // The team's logo, background already removed.
+  { from: 'img/common/logo-rmbg.png', to: 'images/logo.webp', width: 480, quality: 90 },
 ]
 
 const mb = (bytes) => (bytes / 1048576).toFixed(2).padStart(6)
@@ -118,6 +120,7 @@ async function optimizeImage({ from, to, width, height, quality }) {
   const input = joinPath(LEGACY, from)
   const output = joinPath(ROOT, 'public', to)
   mkdirSync(dirname(output), { recursive: true })
+  // Without a height the aspect ratio is kept.
   await sharp(input).resize(width, height).webp({ quality }).toFile(output)
   console.log(`${mb(statSync(input).size)} MB -> ${mb(statSync(output).size)} MB                 ${to}`)
 }

@@ -5,6 +5,17 @@
 
 @custom-variant dark (&:is(.dark *));
 
+@theme {
+    /* A message that slides in, stays a few seconds and leaves without any timer in JS. */
+    --animate-toast: toast 5s ease-in-out forwards;
+
+    @keyframes toast {
+        0% { opacity: 0; transform: translateY(-8px); }
+        8%, 82% { opacity: 1; transform: translateY(0); }
+        100% { opacity: 0; transform: translateY(-8px); visibility: hidden; }
+    }
+}
+
 @theme inline {
     --font-heading: var(--font-sans);
     --font-sans: 'Pretendard Variable', Pretendard, system-ui, -apple-system, sans-serif;

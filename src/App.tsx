@@ -1,11 +1,56 @@
-import { Hud } from '@/hud/Hud'
-import { WorldScene } from '@/scenes/world/WorldScene'
+import { lazy, Suspense, type ReactNode } from 'react'
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { entryRedirect, type EntryStep } from '@/lib/entry'
+import LandingPage from '@/pages/LandingPage'
+import NotFoundPage from '@/pages/NotFoundPage'
+import { useSessionStore } from '@/store/session'
+
+// The 3D pages bring three.js (and the world, the physics engine) with them, so the landing page
+// loads without either.
+const CharacterPage = lazy(() => import('@/pages/CharacterPage'))
+const WorldPage = lazy(() => import('@/pages/WorldPage'))
+
+/** Sends visitors back to the step they still owe before showing `step`. */
+function EntryGuard({ step, children }: { step: EntryStep; children: ReactNode }) {
+  const nickname = useSessionStore((session) => session.nickname)
+  const scarf = useSessionStore((session) => session.scarf)
+  const redirect = entryRedirect(step, { nickname, scarf })
+  return redirect ? <Navigate to={redirect} replace /> : children
+}
+
+function PageFallback() {
+  return (
+    <div role="status" className="flex h-full items-center justify-center text-sm text-muted-foreground">
+      불러오는 중…
+    </div>
+  )
+}
 
 export default function App() {
   return (
-    <main className="relative h-full w-full overflow-hidden select-none">
-      <WorldScene />
-      <Hud />
-    </main>
+    <BrowserRouter>
+      <Suspense fallback={<PageFallback />}>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route
+            path="/character"
+            element={
+              <EntryGuard step="character">
+                <CharacterPage />
+              </EntryGuard>
+            }
+          />
+          <Route
+            path="/world"
+            element={
+              <EntryGuard step="world">
+                <WorldPage />
+              </EntryGuard>
+            }
+          />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
+    </BrowserRouter>
   )
 }

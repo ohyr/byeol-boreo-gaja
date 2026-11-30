@@ -50,7 +50,8 @@ function SafetyFloor() {
 /** Mounts with the rest of the scene once Suspense lets go, which is the moment the loading screen can leave. */
 function SceneReady() {
   useEffect(() => {
-    useUiStore.getState().setSceneReady()
+    useUiStore.getState().setSceneReady(true)
+    return () => useUiStore.getState().resetWorld()
   }, [])
   return null
 }

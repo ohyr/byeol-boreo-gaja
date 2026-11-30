@@ -1,13 +1,13 @@
 import { useEffect } from 'react'
 import { NPC_BY_ID } from '@/scenes/world/world-data'
-import { useUiStore } from '@/store/ui'
+import { isPaused, useUiStore } from '@/store/ui'
 
 /** "Press E to talk" prompt while the player stands next to an NPC. */
 export function InteractHint() {
   const nearNpc = useUiStore((state) => state.nearNpc)
-  const dialogOpen = useUiStore((state) => state.dialogNpc !== null)
+  const paused = useUiStore(isPaused)
   const openDialog = useUiStore((state) => state.openDialog)
-  const active = nearNpc !== null && !dialogOpen
+  const active = nearNpc !== null && !paused
 
   useEffect(() => {
     if (!active || nearNpc === null) return
