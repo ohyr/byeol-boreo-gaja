@@ -30,6 +30,8 @@ interface PlayerProps {
   scale?: number
   /** Direction the camera looks in at the start; 0 is down -Z. */
   yaw?: number
+  /** How strongly the player is pulled down compared to the town; the moon uses a fraction. */
+  gravityScale?: number
   /** Receives the capsule's centre every frame, for anything that follows the player. */
   tracker: Vector3
   /** The player stands still while this returns true (a dialog is open, say). */
@@ -41,7 +43,7 @@ interface PlayerProps {
  * NPCs are solid), with a third-person camera that orbits on drag and pulls in when a wall is in
  * the way. The original had neither collisions nor a body of its own — the model hung off the camera.
  */
-export function Player({ spawn, scale = 1, yaw = 0, tracker, isPaused }: PlayerProps) {
+export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, isPaused }: PlayerProps) {
   const body = useRef<RapierRigidBody>(null)
   const avatar = useRef<Group>(null)
   const controller = useRef<CharacterController | null>(null)
@@ -146,7 +148,7 @@ export function Player({ spawn, scale = 1, yaw = 0, tracker, isPaused }: PlayerP
       // A small downward push keeps the capsule glued to slopes and steps.
       view.velocityY = (!paused && keys.has('Space') ? PLAYER.jumpSpeed : -2) * scale
     } else {
-      view.velocityY = Math.max(view.velocityY + PLAYER.gravity * scale * delta, -PLAYER.terminalSpeed * scale)
+      view.velocityY = Math.max(view.velocityY + PLAYER.gravity * gravityScale * scale * delta, -PLAYER.terminalSpeed * scale)
     }
 
     desired.set(direction.x * speed * delta, view.velocityY * delta, direction.z * speed * delta)

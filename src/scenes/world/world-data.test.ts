@@ -22,10 +22,14 @@ describe('NPCs', () => {
     for (const npc of NPCS) expect(npc.lines.length).toBeGreaterThanOrEqual(2)
   })
 
-  it('only opens the doors of places that exist', () => {
-    const open = NPCS.filter((npc) => npc.route !== null).map((npc) => npc.id)
-    expect(open).toEqual(['observatory', 'library', 'museum', 'horoscope'])
-    expect(NPC_BY_ID.observatory.route).toBe('/observatory')
+  it('sends every NPC to its own place', () => {
+    expect(Object.fromEntries(NPCS.map((npc) => [npc.id, npc.route]))).toEqual({
+      observatory: '/observatory',
+      library: '/library',
+      museum: '/museum',
+      spaceship: '/spaceship',
+      horoscope: '/horoscope',
+    })
   })
 
   it('keeps every exclamation mark right above its NPC', () => {

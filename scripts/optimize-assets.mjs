@@ -31,7 +31,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const LEGACY = resolve(ROOT, process.env.LEGACY_ASSETS ?? '../byeolboleogaja/frontend/src/assets')
 const TEXTURE_SIZE = 1024
 
-/** @type {{ from: string, to: string, simplify?: boolean, quantize?: boolean, dropHidden?: boolean, textureSize?: number }[]} */
+/** @type {{ from: string, to: string, simplify?: boolean, quantize?: boolean, dropHidden?: boolean, textureSize?: number, animated?: boolean }[]} */
 const MODELS = [
   // The ground needs extra care:
   // - it ships camera/light animation tracks from the DCC export (dropped with all animations);
@@ -70,6 +70,12 @@ const MODELS = [
   { from: 'model/museum/mdl-exit.glb', to: 'models/museum/exit-sign.glb' },
   // Second floor. The hall's lighting is baked into one big texture, so it keeps more pixels.
   { from: 'model/museum/mdl-gallery.glb', to: 'models/museum/gallery.glb', textureSize: 2048 },
+
+  // The moon. The terrain is one big textured mesh seen up close, so it keeps a larger texture.
+  { from: 'model/moon/mdl-moon-ground.glb', to: 'models/moon/ground.glb', simplify: false, textureSize: 2048 },
+  // The rabbit is rigged and plays a looping clip: its skeleton and animation must survive.
+  { from: 'model/moon/mdl-rabbit.glb', to: 'models/moon/rabbit.glb', simplify: false, animated: true },
+  { from: 'model/moon/mdl-flag.glb', to: 'models/moon/flag.glb' },
 ]
 
 /** @type {{ from: string, to: string, width: number, height?: number, quality: number, trim?: boolean }[]} */
@@ -119,7 +125,8 @@ function dropHiddenGeometry(doc) {
   }
 }
 
-async function optimizeModel(io, { from, to, simplify: doSimplify = true, quantize = true, dropHidden = false, textureSize = TEXTURE_SIZE }) {
+async function optimizeModel(io, options) {
+  const { from, to, simplify: doSimplify = true, quantize = true, dropHidden = false, textureSize = TEXTURE_SIZE, animated = false } = options
   const input = joinPath(LEGACY, from)
   const output = joinPath(ROOT, 'public', to)
   mkdirSync(dirname(output), { recursive: true })
@@ -127,12 +134,14 @@ async function optimizeModel(io, { from, to, simplify: doSimplify = true, quanti
   const doc = await io.read(input)
   doc.setLogger({ debug() {}, info() {}, warn() {}, error: console.error })
   const root = doc.getRoot()
-  // None of the world models are animated in the scene; rotation etc. is done in code.
-  for (const animation of root.listAnimations()) animation.dispose()
+  // Most models stand still in the scenes (anything that turns is turned in code), and several carry
+  // stray camera or light tracks from the tool they were exported with.
+  if (!animated) for (const animation of root.listAnimations()) animation.dispose()
   for (const camera of root.listCameras()) camera.dispose()
   if (dropHidden) dropHiddenGeometry(doc)
 
-  const transforms = [metalRough(), dedup(), flatten(), join(), weld()]
+  // Merging meshes would break a rig, so animated models skip that step.
+  const transforms = animated ? [metalRough(), dedup(), weld()] : [metalRough(), dedup(), flatten(), join(), weld()]
   if (doSimplify) transforms.push(simplify({ simplifier: MeshoptSimplifier, ratio: 0, error: 0.0001 }))
   transforms.push(
     prune(),

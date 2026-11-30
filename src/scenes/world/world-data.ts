@@ -94,7 +94,7 @@ export const NPCS: readonly NpcDef[] = [
     id: 'spaceship',
     name: '이빙빙',
     place: '우주선',
-    route: null,
+    route: '/spaceship',
     model: { url: model('npc-spaceship.glb'), position: [-45, 2.5, -200], rotationDeg: [0, 60, 0], scale: 15 },
     mark: { position: [-43.33, 7.5, -198.7], rotationDeg: [0, 70, 0] },
     lines: [

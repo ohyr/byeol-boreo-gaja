@@ -1,0 +1,30 @@
+// Where things stand on the moon. Positions, rotations and scales are those of the 2022 scene.
+
+import type { Placement, Vec3 } from '@/scenes/shared/placement'
+
+/** The moon scene is built about 1.5 times larger than the town, so the player is too. */
+export const MOON_PLAYER_SCALE = 1.5
+/** Lunar gravity is a sixth of Earth's; a little more than that keeps jumps playable. */
+export const MOON_GRAVITY = 0.3
+
+export const MOON_GROUND: Placement = { url: '/models/moon/ground.glb', position: [0, -5, 0], rotationDeg: [0, -2, 0] }
+export const RABBIT: Placement = { url: '/models/moon/rabbit.glb', position: [0, -7, -25] }
+/** The ship that brought the player, and its pilot waiting to fly back. Both are the town's models. */
+export const SHIP: Placement = { url: '/models/world/spaceship.glb', position: [80.37, -5.8, 53], rotationDeg: [0, 140, 0], scale: 130 }
+export const PILOT: Placement = { url: '/models/world/npc-spaceship.glb', position: [100, 1, 10.8], rotationDeg: [0, 260, 0], scale: 23 }
+/** Where the pilot actually stands (the model's origin is off to one side). */
+export const PILOT_SPOT: Vec3 = [94.2, 1, 9.8]
+
+export const MOON_SPAWN: Vec3 = [0, 2, 0]
+
+export const FLAG_URL = '/models/moon/flag.glb'
+export const FLAG_SCALE: Vec3 = [5, 8, 5]
+/** Three rows of ten behind the rabbit. */
+export const MAX_FLAGS_SHOWN = 30
+
+/** Ground position of the nth flag, newest first: rows of ten, left to right, each row further back. */
+export function flagSlot(index: number): { x: number; z: number } {
+  return { x: 15 * (index % 10) - 75, z: -37 - 10 * Math.floor(index / 10) }
+}
+
+export const MOON_MODEL_URLS: readonly string[] = [MOON_GROUND.url, RABBIT.url, SHIP.url, PILOT.url, FLAG_URL]

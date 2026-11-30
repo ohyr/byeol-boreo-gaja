@@ -25,6 +25,10 @@
 | `models/museum/hubble.glb`, `chandra.glb`, `spitzer.glb`, `fermi.glb`, `kepler.glb` | `model/museum/mdl-*.glb` | 파일에 정보 없음. NASA가 공개한 모델일 가능성이 있음 | 확인 필요 |
 | `models/museum/fence.glb`, `elevator.glb`, `gallery.glb` | `model/museum/mdl-*.glb` | 파일에 정보 없음 (Blender 내보내기) | 확인 필요 |
 | `images/gallery/*.webp` (10장) | `img/museum/img-*.{png,jpg}` | 허블 우주망원경 등의 천체 사진으로 보임. 사진마다 출처와 크레딧 확인 필요 | 확인 필요 |
+| `models/moon/rabbit.glb` | `model/moon/mdl-rabbit.glb` | [Rabbit Squat](https://sketchfab.com/3d-models/rabbit-squat-08d4bf632019457bbfb87c3a9b3b9803) · hanjum · CC BY 4.0. 달토끼 대화상자에 표기 | 문제 없음 |
+| `models/moon/ground.glb` | `model/moon/mdl-moon-ground.glb` | 파일에 정보 없음 (Blender 내보내기) | 확인 필요 |
+| `models/moon/flag.glb` | `model/moon/mdl-flag.glb` | 파일에 정보 없음. 깃발 천의 그림은 원작 팀 로고 | 확인 필요 |
+| 달 하늘의 지구 | 없음 | 코드로 그린 그림 (`src/scenes/moon/Earth.tsx`) | 문제 없음 |
 | 플레이어 캐릭터 | 없음 | 코드로 만든 도형 (`src/scenes/avatar/Avatar.tsx`) | 문제 없음 |
 | 배경음 | 없음 | 브라우저에서 합성 (`src/audio/ambient.ts`) | 문제 없음 |
 | 글꼴 Pretendard | npm `pretendard` | SIL Open Font License 1.1 | 문제 없음 |
@@ -32,6 +36,9 @@
 천문대의 Stellarium 화면은 외부 서비스 [Stellarium Web](https://stellarium-web.org/)을 그대로 띄우는 것이라 저장소에 포함된 에셋이 없습니다.
 
 ## 가져오지 않은 것
+
+- **달 하늘 사진, 우주여행 카드의 달·화성·태양 사진** (`img/moon/bg-moonsky.jpg`, `img/spaceship/`): 출처를 알 수 없어 코드로 그린 지구와 행성으로 대신했습니다.
+- **퀴즈 문제** (원본 Redis): 페이지에 들어 있던 기본 3문제는 사실관계를 고쳐서 쓰고, 나머지는 새로 냈습니다 (`src/data/quiz.ts`).
 
 - **위성 설명 6편** (원본 DB의 `SATELLITE` 테이블): 백과사전 글을 옮긴 것이고 발사일 오류도 있어 새로 썼습니다 (`src/data/telescopes.ts`).
 - **박물관의 카펫·입구·바깥 풍경·우주 배경** (`mdl-carpet.glb` 46MB, `mdl-enterance.glb`, `img-backimg.png`, `bg-space.jpg`): 코드로 만든 도형과 별 배경으로 대신했습니다.
@@ -49,9 +56,8 @@ Sketchfab에서 받은 모델로, 파일 안에 제작자와 라이선스가 기
 
 | 원본 | 제목 · 제작자 | 라이선스 |
 |---|---|---|
-| `model/moon/mdl-rabbit.glb` | [Rabbit Squat](https://sketchfab.com/3d-models/rabbit-squat-08d4bf632019457bbfb87c3a9b3b9803) · hanjum | CC BY 4.0 |
 | `model/museum/mdl-rubin.glb` | [Need some space?](https://sketchfab.com/3d-models/need-some-space-d6521362b37b48e3a82bce4911409303) · Loïc Norgeot | CC BY 4.0 |
 | `model/museum/mdl-vending-machine.glb` | [Red Japanese Vending Machine](https://sketchfab.com/3d-models/red-japanese-vending-machine-a8a6874f62da478f8572554959d3c62e) · Watanuki_San | CC BY 4.0 |
 | `model/museum/mdl-spaceship.glb` | [Lodos](https://sketchfab.com/3d-models/lodos-ff4b129e2c9f4dac9a910362894646cb) · WKFO | CC BY-SA 4.0 |
 
-원본의 나머지 모델(달 지면, 깃발 등)에는 출처 정보가 없습니다.
+원본의 나머지 모델에는 출처 정보가 없습니다.

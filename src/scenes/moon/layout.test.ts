@@ -1,0 +1,28 @@
+import { existsSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { describe, expect, it } from 'vitest'
+import { flagSlot, MAX_FLAGS_SHOWN, MOON_MODEL_URLS } from './layout'
+
+const publicDir = resolve(import.meta.dirname, '../../../public')
+
+describe('moon assets', () => {
+  it.each(MOON_MODEL_URLS)('%s has been built into public/ (run `pnpm assets` if not)', (url) => {
+    expect(existsSync(resolve(publicDir, `.${url}`))).toBe(true)
+  })
+})
+
+describe('flagSlot', () => {
+  it('puts the newest flag at the far left of the front row', () => {
+    expect(flagSlot(0)).toEqual({ x: -75, z: -37 })
+  })
+
+  it('fills a row of ten, then starts the next one further back', () => {
+    expect(flagSlot(9)).toEqual({ x: 60, z: -37 })
+    expect(flagSlot(10)).toEqual({ x: -75, z: -47 })
+  })
+
+  it('gives every shown flag its own spot', () => {
+    const spots = new Set(Array.from({ length: MAX_FLAGS_SHOWN }, (_, index) => JSON.stringify(flagSlot(index))))
+    expect(spots.size).toBe(MAX_FLAGS_SHOWN)
+  })
+})
