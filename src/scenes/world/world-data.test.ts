@@ -24,7 +24,7 @@ describe('NPCs', () => {
 
   it('only opens the doors of places that exist', () => {
     const open = NPCS.filter((npc) => npc.route !== null).map((npc) => npc.id)
-    expect(open).toEqual(['observatory', 'horoscope'])
+    expect(open).toEqual(['observatory', 'library', 'horoscope'])
     expect(NPC_BY_ID.observatory.route).toBe('/observatory')
   })
 

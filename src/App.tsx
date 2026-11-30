@@ -14,6 +14,7 @@ const ObservatoryPage = lazy(() => import('@/pages/ObservatoryPage'))
 const PanoramaPage = lazy(() => import('@/pages/PanoramaPage'))
 const StellariumPage = lazy(() => import('@/pages/StellariumPage'))
 const HoroscopePage = lazy(() => import('@/pages/HoroscopePage'))
+const LibraryPage = lazy(() => import('@/pages/LibraryPage'))
 
 /** Sends visitors back to the step they still owe before showing `step`. */
 function EntryGuard({ step, children }: { step: EntryStep; children: ReactNode }) {
@@ -58,6 +59,7 @@ export default function App() {
             <Route path="/observatory/panorama" element={<PanoramaPage />} />
             <Route path="/observatory/stellarium" element={<StellariumPage />} />
             <Route path="/horoscope" element={<HoroscopePage />} />
+            <Route path="/library" element={<LibraryPage />} />
           </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

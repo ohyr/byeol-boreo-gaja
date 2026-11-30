@@ -73,7 +73,7 @@ export const NPCS: readonly NpcDef[] = [
     id: 'library',
     name: '박배우',
     place: '도서관',
-    route: null,
+    route: '/library',
     model: { file: 'npc-library.glb', position: [49, 1.8, -179], rotationDeg: [0, 270, 0], scale: 12 },
     mark: { position: [45.986, 5.901, -178.886], rotationDeg: [0, 90, 0] },
     lines: [
