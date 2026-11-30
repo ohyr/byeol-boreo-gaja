@@ -3,6 +3,7 @@ import { Canvas, useThree } from '@react-three/fiber'
 import { Suspense, useEffect } from 'react'
 import { BackSide, MathUtils, SRGBColorSpace, type PerspectiveCamera } from 'three'
 import { PlaceHeader } from '@/components/PlaceHeader'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const PANORAMA = { src: '/textures/pano-aurora.webp', place: 'Talkeetna, Alaska', caption: '오로라가 뜬 밤' }
 
@@ -39,6 +40,7 @@ function WheelZoom() {
 
 /** 360° photo of a real night sky. Drag to look around. */
 export default function PanoramaPage() {
+  usePageTitle('360° Star View')
   const { active } = useProgress()
 
   return (

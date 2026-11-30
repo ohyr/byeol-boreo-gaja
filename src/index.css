@@ -138,6 +138,10 @@
   #root {
     height: 100%;
   }
+  #root {
+    /* On phones the address bar comes and goes; dvh is the part of the screen actually visible. */
+    height: 100dvh;
+  }
   html {
     @apply font-sans;
   }
@@ -151,4 +155,10 @@
     /* Drags on the scene rotate the camera instead of scrolling or zooming the page. */
     touch-action: none;
   }
+}
+
+/* Padding for the layer drawn over a 3D scene: at least 1rem, more where a notch or home bar intrudes. */
+@utility hud-safe {
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
+    max(1rem, env(safe-area-inset-left));
 }

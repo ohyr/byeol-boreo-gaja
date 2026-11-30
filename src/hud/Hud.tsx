@@ -1,11 +1,11 @@
 import { useSessionStore } from '@/store/session'
 import { useUiStore } from '@/store/ui'
-import { ControlsHint } from './ControlsHint'
 import { GuideDialog } from './GuideDialog'
 import { InteractHint } from './InteractHint'
 import { LoadingOverlay } from './LoadingOverlay'
 import { NpcDialog } from './NpcDialog'
 import { SoundDialog } from './SoundDialog'
+import { MoveControls, TouchJump } from './TouchControls'
 import { WorldMenu } from './WorldMenu'
 
 /** Greets the visitor once the world is on screen, then fades away by itself (CSS only). */
@@ -33,7 +33,7 @@ export function Hud() {
 
   return (
     <>
-      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-4">
+      <div className="hud-safe pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
         <header className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xl font-extrabold tracking-tight text-primary drop-shadow">별 보러 가자</p>
@@ -45,12 +45,15 @@ export function Hud() {
           <WelcomeToast />
         </div>
         <footer className="flex items-end justify-between gap-4">
-          <ControlsHint />
+          <MoveControls />
           <div className="absolute inset-x-0 bottom-6 flex justify-center">
             <InteractHint />
           </div>
-          <div className="pointer-events-auto">
-            <WorldMenu />
+          <div className="flex flex-col items-end gap-3">
+            <TouchJump />
+            <div className="pointer-events-auto">
+              <WorldMenu />
+            </div>
           </div>
         </footer>
       </div>

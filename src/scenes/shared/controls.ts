@@ -37,6 +37,28 @@ export function intentToWorld(intent: MoveIntent, cameraYaw: number): { x: numbe
   }
 }
 
+/** How far a virtual stick must be pushed before it counts; below this a resting thumb would drift. */
+export const STICK_DEAD_ZONE = 0.18
+/** Pushing the stick nearly all the way runs. */
+export const STICK_RUN_THRESHOLD = 0.9
+
+/**
+ * Turns the offset of a virtual stick's knob from its centre (screen pixels, y down) into an intent.
+ * Unlike keys, a stick is analogue: the length of the result is how hard it is pushed, 0 to 1.
+ */
+export function stickIntent(dx: number, dy: number, radius: number): MoveIntent {
+  const length = Math.hypot(dx, dy)
+  if (radius <= 0 || length / radius < STICK_DEAD_ZONE) return { x: 0, z: 0 }
+  const scale = Math.min(1, length / radius) / length
+  // Up on the screen is forward.
+  return { x: dx * scale, z: -dy * scale }
+}
+
+/** The stick wins while it is in use; otherwise the keyboard decides. */
+export function combineIntent(keys: MoveIntent, stick: MoveIntent): MoveIntent {
+  return stick.x !== 0 || stick.z !== 0 ? stick : keys
+}
+
 /** Shortest signed difference between two angles, in (-PI, PI]. */
 export function angleDelta(from: number, to: number): number {
   const delta = (to - from) % (Math.PI * 2)

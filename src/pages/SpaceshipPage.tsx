@@ -3,6 +3,7 @@ import { PlaceHeader } from '@/components/PlaceHeader'
 import { Starfield } from '@/components/Starfield'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 interface Destination {
   id: string
@@ -42,6 +43,7 @@ const DESTINATIONS: readonly Destination[] = [
 
 /** Aboard the spaceship: pick where to fly. Only the moon is open, as in 2022. */
 export default function SpaceshipPage() {
+  usePageTitle('우주선')
   return (
     <main className="relative h-full overflow-y-auto">
       <Starfield />

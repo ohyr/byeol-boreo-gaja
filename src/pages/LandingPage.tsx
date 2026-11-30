@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { canContinue } from '@/lib/entry'
 import { isValidNickname, NICKNAME_MAX_LENGTH, randomNickname } from '@/lib/nickname'
 import { useSessionStore } from '@/store/session'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const ORIGINAL_REPOSITORY = 'https://github.com/ohyr/byeolboleogaja'
 
@@ -58,6 +59,7 @@ function NicknameForm({ initial, onSubmit, onCancel }: { initial: string; onSubm
 
 /** Front door: the logo, one button, and a nickname before going in. */
 export default function LandingPage() {
+  usePageTitle(null)
   const navigate = useNavigate()
   const nickname = useSessionStore((session) => session.nickname)
   const scarf = useSessionStore((session) => session.scarf)

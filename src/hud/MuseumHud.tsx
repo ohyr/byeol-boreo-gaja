@@ -6,9 +6,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { PICTURE_BY_ID } from '@/data/gallery'
 import { TELESCOPE_BY_ID, type TelescopeId } from '@/data/telescopes'
 import { useMuseumStore, type MuseumTarget } from '@/store/museum'
-import { ControlsHint } from './ControlsHint'
 import { KeyPrompt } from './KeyPrompt'
 import { LoadingOverlay } from './LoadingOverlay'
+import { MoveControls, TouchJump } from './TouchControls'
 
 export type MuseumFloor = 'hall' | 'gallery'
 
@@ -155,7 +155,7 @@ export function MuseumHud({ floor }: { floor: MuseumFloor }) {
 
   return (
     <>
-      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-4">
+      <div className="hud-safe pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
         <header className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xl font-extrabold tracking-tight text-primary drop-shadow">인공위성 박물관</p>
@@ -170,12 +170,13 @@ export function MuseumHud({ floor }: { floor: MuseumFloor }) {
           </Button>
         </header>
         <footer className="flex items-end justify-between gap-4">
-          <ControlsHint />
+          <MoveControls />
           <div className="absolute inset-x-0 bottom-6 flex justify-center">
             <KeyPrompt active={near !== null && !busy} onActivate={() => near && activate(near)}>
               {near && promptFor(near)}
             </KeyPrompt>
           </div>
+          <TouchJump />
         </footer>
       </div>
       <ExhibitDialog />

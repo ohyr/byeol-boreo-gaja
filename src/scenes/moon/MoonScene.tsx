@@ -1,5 +1,5 @@
 import { Stars, useAnimations, useGLTF } from '@react-three/drei'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { CapsuleCollider, CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Box3, Raycaster, Vector3, type Group, type Mesh } from 'three'
@@ -11,6 +11,7 @@ import type { LabelOptions } from '@/scenes/shared/label-texture'
 import { Player } from '@/scenes/shared/Player'
 import type { ProximityPoint } from '@/scenes/shared/proximity'
 import { ProximityWatcher } from '@/scenes/shared/ProximityWatcher'
+import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
 import { StaticModel } from '@/scenes/shared/StaticModel'
 import { usePlacedModel } from '@/scenes/shared/usePlacedModel'
@@ -215,7 +216,7 @@ function Nearby() {
 /** The moon: grey hills, the Earth in the sky, a rabbit with a quiz and a field of flags. */
 export function MoonScene() {
   return (
-    <Canvas dpr={[1, 2]} camera={{ fov: 60, near: 0.3, far: 6000, position: [0, 14, 30] }}>
+    <SceneCanvas label="달 표면. 달토끼와 깃발들이 있고 하늘에 지구가 떠 있습니다." camera={{ fov: 60, near: 0.3, far: 6000, position: [0, 14, 30] }}>
       <color attach="background" args={['#020308']} />
       <Stars radius={1600} depth={500} count={9000} factor={90} saturation={0} fade speed={0.3} />
       <ambientLight intensity={0.75} />
@@ -238,7 +239,7 @@ export function MoonScene() {
         </Physics>
         <Nearby />
       </Suspense>
-    </Canvas>
+    </SceneCanvas>
   )
 }
 

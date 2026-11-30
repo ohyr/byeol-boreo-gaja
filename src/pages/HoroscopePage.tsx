@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { formatRange, ZODIAC, type ZodiacSign } from '@/data/zodiac'
 import { DAYS_IN_MONTH, dateKeyOf, formatDateKey, readingFor, signForBirthday } from '@/lib/horoscope'
 import { cn } from '@/lib/utils'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const SELECT_CLASS =
   'h-9 rounded-lg border border-input bg-input/30 px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
@@ -59,6 +60,7 @@ function ReadingBody({ sign, dateKey, onClose }: { sign: ZodiacSign; dateKey: st
 
 /** Twelve signs, one reading a day for each. */
 export default function HoroscopePage() {
+  usePageTitle('별자리 운세')
   const [month, setMonth] = useState(1)
   const [day, setDay] = useState(1)
   // The reading on screen: which sign, and the day it was opened on.

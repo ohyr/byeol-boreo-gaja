@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { PlaceHeader } from '@/components/PlaceHeader'
 import { Starfield } from '@/components/Starfield'
 import { Button } from '@/components/ui/button'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 function ChoiceCard({ title, description, to, children }: { title: string; description: string; to: string; children: ReactNode }) {
   return (
@@ -22,6 +23,7 @@ function ChoiceCard({ title, description, to, children }: { title: string; descr
 
 /** Inside the observatory: choose between the planetarium and the 360° night sky. */
 export default function ObservatoryPage() {
+  usePageTitle('천문대')
   return (
     <main className="relative h-full overflow-y-auto">
       <Starfield />

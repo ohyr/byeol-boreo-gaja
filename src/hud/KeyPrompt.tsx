@@ -1,4 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { useCoarsePointer } from '@/hooks/useCoarsePointer'
 
 interface KeyPromptProps {
   /** Shown, and listening for the key, only while true. */
@@ -7,8 +8,9 @@ interface KeyPromptProps {
   children: ReactNode
 }
 
-/** "Press E to …" pill at the bottom of the screen. */
+/** "Press E to …" pill at the bottom of the screen. It is also a button, for mice and fingers. */
 export function KeyPrompt({ active, onActivate, children }: KeyPromptProps) {
+  const coarse = useCoarsePointer()
   const handler = useRef(onActivate)
   useEffect(() => {
     handler.current = onActivate
@@ -28,9 +30,17 @@ export function KeyPrompt({ active, onActivate, children }: KeyPromptProps) {
   if (!active) return null
 
   return (
-    <div className="flex items-center gap-2 rounded-full border bg-card/90 px-4 py-2 text-sm shadow-lg backdrop-blur">
-      <kbd className="rounded-md bg-primary px-2 py-0.5 font-sans text-xs font-bold text-primary-foreground">E</kbd>
+    <button
+      type="button"
+      onClick={() => handler.current()}
+      className="pointer-events-auto flex items-center gap-2 rounded-full border bg-card/90 px-4 py-2 text-sm shadow-lg backdrop-blur outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
+    >
+      {coarse ? (
+        <span className="rounded-md bg-primary px-2 py-0.5 text-xs font-bold text-primary-foreground">탭</span>
+      ) : (
+        <kbd className="rounded-md bg-primary px-2 py-0.5 font-sans text-xs font-bold text-primary-foreground">E</kbd>
+      )}
       <span>{children}</span>
-    </div>
+    </button>
   )
 }

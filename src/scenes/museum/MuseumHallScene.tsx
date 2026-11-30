@@ -1,5 +1,4 @@
 import { Stars, useGLTF } from '@react-three/drei'
-import { Canvas } from '@react-three/fiber'
 import { CuboidCollider, Physics, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { Suspense, useMemo } from 'react'
 import { CylinderGeometry, Vector3 } from 'three'
@@ -11,6 +10,7 @@ import type { Placement } from '@/scenes/shared/placement'
 import { Player } from '@/scenes/shared/Player'
 import type { ProximityPoint } from '@/scenes/shared/proximity'
 import { ProximityWatcher } from '@/scenes/shared/ProximityWatcher'
+import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
 import { StaticModel } from '@/scenes/shared/StaticModel'
 import { usePlacedModel } from '@/scenes/shared/usePlacedModel'
@@ -179,7 +179,7 @@ function Doorway() {
 /** First floor of the museum: six space telescopes floating over a platform in space. */
 export function MuseumHallScene({ fromLift }: { fromLift: boolean }) {
   return (
-    <Canvas dpr={[1, 2]} camera={{ fov: 60, near: 0.1, far: 1200, position: [0, 6, 48] }}>
+    <SceneCanvas label="박물관 1층. 별 아래 원형 전시장에 우주 망원경 여섯 기가 떠 있습니다." camera={{ fov: 60, near: 0.1, far: 1200, position: [0, 6, 48] }}>
       <color attach="background" args={['#04050d']} />
       <Stars radius={180} depth={60} count={7000} factor={11} saturation={0} fade speed={0.4} />
       <ambientLight intensity={1.1} />
@@ -207,7 +207,7 @@ export function MuseumHallScene({ fromLift }: { fromLift: boolean }) {
         </Physics>
         <ProximityWatcher points={POINTS} tracker={position} onChange={setNear} />
       </Suspense>
-    </Canvas>
+    </SceneCanvas>
   )
 }
 

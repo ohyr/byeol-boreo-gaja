@@ -1,9 +1,10 @@
 import { useGLTF } from '@react-three/drei'
-import { Canvas, useFrame } from '@react-three/fiber'
+import { useFrame } from '@react-three/fiber'
 import { CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
 import { Suspense, useRef, useState } from 'react'
 import type { Group } from 'three'
 import { Player } from '@/scenes/shared/Player'
+import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
 import { StaticModel } from '@/scenes/shared/StaticModel'
 import { isPaused, useUiStore } from '@/store/ui'
@@ -59,7 +60,7 @@ function WorldPlayer() {
 /** The main town: five places to visit, each with an NPC out front. */
 export function WorldScene() {
   return (
-    <Canvas shadows dpr={[1, 2]} camera={{ fov: 60, near: 0.3, far: 4000, position: [0, 8, 18] }}>
+    <SceneCanvas label="별 보러 가자 월드. 도로를 사이에 두고 천문대, 도서관, 박물관, 우주선, 별자리 운세 집이 있습니다." shadows camera={{ fov: 60, near: 0.3, far: 4000, position: [0, 8, 18] }}>
       <color attach="background" args={['#0b1026']} />
       <Suspense fallback={null}>
         <Sky />
@@ -80,7 +81,7 @@ export function WorldScene() {
         </Physics>
         <NpcProximity />
       </Suspense>
-    </Canvas>
+    </SceneCanvas>
   )
 }
 

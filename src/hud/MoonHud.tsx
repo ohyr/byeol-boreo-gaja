@@ -10,9 +10,9 @@ import { FLAG_MESSAGE_MAX_LENGTH, formatPlantedAt, isValidMessage, type FlagRepo
 import { cn } from '@/lib/utils'
 import { useMoonStore, type MoonTarget } from '@/store/moon'
 import { useSessionStore } from '@/store/session'
-import { ControlsHint } from './ControlsHint'
 import { KeyPrompt } from './KeyPrompt'
 import { LoadingOverlay } from './LoadingOverlay'
+import { MoveControls, TouchJump } from './TouchControls'
 
 // The rabbit's welcome and the pilot's goodbye, as written in 2022.
 const WELCOME = [
@@ -292,7 +292,7 @@ export function MoonHud({ flags }: { flags: FlagRepository }) {
 
   return (
     <>
-      <div className="pointer-events-none absolute inset-0 z-10 flex flex-col justify-between p-4">
+      <div className="hud-safe pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
         <header className="flex items-start justify-between gap-4">
           <div>
             <p className="text-xl font-extrabold tracking-tight text-primary drop-shadow">달</p>
@@ -305,12 +305,13 @@ export function MoonHud({ flags }: { flags: FlagRepository }) {
           </Button>
         </header>
         <footer className="flex items-end justify-between gap-4">
-          <ControlsHint />
+          <MoveControls />
           <div className="absolute inset-x-0 bottom-6 flex justify-center">
             <KeyPrompt active={near !== null && !busy} onActivate={() => near && activate(near)}>
               {near && promptFor(near, nicknameOf)}
             </KeyPrompt>
           </div>
+          <TouchJump />
         </footer>
       </div>
 

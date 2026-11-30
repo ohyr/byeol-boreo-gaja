@@ -5,8 +5,18 @@ import { MathUtils, Vector3, type Group } from 'three'
 import { scarfColor } from '@/lib/scarf'
 import { Avatar, type AvatarMotion } from '@/scenes/avatar/Avatar'
 import { useSessionStore } from '@/store/session'
-import { angleDelta, intentToWorld, isRunning, moveIntent, useKeyboard, type MoveIntent } from './controls'
+import {
+  angleDelta,
+  combineIntent,
+  intentToWorld,
+  isRunning,
+  moveIntent,
+  STICK_RUN_THRESHOLD,
+  useKeyboard,
+  type MoveIntent,
+} from './controls'
 import { PLAYER } from './player-config'
+import { touchInput } from './touch-input'
 
 type World = ReturnType<typeof useRapier>['world']
 type CharacterController = ReturnType<World['createCharacterController']>
@@ -138,15 +148,18 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
     const paused = isPaused()
 
     // --- movement
-    const intent = paused ? IDLE : moveIntent(keys)
-    const moving = intent.x !== 0 || intent.z !== 0
-    const running = moving && isRunning(keys)
+    // Keys give all-or-nothing input; the on-screen stick is analogue and sets the pace by how far it is pushed.
+    const intent = paused ? IDLE : combineIntent(moveIntent(keys), touchInput.move)
+    const push = Math.hypot(intent.x, intent.z)
+    const moving = push > 0
+    const running = moving && (isRunning(keys) || push > STICK_RUN_THRESHOLD)
     const speed = (running ? PLAYER.runSpeed : PLAYER.walkSpeed) * scale
     const direction = intentToWorld(intent, view.yaw)
+    const jumping = !paused && (keys.has('Space') || touchInput.jump)
 
     if (view.grounded) {
       // A small downward push keeps the capsule glued to slopes and steps.
-      view.velocityY = (!paused && keys.has('Space') ? PLAYER.jumpSpeed : -2) * scale
+      view.velocityY = (jumping ? PLAYER.jumpSpeed : -2) * scale
     } else {
       view.velocityY = Math.max(view.velocityY + PLAYER.gravity * gravityScale * scale * delta, -PLAYER.terminalSpeed * scale)
     }

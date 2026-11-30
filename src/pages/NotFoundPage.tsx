@@ -1,8 +1,10 @@
 import { Link } from 'react-router'
 import { Starfield } from '@/components/Starfield'
 import { Button } from '@/components/ui/button'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 export default function NotFoundPage() {
+  usePageTitle('길을 잃었어요')
   return (
     <main className="relative flex h-full flex-col items-center justify-center gap-4 overflow-hidden text-center">
       <Starfield />

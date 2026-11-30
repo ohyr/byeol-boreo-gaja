@@ -5,9 +5,11 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { BOOK_CATEGORIES, booksIn, type Book, type BookCategoryId } from '@/data/library'
 import { cn } from '@/lib/utils'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 /** Four shelves of short reads about the sky. */
 export default function LibraryPage() {
+  usePageTitle('도서관')
   const [shelf, setShelf] = useState<BookCategoryId>('constellation')
   const [reading, setReading] = useState<Book | null>(null)
   const category = BOOK_CATEGORIES.find((entry) => entry.id === shelf) ?? BOOK_CATEGORIES[0]

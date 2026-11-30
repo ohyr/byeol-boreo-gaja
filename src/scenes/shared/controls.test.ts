@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { angleDelta, intentToWorld, isRunning, moveIntent } from './controls'
+import { angleDelta, combineIntent, intentToWorld, isRunning, moveIntent, STICK_DEAD_ZONE, stickIntent } from './controls'
 
 const keys = (...codes: string[]) => new Set(codes)
 
@@ -66,5 +66,42 @@ describe('angleDelta', () => {
     expect(angleDelta(0.1, -0.1)).toBeCloseTo(-0.2)
     expect(angleDelta(Math.PI - 0.1, -Math.PI + 0.1)).toBeCloseTo(0.2)
     expect(angleDelta(-Math.PI + 0.1, Math.PI - 0.1)).toBeCloseTo(-0.2)
+  })
+})
+
+describe('stickIntent', () => {
+  it('ignores a resting thumb', () => {
+    expect(stickIntent(0, 0, 50)).toEqual({ x: 0, z: 0 })
+    expect(stickIntent(50 * STICK_DEAD_ZONE * 0.9, 0, 50)).toEqual({ x: 0, z: 0 })
+  })
+
+  it('maps up on the screen to forward and right to right', () => {
+    const up = stickIntent(0, -25, 50)
+    expect(up.x).toBeCloseTo(0)
+    expect(up.z).toBeCloseTo(0.5)
+    const right = stickIntent(50, 0, 50)
+    expect(right.x).toBeCloseTo(1)
+    expect(right.z).toBeCloseTo(0)
+  })
+
+  it('never exceeds full tilt, however far the finger travels', () => {
+    const intent = stickIntent(300, -400, 50)
+    expect(Math.hypot(intent.x, intent.z)).toBeCloseTo(1)
+    expect(intent.x).toBeCloseTo(0.6)
+    expect(intent.z).toBeCloseTo(0.8)
+  })
+
+  it('is safe with a stick of no size', () => {
+    expect(stickIntent(10, 10, 0)).toEqual({ x: 0, z: 0 })
+  })
+})
+
+describe('combineIntent', () => {
+  it('prefers the stick while it is pushed', () => {
+    expect(combineIntent({ x: 1, z: 0 }, { x: 0, z: 0.5 })).toEqual({ x: 0, z: 0.5 })
+  })
+
+  it('falls back to the keys when the stick is at rest', () => {
+    expect(combineIntent({ x: 1, z: 0 }, { x: 0, z: 0 })).toEqual({ x: 1, z: 0 })
   })
 })

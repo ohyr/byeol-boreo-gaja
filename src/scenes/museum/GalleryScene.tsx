@@ -1,5 +1,4 @@
 import { useGLTF, useTexture } from '@react-three/drei'
-import { Canvas } from '@react-three/fiber'
 import { CuboidCollider, Physics, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { Suspense, useMemo } from 'react'
 import { SRGBColorSpace, Vector3, type Mesh, type Texture } from 'three'
@@ -10,6 +9,7 @@ import type { LabelOptions } from '@/scenes/shared/label-texture'
 import { Player } from '@/scenes/shared/Player'
 import type { ProximityPoint } from '@/scenes/shared/proximity'
 import { ProximityWatcher } from '@/scenes/shared/ProximityWatcher'
+import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
 import { buildTrimesh, legacyRotation } from '@/scenes/shared/transforms'
 import { museumPaused, useMuseumStore, type MuseumTarget } from '@/store/museum'
@@ -116,7 +116,7 @@ function Hall() {
 /** Second floor of the museum: a long hall of space photographs. */
 export function GalleryScene() {
   return (
-    <Canvas dpr={[1, 2]} camera={{ fov: 60, near: 0.1, far: 600, position: [0, 6, 58] }}>
+    <SceneCanvas label="박물관 2층. 긴 전시실에 천체 사진 열 장이 걸려 있습니다." camera={{ fov: 60, near: 0.1, far: 600, position: [0, 6, 58] }}>
       <color attach="background" args={['#b9cdea']} />
       <ambientLight intensity={1.6} />
       <directionalLight position={[-10, 30, 20]} intensity={1.2} />
@@ -136,6 +136,6 @@ export function GalleryScene() {
         </Physics>
         <ProximityWatcher points={POINTS} tracker={position} onChange={setNear} />
       </Suspense>
-    </Canvas>
+    </SceneCanvas>
   )
 }

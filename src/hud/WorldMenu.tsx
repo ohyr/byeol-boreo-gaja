@@ -1,4 +1,4 @@
-import { BookOpen, LogOut, Menu, Palette, Volume2 } from 'lucide-react'
+import { BookOpen, LogOut, Map, Menu, Palette, Volume2 } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,6 +25,9 @@ export function WorldMenu() {
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent side="top" align="end" className="min-w-44">
+        <DropdownMenuItem onSelect={() => navigate('/worldmap')}>
+          <Map /> 장소 바로가기
+        </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => setGuideOpen(true)}>
           <BookOpen /> 가이드 보기
         </DropdownMenuItem>

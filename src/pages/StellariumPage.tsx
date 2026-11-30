@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { PlaceHeader } from '@/components/PlaceHeader'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 const STELLARIUM_URL = 'https://stellarium-web.org/'
 
@@ -17,6 +18,7 @@ const TIPS: readonly { title: string; body: string }[] = [
 
 /** The Stellarium Web planetarium, embedded as it was in 2022. It is a third-party service. */
 export default function StellariumPage() {
+  usePageTitle('Stellarium')
   const [tipsOpen, setTipsOpen] = useState(false)
 
   return (

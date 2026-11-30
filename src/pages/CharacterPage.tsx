@@ -8,6 +8,7 @@ import { DEFAULT_SCARF, SCARF_COLORS, scarfColor, type ScarfColorId } from '@/li
 import { cn } from '@/lib/utils'
 import { Avatar, type AvatarMotion } from '@/scenes/avatar/Avatar'
 import { useSessionStore } from '@/store/session'
+import { usePageTitle } from '@/hooks/usePageTitle'
 
 function Turntable({ color }: { color: string }) {
   const group = useRef<Group>(null)
@@ -30,6 +31,7 @@ function Turntable({ color }: { color: string }) {
 
 /** Second step of the way in: pick the colour of the mascot's scarf. */
 export default function CharacterPage() {
+  usePageTitle('캐릭터 선택')
   const navigate = useNavigate()
   const nickname = useSessionStore((session) => session.nickname)
   const saved = useSessionStore((session) => session.scarf)
