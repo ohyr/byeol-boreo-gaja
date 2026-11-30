@@ -65,6 +65,10 @@ const IMAGES = [
   { from: 'img/world/bg-world.jpg', to: 'textures/sky-world.webp', width: 4096, height: 2048, quality: 80 },
   // The team's logo, background already removed.
   { from: 'img/common/logo-rmbg.png', to: 'images/logo.webp', width: 480, quality: 90 },
+  // 360° aurora over Talkeetna, Alaska (https://unsplash.com/photos/IuyhXAia8EA), 6000x3000 as shipped.
+  { from: 'img/observatory/img-aurora360-1.jpg', to: 'textures/pano-aurora.webp', width: 4096, height: 2048, quality: 82 },
+  // Card thumbnail: the middle of the same photo, cropped to 16:9.
+  { from: 'img/observatory/img-aurora360-1.jpg', to: 'images/pano-aurora-thumb.webp', width: 800, height: 450, quality: 80 },
 ]
 
 const mb = (bytes) => (bytes / 1048576).toFixed(2).padStart(6)
@@ -120,7 +124,7 @@ async function optimizeImage({ from, to, width, height, quality }) {
   const input = joinPath(LEGACY, from)
   const output = joinPath(ROOT, 'public', to)
   mkdirSync(dirname(output), { recursive: true })
-  // Without a height the aspect ratio is kept.
+  // Without a height the aspect ratio is kept; with both, the image is cropped to fit (sharp's default).
   await sharp(input).resize(width, height).webp({ quality }).toFile(output)
   console.log(`${mb(statSync(input).size)} MB -> ${mb(statSync(output).size)} MB                 ${to}`)
 }

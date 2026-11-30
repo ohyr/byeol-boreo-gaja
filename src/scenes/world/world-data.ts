@@ -22,6 +22,8 @@ export interface NpcDef {
   name: string
   /** The place this NPC introduces. */
   place: string
+  /** Where "입장하기" leads, or null while the inside of the place is not built yet. */
+  route: string | null
   model: Placement
   /** Exclamation mark floating above the NPC's head; its x/z is also where the NPC stands. */
   mark: { position: Vec3; rotationDeg: Vec3 }
@@ -58,6 +60,7 @@ export const NPCS: readonly NpcDef[] = [
     id: 'observatory',
     name: '오박사',
     place: '천문대',
+    route: '/observatory',
     model: { file: 'npc-observatory.glb', position: [44, 2, -60], rotationDeg: [0, 270, 0], scale: 14 },
     mark: { position: [40.691, 6, -59.7], rotationDeg: [0, 90, 0] },
     lines: [
@@ -70,6 +73,7 @@ export const NPCS: readonly NpcDef[] = [
     id: 'library',
     name: '박배우',
     place: '도서관',
+    route: null,
     model: { file: 'npc-library.glb', position: [49, 1.8, -179], rotationDeg: [0, 270, 0], scale: 12 },
     mark: { position: [45.986, 5.901, -178.886], rotationDeg: [0, 90, 0] },
     lines: [
@@ -82,6 +86,7 @@ export const NPCS: readonly NpcDef[] = [
     id: 'museum',
     name: '윤쿼카',
     place: '인공위성 박물관',
+    route: null,
     model: { file: 'npc-museum.glb', position: [-35, 2.4, -70], rotationDeg: [0, 30, 0], scale: 15 },
     mark: { position: [-33.5, 7, -67.4], rotationDeg: [0, 30, 0] },
     lines: [
@@ -94,6 +99,7 @@ export const NPCS: readonly NpcDef[] = [
     id: 'spaceship',
     name: '이빙빙',
     place: '우주선',
+    route: null,
     model: { file: 'npc-spaceship.glb', position: [-45, 2.5, -200], rotationDeg: [0, 60, 0], scale: 15 },
     mark: { position: [-43.33, 7.5, -198.7], rotationDeg: [0, 70, 0] },
     lines: [
@@ -106,6 +112,7 @@ export const NPCS: readonly NpcDef[] = [
     id: 'horoscope',
     name: '권토끼',
     place: '별자리 운세',
+    route: null,
     model: { file: 'npc-horoscope.glb', position: [-45, 2.5, -156], rotationDeg: [0, 100, 0], scale: 15 },
     mark: { position: [-41.555, 5, -156.6], rotationDeg: [0, 100, 0] },
     lines: [

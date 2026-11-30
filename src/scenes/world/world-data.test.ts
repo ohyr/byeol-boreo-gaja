@@ -22,6 +22,12 @@ describe('NPCs', () => {
     for (const npc of NPCS) expect(npc.lines.length).toBeGreaterThanOrEqual(2)
   })
 
+  it('only opens the doors of places that exist', () => {
+    const open = NPCS.filter((npc) => npc.route !== null).map((npc) => npc.id)
+    expect(open).toEqual(['observatory'])
+    expect(NPC_BY_ID.observatory.route).toBe('/observatory')
+  })
+
   it('keeps every exclamation mark right above its NPC', () => {
     for (const npc of NPCS) {
       const dx = npc.mark.position[0] - npc.model.position[0]

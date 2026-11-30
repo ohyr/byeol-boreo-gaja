@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import type { BuildingId } from '@/scenes/world/world-data'
+import type { BuildingId, Vec3 } from '@/scenes/world/world-data'
 
 interface UiState {
   /** True once the scene (models, textures and the physics engine) has mounted. */
@@ -10,12 +10,18 @@ interface UiState {
   nearNpc: BuildingId | null
   guideOpen: boolean
   soundOpen: boolean
+  /** Where the player stood when they went into a building; they come back out at the same spot. */
+  returnPoint: Vec3 | null
+  /** The welcome message is shown once, not every time the player walks back out of a building. */
+  welcomed: boolean
   openDialog: (id: BuildingId) => void
   closeDialog: () => void
   setNearNpc: (id: BuildingId | null) => void
   setGuideOpen: (open: boolean) => void
   setSoundOpen: (open: boolean) => void
   setSceneReady: (ready: boolean) => void
+  setReturnPoint: (point: Vec3 | null) => void
+  setWelcomed: (welcomed: boolean) => void
   /** Back to a clean slate when the world is left. */
   resetWorld: () => void
 }
@@ -24,12 +30,16 @@ const WORLD_DEFAULTS = { sceneReady: false, dialogNpc: null, nearNpc: null, guid
 
 export const useUiStore = create<UiState>((set) => ({
   ...WORLD_DEFAULTS,
+  returnPoint: null,
+  welcomed: false,
   openDialog: (id) => set({ dialogNpc: id }),
   closeDialog: () => set({ dialogNpc: null }),
   setNearNpc: (id) => set((state) => (state.nearNpc === id ? state : { nearNpc: id })),
   setGuideOpen: (open) => set({ guideOpen: open }),
   setSoundOpen: (open) => set({ soundOpen: open }),
   setSceneReady: (ready) => set({ sceneReady: ready }),
+  setReturnPoint: (point) => set({ returnPoint: point }),
+  setWelcomed: (welcomed) => set({ welcomed }),
   resetWorld: () => set(WORLD_DEFAULTS),
 }))
 

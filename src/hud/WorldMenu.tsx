@@ -38,6 +38,8 @@ export function WorldMenu() {
         <DropdownMenuItem
           onSelect={() => {
             useSessionStore.getState().leave()
+            useUiStore.getState().setReturnPoint(null)
+            useUiStore.getState().setWelcomed(false)
             navigate('/')
           }}
         >

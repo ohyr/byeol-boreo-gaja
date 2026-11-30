@@ -12,10 +12,16 @@ import { WorldMenu } from './WorldMenu'
 function WelcomeToast() {
   const nickname = useSessionStore((session) => session.nickname)
   const sceneReady = useUiStore((state) => state.sceneReady)
-  if (!sceneReady) return null
+  const welcomed = useUiStore((state) => state.welcomed)
+  const setWelcomed = useUiStore((state) => state.setWelcomed)
+  if (!sceneReady || welcomed) return null
 
   return (
-    <p role="status" className="animate-toast rounded-full border bg-card/90 px-5 py-2 text-sm shadow-lg backdrop-blur">
+    <p
+      role="status"
+      className="animate-toast rounded-full border bg-card/90 px-5 py-2 text-sm shadow-lg backdrop-blur"
+      onAnimationEnd={() => setWelcomed(true)}
+    >
       <strong className="font-semibold text-primary">{nickname}</strong> 님! 별보러가자와 함께 즐거운 우주 여행 되세요!
     </p>
   )

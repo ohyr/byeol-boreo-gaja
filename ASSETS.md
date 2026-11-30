@@ -19,9 +19,12 @@
 | `models/world/exclamation-mark.glb` | `model/world/mdl-exclamation-mark.glb` | 파일에 정보 없음 (Microsoft glTF 내보내기) | 확인 필요 |
 | `textures/sky-world.webp` | `img/world/bg-world.jpg` | 정보 없음 | 확인 필요 |
 | `images/logo.webp` | `img/common/logo-rmbg.png` | 원작 팀 로고. 그린 사람 확인 필요 | 확인 필요 |
+| `textures/pano-aurora.webp`, `images/pano-aurora-thumb.webp` | `img/observatory/img-aurora360-1.jpg` | [Unsplash 사진](https://unsplash.com/photos/IuyhXAia8EA) (원본 코드 주석에 기록). Unsplash 라이선스 | 촬영자 이름 확인 후 표기 |
 | 플레이어 캐릭터 | 없음 | 코드로 만든 도형 (`src/scenes/avatar/Avatar.tsx`) | 문제 없음 |
 | 배경음 | 없음 | 브라우저에서 합성 (`src/audio/ambient.ts`) | 문제 없음 |
 | 글꼴 Pretendard | npm `pretendard` | SIL Open Font License 1.1 | 문제 없음 |
+
+천문대의 Stellarium 화면은 외부 서비스 [Stellarium Web](https://stellarium-web.org/)을 그대로 띄우는 것이라 저장소에 포함된 에셋이 없습니다.
 
 ## 가져오지 않은 것
 

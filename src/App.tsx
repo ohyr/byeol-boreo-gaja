@@ -1,6 +1,7 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
 import { entryRedirect, type EntryStep } from '@/lib/entry'
+import ExperienceLayout from '@/pages/ExperienceLayout'
 import LandingPage from '@/pages/LandingPage'
 import NotFoundPage from '@/pages/NotFoundPage'
 import { useSessionStore } from '@/store/session'
@@ -9,6 +10,9 @@ import { useSessionStore } from '@/store/session'
 // loads without either.
 const CharacterPage = lazy(() => import('@/pages/CharacterPage'))
 const WorldPage = lazy(() => import('@/pages/WorldPage'))
+const ObservatoryPage = lazy(() => import('@/pages/ObservatoryPage'))
+const PanoramaPage = lazy(() => import('@/pages/PanoramaPage'))
+const StellariumPage = lazy(() => import('@/pages/StellariumPage'))
 
 /** Sends visitors back to the step they still owe before showing `step`. */
 function EntryGuard({ step, children }: { step: EntryStep; children: ReactNode }) {
@@ -40,14 +44,19 @@ export default function App() {
               </EntryGuard>
             }
           />
+          {/* The world and the places inside it: all need a nickname and a character. */}
           <Route
-            path="/world"
             element={
               <EntryGuard step="world">
-                <WorldPage />
+                <ExperienceLayout />
               </EntryGuard>
             }
-          />
+          >
+            <Route path="/world" element={<WorldPage />} />
+            <Route path="/observatory" element={<ObservatoryPage />} />
+            <Route path="/observatory/panorama" element={<PanoramaPage />} />
+            <Route path="/observatory/stellarium" element={<StellariumPage />} />
+          </Route>
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>

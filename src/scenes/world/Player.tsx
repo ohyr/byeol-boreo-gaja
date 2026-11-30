@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { CapsuleCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { MathUtils, Vector3, type Group } from 'three'
 import { scarfColor } from '@/lib/scarf'
 import { useSessionStore } from '@/store/session'
@@ -35,7 +35,9 @@ export function Player() {
   const avatar = useRef<Group>(null)
   const controller = useRef<CharacterController | null>(null)
   const motion = useRef<AvatarMotion>({ speed: 0, grounded: true })
-  const focus = useRef(new Vector3(PLAYER.spawn[0], PLAYER.spawn[1] + CAMERA.height, PLAYER.spawn[2]))
+  // Back from a building: start where the player left the world instead of at the crossing.
+  const [spawn] = useState(() => useUiStore.getState().returnPoint ?? PLAYER.spawn)
+  const focus = useRef(new Vector3(spawn[0], spawn[1] + CAMERA.height, spawn[2]))
   const state = useRef({
     velocityY: 0,
     grounded: false,
@@ -174,7 +176,7 @@ export function Player() {
   })
 
   return (
-    <RigidBody ref={body} type="kinematicPosition" colliders={false} position={PLAYER.spawn}>
+    <RigidBody ref={body} type="kinematicPosition" colliders={false} position={spawn}>
       <CapsuleCollider args={[PLAYER.capsuleHalfHeight, PLAYER.capsuleRadius]} />
       <group ref={avatar} position={[0, -FEET_OFFSET, 0]} rotation={[0, Math.PI, 0]}>
         <Avatar motion={motion} scarfColor={scarfColor(scarf).hex} />
