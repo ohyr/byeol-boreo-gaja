@@ -1,5 +1,5 @@
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3, type Mesh, type Object3D } from 'three'
-import type { Vec3 } from './world-data'
+import type { Vec3 } from './placement'
 
 /** Converts a rotation written for A-Frame (degrees, YXZ order) into three's default XYZ Euler angles. */
 export function legacyRotation(degrees: Vec3 = [0, 0, 0]): [number, number, number] {

@@ -5,13 +5,12 @@ import { useMemo, useRef, useState } from 'react'
 import type { Group } from 'three'
 import { useUiStore } from '@/store/ui'
 import { playerPosition } from './player-state'
-import { StaticModel } from './StaticModel'
-import { legacyRotation } from './transforms'
+import { StaticModel } from '@/scenes/shared/StaticModel'
+import { legacyRotation } from '@/scenes/shared/transforms'
 import {
-  EXCLAMATION_MARK_FILE,
+  EXCLAMATION_MARK_URL,
   EXCLAMATION_MARK_SCALE,
   PAVEMENT_Y,
-  modelUrl,
   nearestNpc,
   type NpcDef,
   type Vec3,
@@ -23,7 +22,7 @@ const BODY_HEIGHT = 8
 const BODY_RADIUS = 2.4
 
 function ExclamationMark({ position, rotationDeg }: { position: Vec3; rotationDeg: Vec3 }) {
-  const { scene } = useGLTF(modelUrl(EXCLAMATION_MARK_FILE))
+  const { scene } = useGLTF(EXCLAMATION_MARK_URL)
   const object = useMemo(() => scene.clone(true), [scene])
   const rotation = useMemo(() => legacyRotation(rotationDeg), [rotationDeg])
   const group = useRef<Group>(null)

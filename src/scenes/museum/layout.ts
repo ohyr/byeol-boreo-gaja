@@ -1,0 +1,111 @@
+// Where things stand in the museum. Positions, rotations and scales are those of the 2022 scenes,
+// read from the running original (degrees, A-Frame's YXZ order).
+
+import type { TelescopeId } from '@/data/telescopes'
+import type { Placement, Vec3 } from '@/scenes/shared/placement'
+
+const model = (file: string) => `/models/museum/${file}`
+
+/** The museum is built at a smaller scale than the town, so the player is shrunk to match. */
+export const MUSEUM_PLAYER_SCALE = 0.5
+
+// --- first floor: the telescope hall, a round platform under the stars
+
+export const HALL_RADIUS = 53
+
+export interface Exhibit {
+  id: TelescopeId
+  model: Placement
+  /** Name plate standing on the floor next to the telescope. */
+  plate: { position: Vec3; width: number }
+}
+
+export const EXHIBITS: readonly Exhibit[] = [
+  { id: 'hubble', model: { url: model('hubble.glb'), position: [0, 5, -33] }, plate: { position: [6.2, 1, -28], width: 3 } },
+  { id: 'jwst', model: { url: model('jwst.glb'), position: [0, 5, 20], scale: 0.5 }, plate: { position: [6, 1, 22], width: 3.5 } },
+  {
+    id: 'chandra',
+    model: { url: model('chandra.glb'), position: [30, 5, -11], rotationDeg: [0, 90, 0] },
+    plate: { position: [30, 1, -7], width: 3 },
+  },
+  {
+    id: 'spitzer',
+    model: { url: model('spitzer.glb'), position: [25, 5, 10], rotationDeg: [90, 180, 0], scale: 0.6 },
+    plate: { position: [30, 1, 12], width: 3 },
+  },
+  {
+    id: 'fermi',
+    model: { url: model('fermi.glb'), position: [-25, 5, -10], rotationDeg: [90, 90, 0], scale: 0.8 },
+    plate: { position: [-21.5, 1, -7], width: 3.5 },
+  },
+  { id: 'kepler', model: { url: model('kepler.glb'), position: [-25, 5, 10] }, plate: { position: [-20, 1, 12], width: 3 } },
+]
+
+const FENCE_POSITIONS: readonly Vec3[] = [
+  [65, -1.3, -10],
+  [40, -1.3, -30],
+  [20, -1.3, -30],
+  [-5, -1.3, -10],
+  [65, -1.3, 10],
+  [40, -1.3, 20],
+  [20, -1.3, 20],
+  [-5, -1.3, 10],
+  [45, -1.3, -10],
+  [15, -1.3, -10],
+  [45, -1.3, 10],
+  [15, -1.3, 10],
+]
+
+export const FENCES: readonly Placement[] = FENCE_POSITIONS.map((position) => ({
+  url: model('fence.glb'),
+  position,
+  rotationDeg: [0, 90, 0],
+}))
+
+export const HALL_ELEVATOR: Placement = { url: model('elevator.glb'), position: [-35, -0.1, 35], rotationDeg: [0, 140, 0], scale: 3 }
+
+/** The way out, on the rim of the platform. */
+export const HALL_DOOR: Vec3 = [0, 0, 50]
+export const EXIT_SIGN: Placement = { url: model('exit-sign.glb'), position: [0, 8.7, 49.4], rotationDeg: [0, 180, 0], scale: 0.9 }
+
+/** Arriving from the town: just inside the door, looking at the hall. */
+export const HALL_SPAWN: Vec3 = [0, 3, 40]
+/** Arriving by lift from the gallery: next to the lift, looking at the middle of the hall. */
+export const HALL_LIFT_SPAWN: Vec3 = [-29, 3, 29]
+export const HALL_LIFT_YAW = -Math.PI / 4
+
+// --- second floor: the picture gallery
+
+export const GALLERY_HALL: Placement = { url: model('gallery.glb'), position: [0, 0, 0], rotationDeg: [0, 90, 0] }
+export const GALLERY_ELEVATOR: Placement = { url: model('elevator.glb'), position: [0, 0, -55.4], scale: 3 }
+
+/** The lift lets people out at the far end, facing the pictures. */
+export const GALLERY_SPAWN: Vec3 = [0, 4, 50]
+
+export interface Hanging {
+  /** Picture id in the gallery data. */
+  id: string
+  position: Vec3
+  /** The box the picture has to fit in, as the original hung it. */
+  box: readonly [width: number, height: number]
+  /** Height of the caption under it. */
+  captionY: number
+}
+
+// Every picture faces +Z, towards where the visitor comes in.
+export const HANGINGS: readonly Hanging[] = [
+  { id: 'eagle-nebula', position: [-8.3, 5, 40], box: [8, 5], captionY: 1.5 },
+  { id: 'sdss-j1531', position: [8.3, 5, 40], box: [5.2, 3.5], captionY: 1.8 },
+  { id: 'fishhead-nebula', position: [8.5, 5, 7], box: [5.2, 3.5], captionY: 2 },
+  { id: 'horsehead-nebula', position: [-8.4, 5.3, 7], box: [4, 5], captionY: 2 },
+  { id: 'bubble-nebula', position: [-23.1, 5.5, 16], box: [7, 4], captionY: 2 },
+  { id: 'm82', position: [23.1, 5, 16], box: [5, 3.5], captionY: 2 },
+  { id: 'arp-273', position: [8.4, 5, -27], box: [8, 4], captionY: 2 },
+  { id: 'ring-nebula', position: [-8.4, 5, -27], box: [8, 4], captionY: 2 },
+  { id: 'rubin-galaxy', position: [-23, 5, -15.6], box: [6, 4], captionY: 2 },
+  { id: 'v838-mon', position: [23, 5, -15.6], box: [4, 4], captionY: 2 },
+]
+
+export const MUSEUM_MODEL_URLS: readonly string[] = [
+  ...new Set([...EXHIBITS.map((exhibit) => exhibit.model.url), FENCES[0]?.url ?? '', HALL_ELEVATOR.url, EXIT_SIGN.url, GALLERY_HALL.url]),
+].filter(Boolean)

@@ -1,24 +1,25 @@
 import { useGLTF } from '@react-three/drei'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
-import { Suspense, useEffect, useRef } from 'react'
+import { Suspense, useRef, useState } from 'react'
 import type { Group } from 'three'
-import { useUiStore } from '@/store/ui'
+import { Player } from '@/scenes/shared/Player'
+import { SceneReady } from '@/scenes/shared/SceneReady'
+import { StaticModel } from '@/scenes/shared/StaticModel'
+import { isPaused, useUiStore } from '@/store/ui'
 import { Lights } from './Lights'
 import { Npc, NpcProximity } from './Npc'
-import { Player } from './Player'
+import { playerPosition } from './player-state'
 import { Sky } from './Sky'
-import { StaticModel } from './StaticModel'
 import {
   BUILDINGS,
   GROUND,
   ROAD_Y,
-  modelUrl,
   NPCS,
-  PLAYER,
   SATELLITE,
   SATELLITE_SECONDS_PER_TURN,
-  WORLD_MODEL_FILES,
+  WORLD_MODEL_URLS,
+  WORLD_SPAWN,
   type Placement,
 } from './world-data'
 
@@ -47,13 +48,12 @@ function SafetyFloor() {
   )
 }
 
-/** Mounts with the rest of the scene once Suspense lets go, which is the moment the loading screen can leave. */
-function SceneReady() {
-  useEffect(() => {
-    useUiStore.getState().setSceneReady(true)
-    return () => useUiStore.getState().resetWorld()
-  }, [])
-  return null
+const worldPaused = () => isPaused(useUiStore.getState())
+
+/** The player in the town. Back from a building, they start where they left instead of at the crossing. */
+function WorldPlayer() {
+  const [spawn] = useState(() => useUiStore.getState().returnPoint ?? WORLD_SPAWN)
+  return <Player spawn={spawn} tracker={playerPosition} isPaused={worldPaused} />
 }
 
 /** The main town: five places to visit, each with an NPC out front. */
@@ -65,17 +65,17 @@ export function WorldScene() {
         <Sky />
         <Lights />
         {/* One physics step per rendered frame: the only moving body is the kinematic player. */}
-        <Physics timeStep="vary" gravity={[0, PLAYER.gravity, 0]}>
+        <Physics timeStep="vary">
           <StaticModel placement={GROUND} solid receiveShadow />
           <SafetyFloor />
           {BUILDINGS.map((building) => (
-            <StaticModel key={building.file} placement={building} solid castShadow receiveShadow />
+            <StaticModel key={building.url} placement={building} solid castShadow receiveShadow />
           ))}
           <Satellite />
           {NPCS.map((npc) => (
             <Npc key={npc.id} npc={npc} />
           ))}
-          <Player />
+          <WorldPlayer />
           <SceneReady />
         </Physics>
         <NpcProximity />
@@ -84,4 +84,4 @@ export function WorldScene() {
   )
 }
 
-for (const file of WORLD_MODEL_FILES) useGLTF.preload(modelUrl(file))
+for (const url of WORLD_MODEL_URLS) useGLTF.preload(url)

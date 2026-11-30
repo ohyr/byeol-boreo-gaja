@@ -1,13 +1,13 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { NPCS, NPC_BY_ID, NPC_TALK_RADIUS, PLAYER, SKY_TEXTURE, WORLD_MODEL_FILES, modelUrl, nearestNpc } from './world-data'
+import { NPCS, NPC_BY_ID, NPC_TALK_RADIUS, SKY_TEXTURE, WORLD_MODEL_URLS, WORLD_SPAWN, nearestNpc } from './world-data'
 
 const publicDir = resolve(import.meta.dirname, '../../../public')
 
 describe('world assets', () => {
-  it.each(WORLD_MODEL_FILES)('%s has been built into public/ (run `pnpm assets` if not)', (file) => {
-    expect(existsSync(resolve(publicDir, `.${modelUrl(file)}`))).toBe(true)
+  it.each(WORLD_MODEL_URLS)('%s has been built into public/ (run `pnpm assets` if not)', (url) => {
+    expect(existsSync(resolve(publicDir, `.${url}`))).toBe(true)
   })
 
   it('has the sky texture', () => {
@@ -24,7 +24,7 @@ describe('NPCs', () => {
 
   it('only opens the doors of places that exist', () => {
     const open = NPCS.filter((npc) => npc.route !== null).map((npc) => npc.id)
-    expect(open).toEqual(['observatory', 'library', 'horoscope'])
+    expect(open).toEqual(['observatory', 'library', 'museum', 'horoscope'])
     expect(NPC_BY_ID.observatory.route).toBe('/observatory')
   })
 
@@ -44,7 +44,7 @@ describe('nearestNpc', () => {
   })
 
   it('is null at the spawn point and anywhere out of reach', () => {
-    expect(nearestNpc(PLAYER.spawn[0], PLAYER.spawn[2])).toBeNull()
+    expect(nearestNpc(WORLD_SPAWN[0], WORLD_SPAWN[2])).toBeNull()
     const [x, , z] = NPC_BY_ID.library.mark.position
     expect(nearestNpc(x + NPC_TALK_RADIUS + 1, z)).toBeNull()
   })

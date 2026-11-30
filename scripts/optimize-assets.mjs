@@ -31,7 +31,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const LEGACY = resolve(ROOT, process.env.LEGACY_ASSETS ?? '../byeolboleogaja/frontend/src/assets')
 const TEXTURE_SIZE = 1024
 
-/** @type {{ from: string, to: string, simplify?: boolean, quantize?: boolean, dropHidden?: boolean }[]} */
+/** @type {{ from: string, to: string, simplify?: boolean, quantize?: boolean, dropHidden?: boolean, textureSize?: number }[]} */
 const MODELS = [
   // The ground needs extra care:
   // - it ships camera/light animation tracks from the DCC export (dropped with all animations);
@@ -57,9 +57,22 @@ const MODELS = [
   { from: 'model/world/mdl-npc-4.glb', to: 'models/world/npc-spaceship.glb' },
   { from: 'model/world/mdl-npc-5.glb', to: 'models/world/npc-horoscope.glb' },
   { from: 'model/world/mdl-exclamation-mark.glb', to: 'models/world/exclamation-mark.glb' },
+
+  // Museum, first floor: six space telescopes and the furniture around them.
+  { from: 'model/museum/mdl-hubble.glb', to: 'models/museum/hubble.glb' },
+  { from: 'model/museum/mdl-james.glb', to: 'models/museum/jwst.glb' },
+  { from: 'model/museum/mdl-chandra.glb', to: 'models/museum/chandra.glb' },
+  { from: 'model/museum/mdl-spitzer.glb', to: 'models/museum/spitzer.glb' },
+  { from: 'model/museum/mdl-fermi.glb', to: 'models/museum/fermi.glb' },
+  { from: 'model/museum/mdl-kepler.glb', to: 'models/museum/kepler.glb' },
+  { from: 'model/museum/mdl-fence.glb', to: 'models/museum/fence.glb' },
+  { from: 'model/museum/mdl-elevator.glb', to: 'models/museum/elevator.glb' },
+  { from: 'model/museum/mdl-exit.glb', to: 'models/museum/exit-sign.glb' },
+  // Second floor. The hall's lighting is baked into one big texture, so it keeps more pixels.
+  { from: 'model/museum/mdl-gallery.glb', to: 'models/museum/gallery.glb', textureSize: 2048 },
 ]
 
-/** @type {{ from: string, to: string, width: number, height?: number, quality: number }[]} */
+/** @type {{ from: string, to: string, width: number, height?: number, quality: number, trim?: boolean }[]} */
 const IMAGES = [
   // 8000x4000 equirectangular night sky, 25 MB as shipped in 2022.
   { from: 'img/world/bg-world.jpg', to: 'textures/sky-world.webp', width: 4096, height: 2048, quality: 80 },
@@ -69,6 +82,19 @@ const IMAGES = [
   { from: 'img/observatory/img-aurora360-1.jpg', to: 'textures/pano-aurora.webp', width: 4096, height: 2048, quality: 82 },
   // Card thumbnail: the middle of the same photo, cropped to 16:9.
   { from: 'img/observatory/img-aurora360-1.jpg', to: 'images/pano-aurora-thumb.webp', width: 800, height: 450, quality: 80 },
+
+  // Pictures hanging in the museum's gallery. Several were saved with white or black bars at the
+  // sides (screen captures); `trim` cuts those off.
+  { from: 'img/museum/img-EagleNebula.png', to: 'images/gallery/eagle-nebula.webp', width: 1280, quality: 86, trim: true },
+  { from: 'img/museum/img-GalaxyClusterSDSSJ1531+3414.jpg', to: 'images/gallery/sdss-j1531.webp', width: 1280, quality: 86, trim: true },
+  { from: 'img/museum/img-TheFishheadNebula.jpg', to: 'images/gallery/fishhead-nebula.webp', width: 1280, quality: 86 },
+  { from: 'img/museum/img-Horsehead nebula.jpg', to: 'images/gallery/horsehead-nebula.webp', width: 1280, quality: 86 },
+  { from: 'img/museum/img-Bubble Nebula(NGC7635).png', to: 'images/gallery/bubble-nebula.webp', width: 1280, quality: 86, trim: true },
+  { from: 'img/museum/img-Supernova.jpg', to: 'images/gallery/m82.webp', width: 1280, quality: 86 },
+  { from: 'img/museum/img-Rose Arp 273,UGC 1810.png', to: 'images/gallery/arp-273.webp', width: 1280, quality: 86, trim: true },
+  { from: 'img/museum/img-Ring Nebula, M57, NGC 6720.png', to: 'images/gallery/ring-nebula.webp', width: 1280, quality: 86, trim: true },
+  { from: "img/museum/img-Rubin's galaxy UGC 2885.png", to: 'images/gallery/rubin-galaxy.webp', width: 1280, quality: 86, trim: true },
+  { from: 'img/museum/img-V838 Monocerotis.jpg', to: 'images/gallery/v838-mon.webp', width: 1280, quality: 86 },
 ]
 
 const mb = (bytes) => (bytes / 1048576).toFixed(2).padStart(6)
@@ -93,7 +119,7 @@ function dropHiddenGeometry(doc) {
   }
 }
 
-async function optimizeModel(io, { from, to, simplify: doSimplify = true, quantize = true, dropHidden = false }) {
+async function optimizeModel(io, { from, to, simplify: doSimplify = true, quantize = true, dropHidden = false, textureSize = TEXTURE_SIZE }) {
   const input = joinPath(LEGACY, from)
   const output = joinPath(ROOT, 'public', to)
   mkdirSync(dirname(output), { recursive: true })
@@ -110,7 +136,7 @@ async function optimizeModel(io, { from, to, simplify: doSimplify = true, quanti
   if (doSimplify) transforms.push(simplify({ simplifier: MeshoptSimplifier, ratio: 0, error: 0.0001 }))
   transforms.push(
     prune(),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [TEXTURE_SIZE, TEXTURE_SIZE], quality: 80 }),
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [textureSize, textureSize], quality: 80 }),
   )
   if (quantize) transforms.push(meshopt({ encoder: MeshoptEncoder, level: 'medium' }))
   await doc.transform(...transforms)
@@ -120,12 +146,16 @@ async function optimizeModel(io, { from, to, simplify: doSimplify = true, quanti
   console.log(`${mb(statSync(input).size)} MB -> ${mb(statSync(output).size)} MB  ${String(primitives).padStart(3)} draw calls  ${to}`)
 }
 
-async function optimizeImage({ from, to, width, height, quality }) {
+async function optimizeImage({ from, to, width, height, quality, trim = false }) {
   const input = joinPath(LEGACY, from)
   const output = joinPath(ROOT, 'public', to)
   mkdirSync(dirname(output), { recursive: true })
   // Without a height the aspect ratio is kept; with both, the image is cropped to fit (sharp's default).
-  await sharp(input).resize(width, height).webp({ quality }).toFile(output)
+  // Small originals are never scaled up.
+  let image = sharp(input)
+  // Removes the uniform border, judged by the colour of the top-left pixel.
+  if (trim) image = image.trim({ threshold: 12 })
+  await image.resize(width, height, { withoutEnlargement: true }).webp({ quality }).toFile(output)
   console.log(`${mb(statSync(input).size)} MB -> ${mb(statSync(output).size)} MB                 ${to}`)
 }
 
