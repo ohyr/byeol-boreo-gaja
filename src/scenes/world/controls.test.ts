@@ -1,0 +1,70 @@
+import { describe, expect, it } from 'vitest'
+import { angleDelta, intentToWorld, isRunning, moveIntent } from './controls'
+
+const keys = (...codes: string[]) => new Set(codes)
+
+describe('moveIntent', () => {
+  it('is zero with nothing pressed', () => {
+    expect(moveIntent(keys())).toEqual({ x: 0, z: 0 })
+  })
+
+  it('treats WASD and the arrow keys the same', () => {
+    expect(moveIntent(keys('KeyW'))).toEqual(moveIntent(keys('ArrowUp')))
+    expect(moveIntent(keys('KeyA'))).toEqual({ x: -1, z: 0 })
+    expect(moveIntent(keys('ArrowRight'))).toEqual({ x: 1, z: 0 })
+    expect(moveIntent(keys('KeyS'))).toEqual({ x: 0, z: -1 })
+  })
+
+  it('cancels opposite keys', () => {
+    expect(moveIntent(keys('KeyW', 'KeyS', 'KeyA', 'ArrowRight'))).toEqual({ x: 0, z: 0 })
+  })
+
+  it('does not move faster diagonally', () => {
+    const { x, z } = moveIntent(keys('KeyW', 'KeyD'))
+    expect(Math.hypot(x, z)).toBeCloseTo(1)
+  })
+})
+
+describe('isRunning', () => {
+  it('needs a shift key', () => {
+    expect(isRunning(keys('KeyW'))).toBe(false)
+    expect(isRunning(keys('KeyW', 'ShiftRight'))).toBe(true)
+  })
+})
+
+describe('intentToWorld', () => {
+  const forward = { x: 0, z: 1 }
+  const right = { x: 1, z: 0 }
+
+  it('walks down -Z when the camera has not been turned', () => {
+    const direction = intentToWorld(forward, 0)
+    expect(direction.x).toBeCloseTo(0)
+    expect(direction.z).toBeCloseTo(-1)
+  })
+
+  it('puts "right" on +X at yaw 0', () => {
+    const direction = intentToWorld(right, 0)
+    expect(direction.x).toBeCloseTo(1)
+    expect(direction.z).toBeCloseTo(0)
+  })
+
+  it('follows the camera: a quarter turn left makes forward point down -X', () => {
+    const direction = intentToWorld(forward, Math.PI / 2)
+    expect(direction.x).toBeCloseTo(-1)
+    expect(direction.z).toBeCloseTo(0)
+  })
+
+  it('keeps the length of the intent', () => {
+    const intent = moveIntent(keys('KeyW', 'KeyD'))
+    const direction = intentToWorld(intent, 1.234)
+    expect(Math.hypot(direction.x, direction.z)).toBeCloseTo(1)
+  })
+})
+
+describe('angleDelta', () => {
+  it('takes the short way round', () => {
+    expect(angleDelta(0.1, -0.1)).toBeCloseTo(-0.2)
+    expect(angleDelta(Math.PI - 0.1, -Math.PI + 0.1)).toBeCloseTo(0.2)
+    expect(angleDelta(-Math.PI + 0.1, Math.PI - 0.1)).toBeCloseTo(-0.2)
+  })
+})

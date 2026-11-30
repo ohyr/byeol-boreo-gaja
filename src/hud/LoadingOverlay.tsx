@@ -1,0 +1,27 @@
+import { useProgress } from '@react-three/drei'
+import { cn } from '@/lib/utils'
+import { useUiStore } from '@/store/ui'
+
+/** Covers the scene until it has actually mounted (assets in, physics engine started), then fades away. */
+export function LoadingOverlay() {
+  const { progress } = useProgress()
+  const loading = !useUiStore((state) => state.sceneReady)
+
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      aria-hidden={!loading}
+      className={cn(
+        'absolute inset-0 z-50 flex flex-col items-center justify-center gap-6 bg-background transition-opacity duration-700',
+        loading ? 'opacity-100' : 'pointer-events-none opacity-0',
+      )}
+    >
+      <p className="text-4xl font-extrabold tracking-tight text-primary">별 보러 가자</p>
+      <div className="h-1.5 w-56 overflow-hidden rounded-full bg-secondary">
+        <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${progress}%` }} />
+      </div>
+      <p className="text-sm text-muted-foreground">월드를 불러오는 중… {Math.round(progress)}%</p>
+    </div>
+  )
+}
