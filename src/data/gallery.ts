@@ -12,6 +12,8 @@ export interface Picture {
   constellation: string
   distance: string
   note: string
+  /** A place this picture leads to, for the one frame that is also a door. */
+  portal?: { route: string; label: string }
 }
 
 const image = (file: string) => `/images/gallery/${file}`
@@ -106,6 +108,7 @@ export const PICTURES: readonly Picture[] = [
     constellation: '페르세우스자리',
     distance: '약 2억 3,200만 광년',
     note: '우리은하보다 약 2.5배 넓은 거대한 나선 은하예요. 암흑물질의 증거를 찾은 천문학자 베라 루빈의 이름을 따서 불러요.',
+    portal: { route: '/museum/space', label: '액자 속 우주로 들어가기' },
   },
   {
     id: 'v838-mon',

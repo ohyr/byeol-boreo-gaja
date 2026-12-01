@@ -73,6 +73,7 @@ function ExhibitDialog() {
 }
 
 function PictureDialog() {
+  const navigate = useNavigate()
   const id = useMuseumStore((state) => state.picture)
   const close = useMuseumStore((state) => state.closeDialogs)
   const picture = id ? (PICTURE_BY_ID.get(id) ?? null) : null
@@ -96,9 +97,22 @@ function PictureDialog() {
           </dl>
           <p className="text-base leading-relaxed break-keep">{picture.note}</p>
           <DialogFooter className="sm:justify-center">
-            <Button size="lg" className="px-8" onClick={close}>
+            <Button variant={picture.portal ? 'outline' : 'default'} size="lg" className="px-8" onClick={close}>
               닫기
             </Button>
+            {picture.portal && (
+              <Button
+                size="lg"
+                className="px-6"
+                onClick={() => {
+                  const route = picture.portal?.route
+                  close()
+                  if (route) navigate(route)
+                }}
+              >
+                {picture.portal.label}
+              </Button>
+            )}
           </DialogFooter>
         </DialogContent>
       )}

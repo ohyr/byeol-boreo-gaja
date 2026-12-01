@@ -1,4 +1,4 @@
-import { BookOpen, LogOut, Map, Menu, Palette, Volume2 } from 'lucide-react'
+import { BookOpen, Heart, LogOut, Map, Menu, Palette, Volume2 } from 'lucide-react'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import {
@@ -36,6 +36,9 @@ export function WorldMenu() {
         </DropdownMenuItem>
         <DropdownMenuItem onSelect={() => navigate('/character')}>
           <Palette /> 캐릭터 바꾸기
+        </DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => navigate('/credits')}>
+          <Heart /> 크레딧
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

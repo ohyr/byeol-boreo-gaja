@@ -20,6 +20,8 @@ const GalleryPage = lazy(() => import('@/pages/GalleryPage'))
 const SpaceshipPage = lazy(() => import('@/pages/SpaceshipPage'))
 const MoonPage = lazy(() => import('@/pages/MoonPage'))
 const WorldMapPage = lazy(() => import('@/pages/WorldMapPage'))
+const CreditsPage = lazy(() => import('@/pages/CreditsPage'))
+const SpacePage = lazy(() => import('@/pages/SpacePage'))
 
 /** Sends visitors back to the step they still owe before showing `step`. */
 function EntryGuard({ step, children }: { step: EntryStep; children: ReactNode }) {
@@ -43,6 +45,7 @@ export default function App() {
       <Suspense fallback={<PageFallback />}>
         <Routes>
           <Route path="/" element={<LandingPage />} />
+          <Route path="/credits" element={<CreditsPage />} />
           <Route
             path="/character"
             element={
@@ -68,6 +71,7 @@ export default function App() {
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/museum" element={<MuseumPage />} />
             <Route path="/museum/gallery" element={<GalleryPage />} />
+            <Route path="/museum/space" element={<SpacePage />} />
             <Route path="/spaceship" element={<SpaceshipPage />} />
             <Route path="/moon" element={<MoonPage />} />
           </Route>

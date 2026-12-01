@@ -14,7 +14,7 @@ import { SceneReady } from '@/scenes/shared/SceneReady'
 import { buildTrimesh, legacyRotation } from '@/scenes/shared/transforms'
 import { museumPaused, useMuseumStore, type MuseumTarget } from '@/store/museum'
 import { Elevator } from './Elevator'
-import { GALLERY_ELEVATOR, GALLERY_HALL, GALLERY_SPAWN, HANGINGS, MUSEUM_PLAYER_SCALE, type Hanging } from './layout'
+import { GALLERY_ELEVATOR, GALLERY_HALL, GALLERY_PORTAL_SPAWN, GALLERY_SPAWN, HANGINGS, MUSEUM_PLAYER_SCALE, type Hanging } from './layout'
 
 /** The player's position on this floor. */
 const position = new Vector3()
@@ -114,7 +114,7 @@ function Hall() {
 }
 
 /** Second floor of the museum: a long hall of space photographs. */
-export function GalleryScene() {
+export function GalleryScene({ fromPortal }: { fromPortal: boolean }) {
   return (
     <SceneCanvas label="박물관 2층. 긴 전시실에 천체 사진 열 장이 걸려 있습니다." camera={{ fov: 60, near: 0.1, far: 600, position: [0, 6, 58] }}>
       <color attach="background" args={['#b9cdea']} />
@@ -131,7 +131,12 @@ export function GalleryScene() {
           {HUNG.map((entry) => (
             <FramedPicture key={entry.hanging.id} {...entry} />
           ))}
-          <Player spawn={GALLERY_SPAWN} scale={MUSEUM_PLAYER_SCALE} tracker={position} isPaused={museumPaused} />
+          <Player
+            spawn={fromPortal ? GALLERY_PORTAL_SPAWN : GALLERY_SPAWN}
+            scale={MUSEUM_PLAYER_SCALE}
+            tracker={position}
+            isPaused={museumPaused}
+          />
           <SceneReady />
         </Physics>
         <ProximityWatcher points={POINTS} tracker={position} onChange={setNear} />

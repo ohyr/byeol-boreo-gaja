@@ -81,6 +81,8 @@ export const GALLERY_ELEVATOR: Placement = { url: model('elevator.glb'), positio
 
 /** The lift lets people out at the far end, facing the pictures. */
 export const GALLERY_SPAWN: Vec3 = [0, 4, 50]
+/** Back from the scene behind the picture of Rubin's galaxy: in front of that picture. */
+export const GALLERY_PORTAL_SPAWN: Vec3 = [-23, 4, -7]
 
 export interface Hanging {
   /** Picture id in the gallery data. */
@@ -105,6 +107,11 @@ export const HANGINGS: readonly Hanging[] = [
   { id: 'rubin-galaxy', position: [-23, 5, -15.6], box: [6, 4], captionY: 2 },
   { id: 'v838-mon', position: [23, 5, -15.6], box: [4, 4], captionY: 2 },
 ]
+
+// --- behind the picture of Rubin's galaxy
+
+export const GALAXY_URL = model('galaxy.glb')
+export const SPACE_SHIP_URL = model('lodos.glb')
 
 export const MUSEUM_MODEL_URLS: readonly string[] = [
   ...new Set([...EXHIBITS.map((exhibit) => exhibit.model.url), FENCES[0]?.url ?? '', HALL_ELEVATOR.url, EXIT_SIGN.url, GALLERY_HALL.url]),

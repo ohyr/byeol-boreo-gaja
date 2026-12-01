@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { EXHIBITS, HANGINGS, MUSEUM_MODEL_URLS } from '@/scenes/museum/layout'
+import { EXHIBITS, GALAXY_URL, HANGINGS, MUSEUM_MODEL_URLS, SPACE_SHIP_URL } from '@/scenes/museum/layout'
 import { PICTURE_BY_ID, PICTURES } from './gallery'
 import { TELESCOPE_BY_ID, TELESCOPES } from './telescopes'
 
@@ -16,6 +16,14 @@ describe('telescope hall', () => {
 
   it.each(MUSEUM_MODEL_URLS)('%s has been built into public/ (run `pnpm assets` if not)', (url) => {
     expect(built(url)).toBe(true)
+  })
+})
+
+describe('the scene behind the picture', () => {
+  it('has its models built, and exactly one picture leads there', () => {
+    expect(built(GALAXY_URL)).toBe(true)
+    expect(built(SPACE_SHIP_URL)).toBe(true)
+    expect(PICTURES.filter((picture) => picture.portal).map((picture) => picture.id)).toEqual(['rubin-galaxy'])
   })
 })
 

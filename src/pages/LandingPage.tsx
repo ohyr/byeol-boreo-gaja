@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { Starfield } from '@/components/Starfield'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -101,7 +101,12 @@ export default function LandingPage() {
             원본 저장소
           </a>
         </p>
-        <p>2026 리뉴얼 · 오용록</p>
+        <p>
+          2026 리뉴얼 · 오용록 ·{' '}
+          <Link className="underline underline-offset-2 hover:text-foreground" to="/credits">
+            크레딧
+          </Link>
+        </p>
       </footer>
 
       <Dialog open={suggestion !== null} onOpenChange={(open) => !open && setSuggestion(null)}>
