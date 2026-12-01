@@ -9,13 +9,12 @@ import {
   angleDelta,
   combineIntent,
   intentToWorld,
-  isRunning,
   moveIntent,
-  STICK_RUN_THRESHOLD,
   useKeyboard,
+  wantsRun,
   type MoveIntent,
 } from './controls'
-import { PLAYER } from './player-config'
+import { PACE_STRIDE, PLAYER, PLAYER_FEET_OFFSET, type PlayerPace } from './player-config'
 import { touchInput } from './touch-input'
 
 type World = ReturnType<typeof useRapier>['world']
@@ -23,7 +22,7 @@ type CharacterController = ReturnType<World['createCharacterController']>
 
 const CAMERA = PLAYER.camera
 const IDLE: MoveIntent = { x: 0, z: 0 }
-const FEET_OFFSET = PLAYER.capsuleHalfHeight + PLAYER.capsuleRadius
+const FEET_OFFSET = PLAYER_FEET_OFFSET
 const DRAG_YAW = 0.0045
 const DRAG_PITCH = 0.0035
 
@@ -46,6 +45,8 @@ interface PlayerProps {
   tracker: Vector3
   /** The player stands still while this returns true (a dialog is open, say). */
   isPaused: () => boolean
+  /** Told every frame which way the avatar faces and how fast it goes, for showing it to other people. */
+  onMotion?: (facing: number, pace: PlayerPace) => void
 }
 
 /**
@@ -53,7 +54,7 @@ interface PlayerProps {
  * NPCs are solid), with a third-person camera that orbits on drag and pulls in when a wall is in
  * the way. The original had neither collisions nor a body of its own — the model hung off the camera.
  */
-export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, isPaused }: PlayerProps) {
+export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, isPaused, onMotion }: PlayerProps) {
   const body = useRef<RapierRigidBody>(null)
   const avatar = useRef<Group>(null)
   const controller = useRef<CharacterController | null>(null)
@@ -152,7 +153,7 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
     const intent = paused ? IDLE : combineIntent(moveIntent(keys), touchInput.move)
     const push = Math.hypot(intent.x, intent.z)
     const moving = push > 0
-    const running = moving && (isRunning(keys) || push > STICK_RUN_THRESHOLD)
+    const running = moving && wantsRun(keys, touchInput.move)
     const speed = (running ? PLAYER.runSpeed : PLAYER.walkSpeed) * scale
     const direction = intentToWorld(intent, view.yaw)
     const jumping = !paused && (keys.has('Space') || touchInput.jump)
@@ -179,13 +180,15 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
     tracker.copy(next)
 
     // --- avatar
-    motion.current.speed = moving ? (running ? 1.8 : 1) : 0
+    const pace: PlayerPace = moving ? (running ? 2 : 1) : 0
+    motion.current.speed = PACE_STRIDE[pace]
     motion.current.grounded = view.grounded
     if (moving) {
       const heading = Math.atan2(direction.x, direction.z)
       view.facing += angleDelta(view.facing, heading) * Math.min(1, delta * 12)
     }
     if (avatar.current) avatar.current.rotation.y = view.facing
+    onMotion?.(view.facing, pace)
 
     // --- camera
     head.set(next.x, next.y + CAMERA.height * scale, next.z)

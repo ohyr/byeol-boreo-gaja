@@ -54,6 +54,14 @@ export function stickIntent(dx: number, dy: number, radius: number): MoveIntent 
   return { x: dx * scale, z: -dy * scale }
 }
 
+/**
+ * Running takes Shift on a keyboard, or the stick pushed nearly all the way. A key held down is
+ * always "all the way", so only the stick is measured.
+ */
+export function wantsRun(pressed: ReadonlySet<string>, stick: MoveIntent): boolean {
+  return isRunning(pressed) || Math.hypot(stick.x, stick.z) > STICK_RUN_THRESHOLD
+}
+
 /** The stick wins while it is in use; otherwise the keyboard decides. */
 export function combineIntent(keys: MoveIntent, stick: MoveIntent): MoveIntent {
   return stick.x !== 0 || stick.z !== 0 ? stick : keys
@@ -67,7 +75,8 @@ export function angleDelta(from: number, to: number): number {
   return delta
 }
 
-function isTyping(target: EventTarget | null): boolean {
+/** True while the key press belongs to a text field (the chat box, a form), not to the game. */
+export function isTyping(target: EventTarget | null): boolean {
   if (!(target instanceof HTMLElement)) return false
   return target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT'
 }

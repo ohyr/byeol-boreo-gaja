@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useCoarsePointer } from '@/hooks/useCoarsePointer'
+import { isTyping } from '@/scenes/shared/controls'
 
 interface KeyPromptProps {
   /** Shown, and listening for the key, only while true. */
@@ -19,7 +20,8 @@ export function KeyPrompt({ active, onActivate, children }: KeyPromptProps) {
   useEffect(() => {
     if (!active) return
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.code !== 'KeyE' || event.repeat) return
+      // An E typed into the chat box is a letter, not the interact key.
+      if (event.code !== 'KeyE' || event.repeat || isTyping(event.target)) return
       event.preventDefault()
       handler.current()
     }

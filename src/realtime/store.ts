@@ -1,0 +1,85 @@
+import { create } from 'zustand'
+import type { ScarfColorId } from '@/lib/scarf'
+import type { RoomStatus } from './connection'
+import type { ChatLine, ServerMessage } from './protocol'
+
+/** Who someone is. Where they are lives in peer-motion.ts, so walking around re-renders nothing. */
+export interface PeerIdentity {
+  id: string
+  nickname: string
+  scarf: ScarfColorId
+}
+
+export interface ChatEntry {
+  key: string
+  /** A line somebody said, or a note from the room itself (arrivals, departures, warnings). */
+  kind: 'chat' | 'notice'
+  /** Who said it; absent on notices. */
+  id?: string
+  nickname?: string
+  text: string
+}
+
+/** Lines kept on screen; older ones scroll away for good. */
+export const CHAT_LOG_SIZE = 60
+
+interface RoomState {
+  /** idle: not in the world. */
+  status: 'idle' | RoomStatus
+  selfId: string | null
+  /** Everyone else in the room, by id. */
+  peers: Record<string, PeerIdentity>
+  entries: ChatEntry[]
+  /** Lines from other people since the chat was last looked at. */
+  unread: number
+  setStatus: (status: RoomStatus) => void
+  receive: (message: ServerMessage) => void
+  markRead: () => void
+  reset: () => void
+}
+
+const empty = (): Pick<RoomState, 'status' | 'selfId' | 'peers' | 'entries' | 'unread'> => ({ status: 'idle', selfId: null, peers: {}, entries: [], unread: 0 })
+
+let nextKey = 0
+const said = (line: ChatLine): ChatEntry => ({ key: `e${++nextKey}`, kind: 'chat', id: line.id, nickname: line.nickname, text: line.text })
+const notice = (text: string): ChatEntry => ({ key: `e${++nextKey}`, kind: 'notice', text })
+const append = (entries: ChatEntry[], entry: ChatEntry) => [...entries, entry].slice(-CHAT_LOG_SIZE)
+
+export const useRoomStore = create<RoomState>((set) => ({
+  ...empty(),
+  // Out of the room there is nobody to show; the chat stays on screen until the next welcome.
+  setStatus: (status) => set(status === 'online' ? { status } : { status, selfId: null, peers: {} }),
+  receive: (message) =>
+    set((state) => {
+      switch (message.t) {
+        case 'welcome': {
+          const peers: Record<string, PeerIdentity> = {}
+          for (const peer of message.peers) peers[peer.id] = { id: peer.id, nickname: peer.nickname, scarf: peer.scarf }
+          // The server's recent lines replace the log, so a reconnection never shows a line twice.
+          return { selfId: message.id, peers, entries: message.history.map(said), unread: 0 }
+        }
+        case 'join': {
+          const { id, nickname, scarf } = message.peer
+          return { peers: { ...state.peers, [id]: { id, nickname, scarf } }, entries: append(state.entries, notice(`${nickname} 님이 들어왔어요`)) }
+        }
+        case 'leave': {
+          const gone = state.peers[message.id]
+          if (!gone) return state
+          const peers = { ...state.peers }
+          delete peers[message.id]
+          return { peers, entries: append(state.entries, notice(`${gone.nickname} 님이 나갔어요`)) }
+        }
+        case 'chat':
+          return {
+            entries: append(state.entries, said(message.line)),
+            unread: message.line.id === state.selfId ? state.unread : state.unread + 1,
+          }
+        case 'slow':
+          return { entries: append(state.entries, notice('메시지를 너무 빨리 보내고 있어요. 잠시 후 다시 보내 주세요.')) }
+        default:
+          return state
+      }
+    }),
+  markRead: () => set((state) => (state.unread === 0 ? state : { unread: 0 })),
+  reset: () => set(empty()),
+}))

@@ -1,0 +1,145 @@
+// What the browser and the room server say to each other, as JSON over one WebSocket.
+//
+// This file is shared by both sides, so it must stay free of browser and Workers APIs.
+
+import { NICKNAME_MAX_LENGTH } from '../lib/nickname'
+import { DEFAULT_SCARF, SCARF_COLORS, type ScarfColorId } from '../lib/scarf'
+
+/** People in the world at once; later arrivals are told the room is full. */
+export const ROOM_CAPACITY = 20
+export const CHAT_MAX_LENGTH = 120
+/** Chat lines kept for people who arrive later. */
+export const HISTORY_SIZE = 20
+/** How often a moving player reports where they are. */
+export const MOVE_INTERVAL_MS = 100
+/** Largest message the server will even try to read. */
+export const MESSAGE_MAX_BYTES = 1024
+
+export type Vec3 = [x: number, y: number, z: number]
+
+/** 0 standing, 1 walking, 2 running: enough for the other side to animate the walk. */
+export type Pace = 0 | 1 | 2
+
+export interface PeerState {
+  id: string
+  nickname: string
+  scarf: ScarfColorId
+  /** Centre of the player's capsule. */
+  p: Vec3
+  /** Heading, radians. */
+  r: number
+  m: Pace
+}
+
+export interface ChatLine {
+  /** Who said it (peer id). */
+  id: string
+  nickname: string
+  text: string
+  /** Milliseconds since the epoch, by the server's clock. */
+  at: number
+}
+
+export type ClientMessage =
+  /** First thing a browser says. It carries where the player stands, so nobody sees them pop in at the crossing first. */
+  | { t: 'hello'; nickname: string; scarf: ScarfColorId; p: Vec3; r: number }
+  | { t: 'move'; p: Vec3; r: number; m: Pace }
+  | { t: 'chat'; text: string }
+
+export type ServerMessage =
+  | { t: 'welcome'; id: string; peers: PeerState[]; history: ChatLine[] }
+  | { t: 'join'; peer: PeerState }
+  | { t: 'leave'; id: string }
+  | { t: 'move'; id: string; p: Vec3; r: number; m: Pace }
+  | { t: 'chat'; line: ChatLine }
+  /** The room is at capacity; the connection is closed right after. */
+  | { t: 'full' }
+  /** A chat line was dropped because the sender is talking too fast. */
+  | { t: 'slow' }
+
+// The town fits well inside these; anything outside is a bug or someone poking at the socket.
+const BOUNDS = { xz: 800, yMin: -200, yMax: 400 }
+
+/** Where the town's player starts (the crossing); used when a hello does not say where the player is. */
+export const DEFAULT_POSITION: Vec3 = [0, 3, 0]
+
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value))
+/** Centimetres are plenty for a position. */
+const round = (value: number) => Math.round(value * 100) / 100
+
+/** Collapses whitespace and removes control characters. */
+export function cleanText(input: string): string {
+  // eslint-disable-next-line no-control-regex -- control characters are exactly what is being removed
+  return input.replace(/[\u0000-\u001f\u007f-\u009f]/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+const length = (text: string) => [...text].length
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function readVec3(value: unknown): Vec3 | null {
+  if (!Array.isArray(value) || value.length !== 3) return null
+  const [x, y, z] = value as unknown[]
+  if (typeof x !== 'number' || typeof y !== 'number' || typeof z !== 'number') return null
+  if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(z)) return null
+  return [round(clamp(x, -BOUNDS.xz, BOUNDS.xz)), round(clamp(y, BOUNDS.yMin, BOUNDS.yMax)), round(clamp(z, -BOUNDS.xz, BOUNDS.xz))]
+}
+
+/** A heading within one turn, to three decimals, so it stays small on the wire. */
+function readHeading(value: unknown): number | null {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return null
+  return Math.round(Math.atan2(Math.sin(value), Math.cos(value)) * 1000) / 1000
+}
+
+/**
+ * Reads a message from a browser. Everything a stranger can send is checked here: anything
+ * malformed, oversized or out of range comes back as null and is ignored by the server.
+ */
+export function parseClientMessage(raw: unknown): ClientMessage | null {
+  if (typeof raw !== 'string' || raw.length > MESSAGE_MAX_BYTES) return null
+  let data: unknown
+  try {
+    data = JSON.parse(raw)
+  } catch {
+    return null
+  }
+  if (!isRecord(data)) return null
+
+  switch (data.t) {
+    case 'hello': {
+      if (typeof data.nickname !== 'string') return null
+      const nickname = cleanText(data.nickname)
+      if (nickname === '' || length(nickname) > NICKNAME_MAX_LENGTH) return null
+      const scarf = SCARF_COLORS.find((color) => color.id === data.scarf)?.id ?? DEFAULT_SCARF
+      return { t: 'hello', nickname, scarf, p: readVec3(data.p) ?? DEFAULT_POSITION, r: readHeading(data.r) ?? 0 }
+    }
+    case 'move': {
+      const p = readVec3(data.p)
+      const r = readHeading(data.r)
+      if (!p || r === null) return null
+      if (data.m !== 0 && data.m !== 1 && data.m !== 2) return null
+      return { t: 'move', p, r, m: data.m }
+    }
+    case 'chat': {
+      if (typeof data.text !== 'string') return null
+      const text = cleanText(data.text)
+      if (text === '' || length(text) > CHAT_MAX_LENGTH) return null
+      return { t: 'chat', text }
+    }
+    default:
+      return null
+  }
+}
+
+/** Reads a message from the server. The server is ours, so this only guards against garbage. */
+export function parseServerMessage(raw: unknown): ServerMessage | null {
+  if (typeof raw !== 'string') return null
+  try {
+    const data: unknown = JSON.parse(raw)
+    return isRecord(data) && typeof data.t === 'string' ? (data as ServerMessage) : null
+  } catch {
+    return null
+  }
+}

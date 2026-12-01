@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { angleDelta, combineIntent, intentToWorld, isRunning, moveIntent, STICK_DEAD_ZONE, stickIntent } from './controls'
+import { angleDelta, combineIntent, intentToWorld, isRunning, moveIntent, STICK_DEAD_ZONE, stickIntent, wantsRun } from './controls'
 
 const keys = (...codes: string[]) => new Set(codes)
 
@@ -103,5 +103,20 @@ describe('combineIntent', () => {
 
   it('falls back to the keys when the stick is at rest', () => {
     expect(combineIntent({ x: 1, z: 0 }, { x: 0, z: 0 })).toEqual({ x: 1, z: 0 })
+  })
+})
+
+describe('wantsRun', () => {
+  const still = { x: 0, z: 0 }
+
+  it('walks on a held key and runs with Shift', () => {
+    expect(wantsRun(keys('KeyW'), still)).toBe(false)
+    expect(wantsRun(keys('KeyW', 'KeyD'), still)).toBe(false)
+    expect(wantsRun(keys('KeyW', 'ShiftLeft'), still)).toBe(true)
+  })
+
+  it('runs when the stick is pushed nearly all the way, walks below that', () => {
+    expect(wantsRun(keys(), { x: 0, z: 0.6 })).toBe(false)
+    expect(wantsRun(keys(), { x: 0.7, z: 0.7 })).toBe(true)
   })
 })

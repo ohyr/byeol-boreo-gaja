@@ -18,3 +18,12 @@ export const PLAYER = {
   fallLimit: 45,
   camera: { height: 1.8, distance: 17, minDistance: 4.5, maxDistance: 36, pitch: 0.3, minPitch: -0.12, maxPitch: 1.25 },
 } as const
+
+/** From the centre of the capsule down to the soles of the feet, at scale 1. */
+export const PLAYER_FEET_OFFSET = PLAYER.capsuleHalfHeight + PLAYER.capsuleRadius
+
+/** 0 standing, 1 walking, 2 running. */
+export type PlayerPace = 0 | 1 | 2
+
+/** How the avatar's walk cycle is driven for each pace (see AvatarMotion.speed). */
+export const PACE_STRIDE: Record<PlayerPace, number> = { 0: 0, 1: 1, 2: 1.8 }

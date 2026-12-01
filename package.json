@@ -6,13 +6,15 @@
   "description": "별 보러 가자 — 메타버스 천문 체험 (2022 팀 프로젝트의 리뉴얼)",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "pnpm typecheck && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.worker.json",
     "lint": "eslint .",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "assets": "node scripts/optimize-assets.mjs"
+    "check:room": "node scripts/check-room.mjs",
+    "assets": "node scripts/optimize-assets.mjs",
+    "release": "pnpm build && wrangler deploy"
   },
   "packageManager": "pnpm@12.21.0",
   "dependencies": {
@@ -33,6 +35,8 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.70.2",
+    "@cloudflare/workers-types": "^5.20261129.1",
     "@eslint/js": "^10.0.1",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
@@ -53,6 +57,7 @@
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
     "vite": "8.4.0",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "wrangler": "^4.169.1"
   }
 }

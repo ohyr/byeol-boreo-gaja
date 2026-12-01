@@ -10,7 +10,8 @@ import { StaticModel } from '@/scenes/shared/StaticModel'
 import { isPaused, useUiStore } from '@/store/ui'
 import { Lights } from './Lights'
 import { Npc, NpcProximity } from './Npc'
-import { playerPosition } from './player-state'
+import { MoveReporter, Peers } from './Peers'
+import { playerPosition, trackPlayerMotion } from './player-state'
 import { Sky } from './Sky'
 import {
   BUILDINGS,
@@ -54,7 +55,7 @@ const worldPaused = () => isPaused(useUiStore.getState())
 /** The player in the town. Back from a building, they start where they left instead of at the crossing. */
 function WorldPlayer() {
   const [spawn] = useState(() => useUiStore.getState().returnPoint ?? WORLD_SPAWN)
-  return <Player spawn={spawn} tracker={playerPosition} isPaused={worldPaused} />
+  return <Player spawn={spawn} tracker={playerPosition} isPaused={worldPaused} onMotion={trackPlayerMotion} />
 }
 
 /** The main town: five places to visit, each with an NPC out front. */
@@ -80,6 +81,8 @@ export function WorldScene() {
           <SceneReady />
         </Physics>
         <NpcProximity />
+        <Peers />
+        <MoveReporter />
       </Suspense>
     </SceneCanvas>
   )

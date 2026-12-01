@@ -1,9 +1,11 @@
 import { useSessionStore } from '@/store/session'
 import { useUiStore } from '@/store/ui'
+import { ChatPanel } from './ChatPanel'
 import { GuideDialog } from './GuideDialog'
 import { InteractHint } from './InteractHint'
 import { LoadingOverlay } from './LoadingOverlay'
 import { NpcDialog } from './NpcDialog'
+import { PresenceChip } from './PresenceChip'
 import { SoundDialog } from './SoundDialog'
 import { MoveControls, TouchJump } from './TouchControls'
 import { WorldMenu } from './WorldMenu'
@@ -35,17 +37,23 @@ export function Hud() {
     <>
       <div className="hud-safe pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
         <header className="flex items-start justify-between gap-4">
-          <div>
+          <div className="min-w-0">
             <p className="text-xl font-extrabold tracking-tight text-primary drop-shadow">별 보러 가자</p>
             <p className="text-xs text-foreground/70">느낌표가 떠 있는 주민에게 말을 걸어 보세요</p>
           </div>
-          <p className="max-w-[45vw] truncate rounded-full border bg-card/80 px-3 py-1 text-xs font-medium shadow backdrop-blur">{nickname}</p>
+          <div className="flex shrink-0 flex-col items-end gap-1.5">
+            <p className="max-w-[45vw] truncate rounded-full border bg-card/80 px-3 py-1 text-xs font-medium shadow backdrop-blur">{nickname}</p>
+            <PresenceChip />
+          </div>
         </header>
-        <div className="absolute inset-x-0 top-16 flex justify-center px-4">
+        <div className="absolute inset-x-0 top-24 flex justify-center px-4">
           <WelcomeToast />
         </div>
         <footer className="flex items-end justify-between gap-4">
-          <MoveControls />
+          <div className="flex min-w-0 flex-col items-start gap-3">
+            <ChatPanel />
+            <MoveControls />
+          </div>
           <div className="absolute inset-x-0 bottom-6 flex justify-center">
             <InteractHint />
           </div>
