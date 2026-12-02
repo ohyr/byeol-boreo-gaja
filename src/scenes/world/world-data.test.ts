@@ -1,7 +1,17 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { NPCS, NPC_BY_ID, NPC_TALK_RADIUS, SKY_TEXTURE, WORLD_MODEL_URLS, WORLD_SPAWN, nearestNpc } from './world-data'
+import {
+  NPCS,
+  NPC_BY_ID,
+  NPC_TALK_RADIUS,
+  SKY_TEXTURE,
+  SPAWN_SCATTER,
+  WORLD_MODEL_URLS,
+  WORLD_SPAWN,
+  nearestNpc,
+  scatteredSpawn,
+} from './world-data'
 
 const publicDir = resolve(import.meta.dirname, '../../../public')
 
@@ -57,5 +67,44 @@ describe('nearestNpc', () => {
     // The spaceship and horoscope NPCs stand about 42 units apart on the same pavement.
     const [x, , z] = NPC_BY_ID.horoscope.mark.position
     expect(nearestNpc(x, z - 5, 60)).toBe('horoscope')
+  })
+})
+
+describe('scatteredSpawn', () => {
+  /** A stand-in for Math.random that hands out the given numbers in turn. */
+  const sequence = (...values: number[]) => {
+    let next = 0
+    return () => values[next++ % values.length] ?? 0
+  }
+  const fromCentre = ([x, , z]: readonly number[]) => Math.hypot(x! - WORLD_SPAWN[0], z! - WORLD_SPAWN[2])
+
+  it('stays within reach of the spawn point, at its height', () => {
+    for (let i = 0; i < 200; i++) {
+      const point = scatteredSpawn()
+      expect(fromCentre(point)).toBeLessThanOrEqual(SPAWN_SCATTER)
+      expect(point[1]).toBe(WORLD_SPAWN[1])
+    }
+  })
+
+  it('reaches the edge and the centre', () => {
+    expect(fromCentre(scatteredSpawn(sequence(1, 0)))).toBeCloseTo(SPAWN_SCATTER)
+    expect(fromCentre(scatteredSpawn(sequence(0, 0.3)))).toBe(0)
+  })
+
+  it('spreads evenly over the area: a quarter of arrivals land in the inner half of the radius', () => {
+    expect(fromCentre(scatteredSpawn(sequence(0.25, 0)))).toBeCloseTo(SPAWN_SCATTER / 2)
+  })
+
+  it('puts two arrivals in different places', () => {
+    const first = scatteredSpawn(sequence(0.5, 0.1))
+    const second = scatteredSpawn(sequence(0.5, 0.6))
+    expect(Math.hypot(first[0] - second[0], first[2] - second[2])).toBeGreaterThan(5)
+  })
+
+  it('never starts within talking distance of an NPC', () => {
+    for (let turn = 0; turn < 1; turn += 0.02) {
+      const [x, , z] = scatteredSpawn(sequence(1, turn))
+      expect(nearestNpc(x, z)).toBeNull()
+    }
   })
 })

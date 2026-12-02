@@ -20,8 +20,8 @@ import {
   NPCS,
   SATELLITE,
   SATELLITE_SECONDS_PER_TURN,
+  scatteredSpawn,
   WORLD_MODEL_URLS,
-  WORLD_SPAWN,
   type Placement,
 } from './world-data'
 
@@ -52,9 +52,9 @@ function SafetyFloor() {
 
 const worldPaused = () => isPaused(useUiStore.getState())
 
-/** The player in the town. Back from a building, they start where they left instead of at the crossing. */
+/** The player in the town. Back from a building, they start where they left; otherwise somewhere around the crossing. */
 function WorldPlayer() {
-  const [spawn] = useState(() => useUiStore.getState().returnPoint ?? WORLD_SPAWN)
+  const [spawn] = useState(() => useUiStore.getState().returnPoint ?? scatteredSpawn())
   return <Player spawn={spawn} tracker={playerPosition} isPaused={worldPaused} onMotion={trackPlayerMotion} />
 }
 

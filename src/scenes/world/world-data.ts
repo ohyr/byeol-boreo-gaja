@@ -128,6 +128,23 @@ export const NPC_TALK_RADIUS = 16
 /** Where the 2022 camera started: on the road, facing the crossing (-Z). */
 export const WORLD_SPAWN: Vec3 = [0, 3, 0]
 
+/**
+ * How far from WORLD_SPAWN a new arrival may be dropped. The asphalt is open and level for at
+ * least 14 units in every direction (measured on the ground model), so this stays clear of curbs.
+ */
+export const SPAWN_SCATTER = 10
+
+/**
+ * A starting point somewhere around WORLD_SPAWN. People who walk in at the same moment would
+ * otherwise all stand on one spot, inside each other.
+ */
+export function scatteredSpawn(random: () => number = Math.random): Vec3 {
+  // The square root spreads the points evenly over the disc instead of crowding its centre.
+  const distance = SPAWN_SCATTER * Math.sqrt(random())
+  const angle = random() * Math.PI * 2
+  return [WORLD_SPAWN[0] + Math.cos(angle) * distance, WORLD_SPAWN[1], WORLD_SPAWN[2] + Math.sin(angle) * distance]
+}
+
 /** The NPC close enough to (x, z) to be talked to, or null. The nearest one wins. */
 export function nearestNpc(x: number, z: number, radius = NPC_TALK_RADIUS): BuildingId | null {
   let nearest: BuildingId | null = null
