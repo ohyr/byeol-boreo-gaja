@@ -28,7 +28,7 @@ export default function SpacePage() {
           </Button>
         </header>
         <p className="text-[0.7rem] leading-relaxed text-foreground/60">
-          은하: "Need some space?" by Loïc Norgeot (CC BY 4.0) · 우주선: "Lodos" by WKFO (CC BY-SA 4.0)
+          은하: "Need some space?" by Loïc Norgeot (CC BY 4.0), 색과 밝기는 새로 입힘 · 우주선: "Lodos" by WKFO (CC BY-SA 4.0)
         </p>
       </div>
 

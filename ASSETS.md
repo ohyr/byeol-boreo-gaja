@@ -24,7 +24,7 @@
 | `textures/pano-aurora.webp`, `images/pano-aurora-thumb.webp` | `img/observatory/img-aurora360-1.jpg` | [Unsplash 사진](https://unsplash.com/photos/IuyhXAia8EA) (원본 코드 주석에 기록). Unsplash 라이선스 | 촬영자 이름 확인 후 표기 |
 | `models/museum/jwst.glb` | `model/museum/mdl-james.glb` | [The James Webb Space Telescope](https://sketchfab.com/3d-models/the-james-webb-space-telescope-dcb95b3193be49e7a60192055df2315d) · Ignazio Pillitteri · CC BY 4.0. 설명 대화상자에 표기 | 문제 없음 |
 | `models/museum/exit-sign.glb` | `model/museum/mdl-exit.glb` | [Low poly emergency exit sign](https://sketchfab.com/3d-models/low-poly-emergency-exit-sign-c722867b5bf5457daf598bb3bc68dd24) · Mckai · CC BY 4.0. 크레딧 화면에 표기 | 문제 없음 |
-| `models/museum/galaxy.glb` | `model/museum/mdl-rubin.glb` | [Need some space?](https://sketchfab.com/3d-models/need-some-space-d6521362b37b48e3a82bce4911409303) · Loïc Norgeot · CC BY 4.0. 장면과 크레딧 화면에 표기 | 문제 없음 |
+| `models/museum/galaxy.glb` | `model/museum/mdl-rubin.glb` | [Need some space?](https://sketchfab.com/3d-models/need-some-space-d6521362b37b48e3a82bce4911409303) · Loïc Norgeot · CC BY 4.0. 장면과 크레딧 화면에 표기. 파일은 원본 그대로(거의 흰색인 점 5만 개)이고, 장면이 별의 위치만 읽어 색·밝기·크기를 새로 입힘(변경 사실도 함께 표기) | 문제 없음 |
 | `models/museum/lodos.glb` | `model/museum/mdl-spaceship.glb` | [Lodos](https://sketchfab.com/3d-models/lodos-ff4b129e2c9f4dac9a910362894646cb) · WKFO · CC BY-SA 4.0. 장면과 크레딧 화면에 표기. 변환한 이 파일도 CC BY-SA 4.0 | 문제 없음 |
 | `models/museum/hubble.glb`, `chandra.glb`, `spitzer.glb`, `fermi.glb`, `kepler.glb` | `model/museum/mdl-*.glb` | 파일에 정보 없음. NASA가 공개한 모델일 가능성이 있음 | 확인 필요 |
 | `models/museum/fence.glb`, `elevator.glb`, `gallery.glb` | `model/museum/mdl-*.glb` | 파일에 정보 없음 (Blender 내보내기) | 확인 필요 |

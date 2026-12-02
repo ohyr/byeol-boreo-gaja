@@ -61,7 +61,7 @@ export const CREDITS: readonly CreditGroup[] = [
         by: 'Loïc Norgeot',
         license: 'CC BY 4.0',
         url: sketchfab('need-some-space-d6521362b37b48e3a82bce4911409303'),
-        note: '갤러리 너머의 은하',
+        note: '갤러리 너머의 은하. 별의 위치를 쓰고 색과 밝기는 새로 입힘',
       },
       {
         name: 'Lodos',
