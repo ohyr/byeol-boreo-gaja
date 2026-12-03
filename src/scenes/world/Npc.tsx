@@ -4,14 +4,12 @@ import { CapsuleCollider, RigidBody } from '@react-three/rapier'
 import { useRef, useState } from 'react'
 import { LatheGeometry, SphereGeometry, Vector2, type Group } from 'three'
 import { useUiStore } from '@/store/ui'
+import { Character } from '@/scenes/shared/Character'
 import { playerPosition } from './player-state'
-import { StaticModel } from '@/scenes/shared/StaticModel'
-import { PAVEMENT_Y, nearestNpc, type NpcDef, type Vec3 } from './world-data'
+import { nearestNpc, type NpcDef, type Vec3 } from './world-data'
 
 /** A drag that ends on an NPC is a camera move, not a click. */
 const CLICK_SLOP_PX = 6
-const BODY_HEIGHT = 8
-const BODY_RADIUS = 2.4
 
 /** The stroke of the "!": a bar with a rounded top that narrows toward the dot. About 1 tall. */
 const MARK_BAR = new LatheGeometry(
@@ -59,16 +57,16 @@ export function Npc({ npc }: { npc: NpcDef }) {
   const openDialog = useUiStore((state) => state.openDialog)
   const [hovered, setHovered] = useState(false)
   useCursor(hovered)
-  const [x, , z] = npc.mark.position
-  const center: Vec3 = [x, PAVEMENT_Y + BODY_HEIGHT / 2, z]
+  const [x, ground, z] = npc.model.position
+  const center: Vec3 = [x, ground + npc.height / 2, z]
 
   return (
     <group>
-      <StaticModel placement={npc.model} castShadow />
+      <Character spot={npc.model} castShadow />
       <RigidBody type="fixed" colliders={false} position={center}>
-        <CapsuleCollider args={[BODY_HEIGHT / 2 - 1.6, 1.6]} />
+        <CapsuleCollider args={[Math.max(0.1, npc.height / 2 - npc.radius), npc.radius]} />
       </RigidBody>
-      {/* Invisible, cheap hit target: raycasting the 70k-triangle model on every pointer move is wasteful. */}
+      {/* Invisible hit target, a little roomier than the body: a moving, rigged model is a poor thing to aim at. */}
       <mesh
         position={center}
         onClick={(event) => {
@@ -81,7 +79,7 @@ export function Npc({ npc }: { npc: NpcDef }) {
         }}
         onPointerOut={() => setHovered(false)}
       >
-        <cylinderGeometry args={[BODY_RADIUS, BODY_RADIUS, BODY_HEIGHT, 12]} />
+        <cylinderGeometry args={[npc.radius * 1.2, npc.radius * 1.2, npc.height, 12]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
       <ExclamationMark position={npc.mark.position} />

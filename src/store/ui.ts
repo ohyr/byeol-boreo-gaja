@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { exposeDebug } from '@/lib/debug'
 import type { BuildingId, Vec3 } from '@/scenes/world/world-data'
 
 interface UiState {
@@ -47,3 +48,5 @@ export const useUiStore = create<UiState>((set) => ({
 export function isPaused(state: Pick<UiState, 'dialogNpc' | 'guideOpen' | 'soundOpen'>): boolean {
   return state.dialogNpc !== null || state.guideOpen || state.soundOpen
 }
+
+exposeDebug('ui', useUiStore)

@@ -2,28 +2,30 @@
 
 저장소를 공개하기 전에 아래 표의 "교체 대상"을 모두 없애야 합니다.
 
-원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진(2026-12-03, 첫 배포 전), 코드로 다시 만든 여섯 가지(느낌표, 울타리, 엘리베이터, 달 깃대, 박물관 2층 갤러리 방, 마녀의 집. 2026-12-03), NASA가 공개한 모델로 바꾼 네 가지(찬드라, 스피처, 우주선, 위성. 2026-12-03)입니다. 나머지를 무엇으로 바꿀지는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
+원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진(2026-12-03, 첫 배포 전), 코드로 다시 만든 여덟 가지(느낌표, 울타리, 엘리베이터, 달 깃대, 박물관 2층 갤러리 방, 마녀의 집, 박물관, 천문대. 2026-12-03), NASA가 공개한 모델로 바꾼 네 가지(찬드라, 스피처, 우주선, 위성. 2026-12-03), Quaternius의 CC0 모델로 바꾼 여섯 가지(주민 5명, 도서관. 2026-12-03)입니다. 나머지를 무엇으로 바꿀지는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
 
 유료 에셋은 보통 구매한 사람이 자기 결과물에 넣어 쓰는 것만 허용하고, 파일 자체를 다시 배포하는 것은 금지합니다. 그런 파일이 섞여 있으므로, 교체를 마친 뒤에도 이 저장소를 그대로 공개하지 않습니다. 예전 파일이 커밋 기록에 남기 때문에, 기록을 정리하거나 새 저장소로 옮긴 뒤에 공개합니다.
 
 출처가 확인되어 계속 쓸 수 있는 것은 앱의 크레딧 화면(`/credits`, 데이터는 `src/data/credits.ts`)에 표기합니다. 표기가 필요한 에셋을 새로 쓰면 그 파일에도 추가하세요. 망원경 모델과 갤러리 사진은 설명 대화상자에도 표기합니다(`src/data/telescopes.ts`의 `modelCredit`, `src/data/gallery.ts`의 `credit`).
 
-`public/`의 파일은 물고기 머리 성운 사진과 NASA 모델 네 개를 빼면 모두 2022년 원본 저장소의 에셋을 `pnpm assets`로 변환한 것입니다. 코드로 다시 만든 것은 파일이 없고, 대신하게 된 2022년 파일은 `public/`에서 지웠습니다(예전 커밋 기록에는 남아 있습니다). 원본 파일 경로는 `assets-src/`로 시작하면 이 저장소, 아니면 원본 저장소의 `frontend/src/assets/` 기준입니다.
+`public/`의 파일은 물고기 머리 성운 사진, NASA 모델 네 개, Quaternius 모델 일곱 개를 빼면 모두 2022년 원본 저장소의 에셋을 `pnpm assets`로 변환한 것입니다. 코드로 다시 만든 것은 파일이 없고, 대신하게 된 2022년 파일은 `public/`에서 지웠습니다(예전 커밋 기록에는 남아 있습니다). 원본 파일 경로는 `assets-src/`로 시작하면 이 저장소, 아니면 원본 저장소의 `frontend/src/assets/` 기준입니다.
 
 NASA 모델은 2026-12-03에 [NASA-3D-Resources 저장소](https://github.com/nasa/NASA-3D-Resources)에서 받았고, 받은 파일을 손대지 않은 채 `assets-src/nasa/`에 넣어 두었습니다. `pnpm assets`가 이 파일도 함께 변환합니다(Draco 압축을 풀고, 필요한 부분만 남기고, 색을 입히는 일까지 `scripts/optimize-assets.mjs`에 적혀 있습니다).
+
+Quaternius 모델은 2026-12-03에 [quaternius.com](https://quaternius.com/)의 묶음 페이지에 걸린 내려받기 링크(제작자의 Google Drive 폴더)에서 필요한 파일만 받았고, 받은 파일을 손대지 않은 채 묶음마다 들어 있는 `License.txt`(CC0 1.0)와 함께 `assets-src/quaternius/`에 넣어 두었습니다. 묶음은 셋입니다: [Ultimate Monsters](https://quaternius.com/packs/ultimatemonsters.html), [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html), [Buildings Pack](https://quaternius.com/packs/buildings.html). Buildings Pack에는 glTF 파일이 없어서 `pnpm assets`가 OBJ와 MTL을 직접 읽습니다.
 
 ## 지금 쓰는 것
 
 | 파일 | 원본 | 출처 · 라이선스 | 상태 |
 |---|---|---|---|
 | `models/world/ground.glb` | `model/world/mdl-ground.glb` | 출처를 찾지 못함. 3ds Max(V-Ray) 장면을 Blender로 내보낸 파일 | 교체 대상 |
-| `models/world/library.glb` | `model/world/mdl-library.glb` | 출처를 찾지 못함. Blender로 내보낸 파일(노드 이름 `Library_Large_003`) | 교체 대상 |
-| `models/world/museum.glb` | `model/world/mdl-museum.glb` | 출처를 찾지 못함. Blender로 내보낸 파일(노드 이름 `CornerHouse`, `Columns`) | 교체 대상 |
+| `models/world/library.glb` | `assets-src/quaternius/buildings-pack/Building1_Large.obj`, `.mtl` | Quaternius [Buildings Pack](https://quaternius.com/packs/buildings.html)의 `Building1_Large` · CC0. 모양은 그대로 두고 크기와 방향만 맞췄고(길이 96, 문이 도로 쪽), 재질별 단색을 팔레트 하나로 모음. 크레딧 화면에 표기. 출처를 찾지 못한 2022년 모델(Blender로 내보낸 파일, 노드 이름 `Library_Large_003`)을 대신함 | 문제 없음 |
+| 인공위성 박물관 | 지붕의 돔만 파일: `assets-src/quaternius/ultimate-space-kit/GeodesicDome.gltf` → `models/world/museum-dome.glb` | 몸체는 코드로 만든 도형 (`src/scenes/world/Museum.tsx`): 흰 원통에 보라색 띠와 창, 기둥 둘이 받친 현관. 지붕의 유리 돔은 Quaternius [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html)의 Geodesic Dome · CC0이고 크레딧 화면에 표기. 출처를 찾지 못한 2022년 모델(Blender로 내보낸 파일, 노드 이름 `CornerHouse`, `Columns`)을 대신함. 그 모델의 파일은 쓰지 않았고, 흰 벽에 보라색 띠라는 배색만 이어받아 새로 디자인 | 문제 없음 |
 | 마녀의 집 (별자리 운세) | 없음 | 코드로 만든 도형 (`src/scenes/world/WitchHouse.tsx`). 출처를 찾지 못한 2022년 모델을 대신함. 그 모델의 생김새를 본뜨지 않고, 같은 자리에 둥근 탑과 고깔 지붕으로 새로 디자인 | 문제 없음 |
 | `models/world/spaceship.glb` (마을과 달의 우주선) | `assets-src/nasa/Space Shuttle (A).glb` | NASA 3D Resources의 [Space Shuttle (A)](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Space%20Shuttle%20(A)). 발사 때의 묶음 전체가 든 파일에서 궤도선만 남김(연료 탱크, 부스터, 그림이 없는 날개 표식, 볼트 머리는 뺌). 파일은 온통 회색이지만 재질이 실제 도색대로 나뉘어 있어 그에 맞춰 색을 입힘. 착륙 장치는 모델에 없어 코드로 만든 도형(`src/scenes/shared/Shuttle.tsx`). 크레딧 화면에 표기. 2022년 모델을 대신함: 그 모델은 Windows의 "3D 라이브러리"(그림판 3D와 3D 뷰어에 딸린 모델 모음)의 우주왕복선이었고(면 13,079개 일치), Microsoft가 다시 배포해도 된다고 허락한 조항을 찾지 못했음 | 문제 없음 |
 | `models/world/satellite.glb` | `assets-src/nasa/Satellite Kit body 1.glb`, `wings 2.glb`, `radio 2.glb` | NASA 3D Resources의 [Satellite Kit](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Satellite%20Kit). 부품 아홉 개 가운데 몸통·날개·안테나 하나씩을 맞춰 한 모델로 만들고 몸통에 금색을 입힘. 크레딧 화면에 표기. 2022년 모델을 대신함: 같은 3D 라이브러리의 인공위성이었음(면 34,981개 일치) | 문제 없음 |
-| `models/world/observatory.glb` | `model/world/mdl-observatory.glb` | 출처를 찾지 못함. 우주선·위성과 같은 도구(Microsoft glTF 내보내기)로 저장한 파일이라 3D 라이브러리에서 왔을 가능성이 큼 | 교체 대상 |
-| `models/world/npc-*.glb` (5개) | `model/world/mdl-npc-1…5.glb` | 출처를 찾지 못함. 같은 도구로 저장한 파일이고 생김새도 3D 라이브러리의 캐릭터와 비슷함 | 교체 대상 |
+| 천문대 | 없음 | 코드로 만든 도형 (`src/scenes/world/Observatory.tsx`): 창에 불이 켜진 둥근 탑, 틈이 열린 돔, 그 틈으로 하늘을 보는 망원경. 출처를 찾지 못한 2022년 모델(우주선·위성과 같은 도구로 저장한 파일이라 3D 라이브러리에서 왔을 가능성이 컸음)을 대신함. 그 모델의 생김새를 본뜨지 않고 새로 디자인 | 문제 없음 |
+| `models/world/npc-*.glb` (5개) | `assets-src/quaternius/ultimate-monsters/Wizard.gltf`, `Alien.gltf`, `Cat.gltf`, `Bunny.gltf`, `ultimate-space-kit/Astronaut_FinnTheFrog.gltf` | Quaternius [Ultimate Monsters](https://quaternius.com/packs/ultimatemonsters.html)와 [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html) · CC0. 천문대의 오박사는 마법사, 도서관의 박배우는 외계인, 박물관의 윤쿼카는 고양이, 별자리 운세의 권토끼는 토끼, 우주선의 이빙빙은 개구리 우주비행사(마을과 달 양쪽). 들어 있던 여러 동작 가운데 가만히 선 동작(`Idle`)만 남겼고, 우주비행사가 들고 있던 총은 뺌. 크레딧 화면에 표기. 출처를 찾지 못한 2022년 모델(우주선·위성과 같은 도구로 저장한 파일이고 생김새도 3D 라이브러리의 캐릭터와 비슷했음)을 대신함 | 문제 없음 |
 | 주민 머리 위의 느낌표 | 없음 | 코드로 만든 도형 (`src/scenes/world/Npc.tsx`). 출처를 찾지 못한 2022년 모델을 대신함 | 문제 없음 |
 | `textures/sky-world.webp` | `img/world/bg-world.jpg` | 출처를 찾지 못함 | 교체 대상 |
 | `images/logo.webp` | `img/common/logo-rmbg.png` | 원작 팀 로고. 팀원이 직접 그린 그림(2026-12-03 확인). 크레딧 화면의 원작 항목에 표기 | 문제 없음 |
@@ -78,7 +80,7 @@ NASA 모델은 2026-12-03에 [NASA-3D-Resources 저장소](https://github.com/na
 - NASA 모델은 NASA 3D Resources의 파일과 이름·면 개수를 대조했습니다. NASA는 이 자료를 "free and without copyright"로 공개합니다([저장소](https://github.com/nasa/NASA-3D-Resources)).
 - Sketchfab 모델은 면 개수가 정확히 같은 것을 찾고(Sketchfab이 모델마다 공개하는 값) 생김새를 눈으로 대조했습니다.
 - "Microsoft glTF 내보내기"로 저장된 파일이 11개 있습니다. 그런데 찬드라(Sketchfab에서 온 것)와 허블(NASA에서 온 것)도 여기에 들어 있으므로, 이 도구는 형식을 바꾸는 데 쓰였을 뿐이고 이 흔적만으로 출처를 말할 수는 없습니다. 우주선과 위성은 면 개수 대조로 따로 확인했습니다. 두 모델이 Sketchfab에 올라온 것은 2022년 8월 이후이고 원본 저장소에 파일이 들어온 것은 2022년 5월이므로, 팀은 Sketchfab이 아니라 3D 라이브러리에서 직접 받았다고 봅니다. 같은 위성 모델은 2019년부터 Sketchfab 스토어에서 유료(US$25)로도 팔리고 있습니다.
-- 관측소·주민 5명·느낌표는 같은 방법으로 찾았으나 일치하는 모델이 없었습니다. 도서관·박물관·마녀의 집·엘리베이터도 이름과 면 개수로 찾지 못했습니다.
+- 천문대·주민 5명·느낌표는 같은 방법으로 찾았으나 일치하는 모델이 없었습니다. 도서관·박물관·마녀의 집·엘리베이터도 이름과 면 개수로 찾지 못했습니다.
 - 사진은 출처 페이지의 사진과 나란히 놓고 대조했습니다.
 
 ## 교체 대상과 대체 후보
@@ -87,10 +89,6 @@ NASA 모델은 2026-12-03에 [NASA-3D-Resources 저장소](https://github.com/na
 
 | 대상 | 첫째 후보 | 라이선스 | 다른 후보 |
 |---|---|---|---|
-| 주민 5명 | Quaternius [Ultimate Monsters](https://quaternius.com/packs/ultimatemonsters.html)의 토끼·마법사·고양이·외계인과 [Ultimate Space Kit의 우주비행사](https://poly.pizza/m/0D54W8yfrA). 움직임이 들어 있음 | CC0 | Kenney [Animated Characters](https://kenney.nl/assets/animated-characters-protagonists) (CC0, 사람 5명) |
-| 도서관 | Quaternius [Town House](https://poly.pizza/m/imVkxz7oZD) | CC0 | Poly by Google [Palace](https://poly.pizza/m/f5wb0x6Qk3j) (CC BY 3.0). 지금 건물과 가장 닮음 |
-| 박물관 | 코드로 만든 둥근 몸체에 Quaternius [Geodesic Dome](https://poly.pizza/m/T7Ge6maWq4)([Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html)) | CC0 | Kenney [Space Kit](https://kenney.nl/assets/space-kit)의 격납고 (CC0) |
-| 관측소 | Quaternius [House Cylinder](https://poly.pizza/m/VQF43DYGQO) + 코드로 만든 돔과 틈 | CC0 | Inditrion Dradnon [Futuristic Observatory with Large Telescope](https://sketchfab.com/3d-models/futuristic-observatory-with-large-telescope-95cdd1bfbcae44d087a17ac8abbd8dd7) (CC BY 4.0) |
 | 마을 땅 | Kenney [City Kit (Roads)](https://kenney.nl/assets/city-kit-roads) + City Kit (Suburban)의 나무 | CC0 | KayKit [City Builder Bits](https://kaylousberg.itch.io/city-builder-bits) (CC0) |
 | 마을 하늘 | Poly Haven의 하늘 사진: [밤](https://polyhaven.com/a/kloppenheim_02_puresky), [해 질 녘](https://polyhaven.com/a/qwantani_dusk_2_puresky), [낮](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | CC0 | NASA [Deep Star Maps](https://svs.gsfc.nasa.gov/4851) |
 | 달 땅 | 코드로 만든 지형에 Poly Haven의 [달 표면 재질](https://polyhaven.com/a/moon_meteor_01)과 [바위](https://polyhaven.com/a/moon_rock_01) | CC0 | SebastianSosnowski의 Moon - Giordano Bruno Crater (Sketchfab, CC BY 4.0) |
@@ -98,10 +96,12 @@ NASA 모델은 2026-12-03에 [NASA-3D-Resources 저장소](https://github.com/na
 받을 때 주의할 점:
 
 - Poly Pizza의 라이선스 표시는 옮겨 적은 값이라 틀릴 수 있습니다. Quaternius·Kenney·KayKit의 파일은 제작자의 사이트에서 받습니다.
-- Quaternius의 묶음 가운데 일부는 CC0가 아니라 파일 재배포를 막는 자체 라이선스(QAL)입니다. 위의 두 묶음은 CC0로 표시되어 있습니다.
+- Quaternius의 묶음 가운데 일부는 CC0가 아니라 파일 재배포를 막는 자체 라이선스(QAL)입니다. 이미 쓴 세 묶음은 묶음 페이지와 받은 폴더의 `License.txt`가 모두 CC0입니다.
 - NASA 모델에는 CC0 같은 정식 라이선스가 붙어 있지 않습니다. 근거는 NASA의 [이용 안내](https://www.nasa.gov/nasa-brand-center/images-and-media/)입니다.
 
 우주선은 후보로 적어 두었던 Space Shuttle (C) 대신 (A)를 썼습니다. 받아서 열어 보니 (C)는 화물칸 문이 열린 채 재질이 하나뿐인 흰 모델이었고, (A)는 화물칸이 닫혀 있고 재질이 도색대로 나뉘어 있어 색을 입히기에 알맞았습니다.
+
+천문대는 후보로 적어 두었던 Quaternius의 House Cylinder를 쓰지 않고 전부 코드로 만들었습니다. 받아서 열어 보니 짧은 다리 위에 선 밋밋한 원통(우주 기지의 부품)이라 탑의 몸체로 쓰기에 맞지 않았습니다. 도서관은 Buildings Pack의 건물 아홉 채 가운데 한 채만 넣었습니다.
 
 ## 가져오지 않은 것
 

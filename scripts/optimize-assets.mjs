@@ -8,10 +8,10 @@
 // Pipeline per model: spec/gloss -> metal/rough, merge meshes, weld, simplify (lossless-ish),
 // WebP textures capped at TEXTURE_SIZE, meshopt compression.
 
-import { existsSync, mkdirSync, statSync } from 'node:fs'
-import { dirname, join as joinPath, resolve } from 'node:path'
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import { basename, dirname, join as joinPath, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { NodeIO } from '@gltf-transform/core'
+import { Document, NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import {
   dedup,
@@ -31,7 +31,7 @@ import {
 import draco3d from 'draco3d'
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
-import { Color, Matrix4, Quaternion, Vector3 } from 'three'
+import { Color, Matrix4, Quaternion, ShapeUtils, Vector2, Vector3 } from 'three'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const LEGACY = resolve(ROOT, process.env.LEGACY_ASSETS ?? '../byeolboleogaja/frontend/src/assets')
@@ -83,6 +83,9 @@ const ORBITER_PAINT = {
  * @property {boolean} [dropHidden]
  * @property {number} [textureSize]
  * @property {boolean} [animated]
+ * @property {string[]} [clips] of an animated model: the animations that are kept; all of them unless given
+ * @property {RegExp} [dropNodes] nodes left out, with everything under them
+ * @property {boolean} [keepTextures] textures stay as they are: a palette of a few pixels would smear as WebP
  * @property {boolean} [mergeAnimated] the file animates its parts one by one: without this they stay separate
  *   meshes even after the animations are dropped (as the parts of the 2022 ground and of Lodos do)
  * @property {RegExp} [without] materials whose triangles are left out; triangles with no material count as ''
@@ -107,14 +110,6 @@ const MODELS = [
     quantize: false,
     dropHidden: true,
   },
-  { from: 'model/world/mdl-library.glb', to: 'models/world/library.glb' },
-  { from: 'model/world/mdl-observatory.glb', to: 'models/world/observatory.glb' },
-  { from: 'model/world/mdl-museum.glb', to: 'models/world/museum.glb' },
-  { from: 'model/world/mdl-npc-1.glb', to: 'models/world/npc-observatory.glb' },
-  { from: 'model/world/mdl-npc-2.glb', to: 'models/world/npc-library.glb' },
-  { from: 'model/world/mdl-npc-3.glb', to: 'models/world/npc-museum.glb' },
-  { from: 'model/world/mdl-npc-4.glb', to: 'models/world/npc-spaceship.glb' },
-  { from: 'model/world/mdl-npc-5.glb', to: 'models/world/npc-horoscope.glb' },
 
   // Museum, first floor: six space telescopes and the furniture around them.
   { from: 'model/museum/mdl-hubble.glb', to: 'models/museum/hubble.glb' },
@@ -176,6 +171,47 @@ const MODELS = [
     longest: 1,
     anchor: [0.5, 0.5, 0.5],
   },
+
+  // --- Replacements from Quaternius' packs (CC0), read from assets-src/.
+
+  // The townspeople are rigged and stand breathing: each keeps its skeleton and its one idle clip.
+  // They are coloured from a palette texture of a few pixels, which is left alone.
+  ...[
+    ['ultimate-monsters/Wizard.gltf', 'npc-observatory.glb'],
+    ['ultimate-monsters/Alien.gltf', 'npc-library.glb'],
+    ['ultimate-monsters/Cat.gltf', 'npc-museum.glb'],
+    ['ultimate-monsters/Bunny.gltf', 'npc-horoscope.glb'],
+  ].map(([from, to]) => ({
+    dir: SOURCES,
+    from: `quaternius/${from}`,
+    to: `models/world/${to}`,
+    simplify: false,
+    animated: true,
+    clips: ['Idle'],
+    keepTextures: true,
+  })),
+  // The pack's astronauts carry a pistol. The pilot does not.
+  {
+    dir: SOURCES,
+    from: 'quaternius/ultimate-space-kit/Astronaut_FinnTheFrog.gltf',
+    to: 'models/world/npc-spaceship.glb',
+    simplify: false,
+    animated: true,
+    clips: ['Idle'],
+    dropNodes: /^Pistol$/,
+    keepTextures: true,
+  },
+  // The glass dome on the museum's roof (the museum itself is built in code).
+  { dir: SOURCES, from: 'quaternius/ultimate-space-kit/GeodesicDome.gltf', to: 'models/world/museum-dome.glb', simplify: false, keepTextures: true },
+  // The library: 96 units from end to end, standing on its origin with its door toward +z.
+  {
+    dir: SOURCES,
+    from: 'quaternius/buildings-pack/Building1_Large.obj',
+    to: 'models/world/library.glb',
+    palette: true,
+    longest: 96,
+    anchor: [0.5, 0, 0.5],
+  },
 ]
 
 /** @type {{ from: string, to: string, width: number, height?: number, quality: number, trim?: boolean }[]} */
@@ -230,9 +266,91 @@ function dropHiddenGeometry(doc) {
 
 const AXES = { '+x': [1, 0, 0], '-x': [-1, 0, 0], '+y': [0, 1, 0], '-y': [0, -1, 0], '+z': [0, 0, 1], '-z': [0, 0, -1] }
 
+/**
+ * Cuts a flat face into triangles, as corner numbers. Faces of more than three corners may be
+ * hollowed on one side (the stones round an arch), so they are looked at flat on and ear-clipped.
+ */
+function triangulate(points) {
+  if (points.length === 3) return [[0, 1, 2]]
+  // Newell's method: the normal of a polygon, whatever its shape.
+  const normal = [0, 0, 0]
+  points.forEach(([x, y, z], index) => {
+    const [nx, ny, nz] = points[(index + 1) % points.length]
+    normal[0] += (y - ny) * (z + nz)
+    normal[1] += (z - nz) * (x + nx)
+    normal[2] += (x - nx) * (y + ny)
+  })
+  // Looking along the axis the face points along most, the other two axes show its outline.
+  const axis = normal.map(Math.abs).indexOf(Math.max(...normal.map(Math.abs)))
+  const [u, v] = [0, 1, 2].filter((other) => other !== axis)
+  const outline = points.map((point) => new Vector2(point[u], point[v]))
+  // Each triangle keeps the way round of the face it was cut from.
+  return ShapeUtils.triangulateShape(outline, []).map(([a, b, c]) => {
+    const [ab, ac] = [b, c].map((corner) => points[corner].map((value, i) => value - points[a][i]))
+    const facing = (ab[1] * ac[2] - ab[2] * ac[1]) * normal[0] + (ab[2] * ac[0] - ab[0] * ac[2]) * normal[1] + (ab[0] * ac[1] - ab[1] * ac[0]) * normal[2]
+    return facing < 0 ? [a, c, b] : [a, b, c]
+  })
+}
+
+/**
+ * Reads a Wavefront .obj and its .mtl: positions, normals and one flat colour per material, which is
+ * all that Blender's export of an untextured model holds.
+ */
+function readObj(path) {
+  const colours = new Map()
+  let material = null
+  for (const line of readFileSync(path.replace(/\.obj$/, '.mtl'), 'utf8').split('\n')) {
+    const [word, ...rest] = line.trim().split(/\s+/)
+    if (word === 'newmtl') material = rest.join(' ')
+    // Blender 2.7 wrote each colour multiplied by the material's diffuse intensity, 0.8 unless changed.
+    else if (word === 'Kd' && material) colours.set(material, rest.map((value) => Math.min(1, Number(value) / 0.8)))
+  }
+
+  const positions = []
+  const normals = []
+  /** @type {Map<string, { position: number[], normal: number[] }>} */
+  const groups = new Map()
+  let group = null
+  for (const line of readFileSync(path, 'utf8').split('\n')) {
+    const [word, ...rest] = line.trim().split(/\s+/)
+    if (word === 'v') positions.push(rest.map(Number))
+    else if (word === 'vn') normals.push(rest.map(Number))
+    else if (word === 'usemtl') {
+      const name = rest.join(' ')
+      if (!groups.has(name)) groups.set(name, { position: [], normal: [] })
+      group = groups.get(name)
+    } else if (word === 'f') {
+      const corners = rest.map((corner) => {
+        const [v, , n] = corner.split('/')
+        return [positions[v - 1], normals[n - 1]]
+      })
+      for (const triangle of triangulate(corners.map(([position]) => position))) {
+        for (const index of triangle) {
+          group.position.push(...corners[index][0])
+          group.normal.push(...corners[index][1])
+        }
+      }
+    }
+  }
+
+  const doc = new Document()
+  const buffer = doc.createBuffer()
+  const mesh = doc.createMesh(basename(path, '.obj'))
+  for (const [name, { position, normal }] of groups) {
+    const primitive = doc
+      .createPrimitive()
+      .setAttribute('POSITION', doc.createAccessor().setType('VEC3').setArray(new Float32Array(position)).setBuffer(buffer))
+      .setAttribute('NORMAL', doc.createAccessor().setType('VEC3').setArray(new Float32Array(normal)).setBuffer(buffer))
+      .setMaterial(doc.createMaterial(name).setBaseColorFactor([...(colours.get(name) ?? [1, 1, 1]), 1]).setRoughnessFactor(0.8).setMetallicFactor(0))
+    mesh.addPrimitive(primitive)
+  }
+  doc.createScene().addChild(doc.createNode(mesh.getName()).setMesh(mesh))
+  return doc
+}
+
 /** Reads a file, without the Draco compression some of them come with: the output gets meshopt instead. */
 async function read(io, path) {
-  const doc = await io.read(path)
+  const doc = path.endsWith('.obj') ? readObj(path) : await io.read(path)
   doc.setLogger({ debug() {}, info() {}, warn() {}, error: console.error })
   for (const extension of doc.getRoot().listExtensionsUsed()) {
     if (extension.extensionName === 'KHR_draco_mesh_compression') extension.dispose()
@@ -328,6 +446,23 @@ async function optimizeModel(io, options) {
       }
       animation.dispose()
     }
+  } else if (options.clips) {
+    const kept = root.listAnimations().filter((animation) => options.clips.includes(animation.getName()))
+    if (kept.length !== options.clips.length) throw new Error(`${from} has no animation named ${options.clips.join(' or ')}`)
+    for (const animation of root.listAnimations()) {
+      if (kept.includes(animation)) continue
+      for (const channel of animation.listChannels()) channel.dispose()
+      for (const sampler of animation.listSamplers()) sampler.dispose()
+      animation.dispose()
+    }
+  }
+  if (options.dropNodes) {
+    const dropped = root.listNodes().filter((node) => options.dropNodes.test(node.getName()))
+    if (!dropped.length) throw new Error(`${from} has no node named ${options.dropNodes}`)
+    for (const node of dropped) {
+      node.traverse((child) => child !== node && child.dispose())
+      node.dispose()
+    }
   }
   for (const camera of root.listCameras()) camera.dispose()
   if (dropHidden) dropHiddenGeometry(doc)
@@ -348,11 +483,11 @@ async function optimizeModel(io, options) {
     const { ratio = 0, error = 0.0001 } = doSimplify === true ? {} : doSimplify
     transforms.push(simplify({ simplifier: MeshoptSimplifier, ratio, error }))
   }
-  transforms.push(
-    prune(),
+  transforms.push(prune())
+  if (!options.keepTextures) {
     // A palette is a few exact pixels: it stays as it is.
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [textureSize, textureSize], quality: 80, pattern: /^(?!Palette)/ }),
-  )
+    transforms.push(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [textureSize, textureSize], quality: 80, pattern: /^(?!Palette)/ }))
+  }
   if (quantize) transforms.push(meshopt({ encoder: MeshoptEncoder, level: 'medium' }))
   await doc.transform(...transforms)
   await io.write(output, doc)

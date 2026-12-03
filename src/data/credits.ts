@@ -117,6 +117,27 @@ export const CREDITS: readonly CreditGroup[] = [
         url: nasaFiles('Satellite Kit'),
         note: '박물관 위를 도는 위성. NASA 3D Resources. 부품 세 개를 맞추고 몸통에 금색을 입혔습니다',
       },
+      {
+        name: 'Ultimate Monsters',
+        by: 'Quaternius',
+        license: 'CC0',
+        url: 'https://quaternius.com/packs/ultimatemonsters.html',
+        note: '월드의 주민 넷(천문대, 도서관, 박물관, 별자리 운세). 가만히 선 동작만 남겼습니다',
+      },
+      {
+        name: 'Ultimate Space Kit',
+        by: 'Quaternius',
+        license: 'CC0',
+        url: 'https://quaternius.com/packs/ultimatespacekit.html',
+        note: '월드와 달의 우주선 조종사, 박물관 지붕의 유리 돔. 조종사가 들고 있던 총은 뺐습니다',
+      },
+      {
+        name: 'Buildings Pack',
+        by: 'Quaternius',
+        license: 'CC0',
+        url: 'https://quaternius.com/packs/buildings.html',
+        note: '도서관 건물',
+      },
     ],
   },
   {

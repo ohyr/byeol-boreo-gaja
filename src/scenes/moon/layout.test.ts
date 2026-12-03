@@ -2,7 +2,7 @@ import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { fromShip } from '@/scenes/shared/shuttle-spot'
-import { FLAG_CLOTH_IMAGE, flagSlot, MAX_FLAGS_SHOWN, MOON_MODEL_URLS, PILOT_SPOT, SHIP } from './layout'
+import { FLAG_CLOTH_IMAGE, flagSlot, MAX_FLAGS_SHOWN, MOON_MODEL_URLS, PILOT, SHIP } from './layout'
 
 const publicDir = resolve(import.meta.dirname, '../../../public')
 
@@ -18,7 +18,7 @@ describe('moon assets', () => {
 
 describe('the ship', () => {
   it('has its pilot waiting beside it, clear of the hull', () => {
-    const [right, ahead] = fromShip(SHIP, PILOT_SPOT[0], PILOT_SPOT[2])
+    const [right, ahead] = fromShip(SHIP, PILOT.position[0], PILOT.position[2])
     // The fuselage is 3 m to each side.
     expect(Math.abs(right)).toBeGreaterThan(6)
     expect(Math.hypot(right, ahead)).toBeLessThan(18)

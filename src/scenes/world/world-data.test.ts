@@ -1,11 +1,17 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { PILOT_URL } from '@/scenes/shared/pilot'
 import { fromShip } from '@/scenes/shared/shuttle-spot'
 import {
+  LIBRARY,
+  LOT_Y,
+  MUSEUM,
   NPCS,
   NPC_BY_ID,
   NPC_TALK_RADIUS,
+  OBSERVATORY,
+  SATELLITE,
   SKY_TEXTURE,
   SHUTTLE,
   SPAWN_SCATTER,
@@ -45,12 +51,57 @@ describe('NPCs', () => {
     })
   })
 
-  it('keeps every exclamation mark right above its NPC', () => {
+  it('stands every NPC on the floor of its block, with its exclamation mark right above its head', () => {
     for (const npc of NPCS) {
-      const dx = npc.mark.position[0] - npc.model.position[0]
-      const dz = npc.mark.position[2] - npc.model.position[2]
-      expect(Math.hypot(dx, dz)).toBeLessThan(5)
+      const [x, ground, z] = npc.model.position
+      expect(ground).toBe(LOT_Y)
+      expect(npc.mark.position[0]).toBe(x)
+      expect(npc.mark.position[2]).toBe(z)
+      expect(npc.mark.position[1]).toBeGreaterThan(ground + npc.height)
+      expect(npc.mark.position[1]).toBeLessThan(ground + npc.height + 3)
     }
+  })
+
+  it('makes every NPC taller than it is wide, so its collider is a proper capsule', () => {
+    for (const npc of NPCS) expect(npc.height).toBeGreaterThan(2 * npc.radius)
+  })
+
+  it('has the pilot the moon has', () => {
+    expect(NPC_BY_ID.spaceship.model.url).toBe(PILOT_URL)
+  })
+})
+
+describe('the buildings', () => {
+  /** A point on the ground as a building sees it: [to the side of its door, out in front of it]. */
+  const seenFrom = (position: readonly number[], facingDeg: number, x: number, z: number) => {
+    const angle = (facingDeg * Math.PI) / 180
+    const dx = x - position[0]!
+    const dz = z - position[2]!
+    return [dx * Math.cos(angle) - dz * Math.sin(angle), dx * Math.sin(angle) + dz * Math.cos(angle)] as const
+  }
+
+  // How far each one reaches out toward its door: the observatory's plinth, the museum's porch,
+  // half the depth of the library.
+  it.each([
+    ['observatory', OBSERVATORY.position, OBSERVATORY.facingDeg, 23],
+    ['museum', MUSEUM.position, MUSEUM.facingDeg, 35],
+    ['library', LIBRARY.position, LIBRARY.rotationDeg?.[1] ?? 0, 16.5],
+  ] as const)('has the keeper of the %s out in front of its door', (id, position, facingDeg, reach) => {
+    const npc = NPC_BY_ID[id]
+    const [side, front] = seenFrom(position, facingDeg, npc.model.position[0], npc.model.position[2])
+    expect(front).toBeGreaterThan(reach)
+    expect(front).toBeLessThan(reach + 12)
+    expect(Math.abs(side)).toBeLessThan(10)
+    // ...and looking the way the door looks.
+    expect(npc.model.facingDeg).toBe(facingDeg)
+  })
+
+  it('stand on the floor of their blocks', () => {
+    for (const position of [OBSERVATORY.position, MUSEUM.position, LIBRARY.position, WITCH_HOUSE.position]) expect(position[1]).toBe(LOT_Y)
+  })
+
+  it('has the satellite circling right over the museum', () => {
+    expect([SATELLITE.position[0], SATELLITE.position[2]]).toEqual([MUSEUM.position[0], MUSEUM.position[2]])
   })
 })
 

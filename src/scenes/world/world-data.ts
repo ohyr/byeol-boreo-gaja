@@ -1,9 +1,11 @@
 // Placement of everything in the main world.
 //
-// Positions, rotations and scales are the values of the 2022 A-Frame scene, read from the running
-// original. Rotations are in degrees with A-Frame's Euler order (YXZ); 1 unit is roughly 0.23 m
-// (the NPCs are about 7.7 units tall).
+// The places are where the 2022 A-Frame scene had them, read from the running original; the
+// buildings and the people standing there have been replaced since. Rotations of a `Placement` are
+// in degrees with A-Frame's Euler order (YXZ); 1 unit is roughly 0.23 m (the player is about 6 tall).
 
+import type { CharacterSpot } from '@/scenes/shared/Character'
+import { PILOT_SCALE, PILOT_SIZE } from '@/scenes/shared/pilot'
 import type { Placement, Vec3 } from '@/scenes/shared/placement'
 import { SHUTTLE_URL, type ShuttleSpot } from '@/scenes/shared/shuttle-spot'
 
@@ -19,11 +21,11 @@ export interface NpcDef {
   place: string
   /** Where "입장하기" leads, or null while the inside of the place is not built yet. */
   route: string | null
-  model: Placement
-  /**
-   * Exclamation mark floating over the NPC; its x/z is also where the NPC stands. The height is the
-   * top of the NPC's model plus 1.3, so the mark clears the head (in 2022 one sat inside a pair of ears).
-   */
+  model: CharacterSpot
+  /** How tall it stands above the ground (hat and ears included) and how wide its body is, for clicks and collisions. */
+  height: number
+  radius: number
+  /** Exclamation mark floating over the NPC: right above it, clear of its head. */
   mark: { position: Vec3 }
   lines: readonly string[]
 }
@@ -34,16 +36,36 @@ export const SKY_TEXTURE = '/textures/sky-world.webp'
 
 /** Height of the asphalt. */
 export const ROAD_Y = -1.08
-/** Height of the pavements the buildings and NPCs stand on: one curb (0.75) above the road. */
-export const PAVEMENT_Y = -0.33
+/**
+ * Height of the floor of the two blocks, where the buildings and the NPCs stand. It lies a quarter
+ * of a unit below the road, inside a kerb that is one unit higher.
+ */
+export const LOT_Y = -1.33
 
 export const GROUND: Placement = { url: model('ground.glb'), position: [0, -5, 0], rotationDeg: [0, -2, 0] }
 
-export const BUILDINGS: readonly Placement[] = [
-  { url: model('library.glb'), position: [82.276, 14.178, -183], rotationDeg: [0, 90, 0] },
-  { url: model('observatory.glb'), position: [41.511, 29, -56.011], rotationDeg: [0, 90, 0], scale: 120 },
-  { url: model('museum.glb'), position: [-54.671, -1.3, -86.823], scale: 2.3 },
-]
+/** A building made in code: the middle of its floor, and which way its door faces (0 is +z, 90 is +x). */
+export interface BuildingSpot {
+  position: Vec3
+  facingDeg: number
+}
+
+/**
+ * The library is a town house from Quaternius' Buildings Pack: 96 units long, 33 deep and 56 high,
+ * with its origin in the middle of its floor. It stands where the 2022 library stood, door toward
+ * the road.
+ */
+export const LIBRARY: Placement = { url: model('library.glb'), position: [68.5, LOT_Y, -186], rotationDeg: [0, 270, 0] }
+
+/** The observatory is built in code (`Observatory.tsx`): a round tower under a dome, door toward the road. */
+export const OBSERVATORY: BuildingSpot = { position: [70, LOT_Y, -56], facingDeg: 270 }
+
+/**
+ * The museum is built in code too (`Museum.tsx`), under a glass dome from Quaternius' Ultimate Space
+ * Kit. Its door looks across the corner of the block at the crossing, as the 2022 one did.
+ */
+export const MUSEUM: BuildingSpot = { position: [-66, LOT_Y, -91], facingDeg: 45 }
+export const MUSEUM_DOME_URL = model('museum-dome.glb')
 
 /**
  * The shuttle is NASA's model now (`Shuttle.tsx`). It is parked where the 2022 one was, pointing the
@@ -55,25 +77,44 @@ export const SHUTTLE: ShuttleSpot = { position: [-56.25, -1.33, -226.79], facing
  * The fortune teller's house is built in code (`WitchHouse.tsx`), not loaded. It stands where the
  * 2022 one stood: the middle of its floor is here, and its door faces the road (90 degrees is +x).
  */
-export const WITCH_HOUSE: { position: Vec3; facingDeg: number } = { position: [-60, PAVEMENT_Y, -160.5], facingDeg: 90 }
+export const WITCH_HOUSE: BuildingSpot = { position: [-60, LOT_Y, -160.5], facingDeg: 90 }
 
 /**
  * A satellite circling above the museum, put together from parts of NASA's Satellite Kit. The model
  * is one unit from wing tip to wing tip with its origin in its middle; `position` is the middle of
- * the circle it flies. Size, circle and speed are those of the 2022 one.
+ * the circle it flies, right over the museum's dome. Size, height and speed are those of the 2022 one.
  */
-export const SATELLITE: Placement = { url: model('satellite.glb'), position: [-69.931, 45.263, -98.965], scale: 51 }
+export const SATELLITE: Placement = { url: model('satellite.glb'), position: [MUSEUM.position[0], 45.263, MUSEUM.position[2]], scale: 51 }
 export const SATELLITE_ORBIT_RADIUS = 25
 export const SATELLITE_SECONDS_PER_TURN = 24
 
+/** How far the exclamation mark floats above the top of an NPC. */
+const MARK_GAP = 1.6
+
+/**
+ * An NPC standing at (x, z) on the floor of its block. `size` is that of its model, which is about
+ * three units tall: its height to the top of its hat or ears, and half the width of its body.
+ */
+function standing(file: string, x: number, z: number, facingDeg: number, scale: number, size: { height: number; radius: number }) {
+  const height = size.height * scale
+  const position: Vec3 = [x, LOT_Y, z]
+  return {
+    model: { url: model(file), position, facingDeg, scale },
+    height,
+    radius: size.radius * scale,
+    mark: { position: [x, LOT_Y + height + MARK_GAP, z] as Vec3 },
+  }
+}
+
+// The five are characters from Quaternius' packs, standing where the 2022 ones stood.
 export const NPCS: readonly NpcDef[] = [
   {
     id: 'observatory',
     name: '오박사',
     place: '천문대',
     route: '/observatory',
-    model: { url: model('npc-observatory.glb'), position: [44, 2, -60], rotationDeg: [0, 270, 0], scale: 14 },
-    mark: { position: [40.691, 6.9, -59.7] },
+    // a wizard's hat with eyes
+    ...standing('npc-observatory.glb', 40.7, -59.7, 270, 2.5, { height: 2.6, radius: 1.1 }),
     lines: [
       '안녕! 오늘의 포켓모ㄴ 아니... 여기는 별자리를 관측할 수 있는 천문대야!',
       '오로라와 별을 360° view로 보거나 스텔라리움을 통해 별자리 관측을 할 수 있어! 원하는 지역을 선택해 그 지역의 밤하늘도 볼 수 있어!',
@@ -85,8 +126,8 @@ export const NPCS: readonly NpcDef[] = [
     name: '박배우',
     place: '도서관',
     route: '/library',
-    model: { url: model('npc-library.glb'), position: [49, 1.8, -179], rotationDeg: [0, 270, 0], scale: 12 },
-    mark: { position: [45.986, 6.2, -178.886] },
+    // a visitor from further away, all tentacles
+    ...standing('npc-library.glb', 46, -178.9, 270, 2.2, { height: 3.3, radius: 1.1 }),
     lines: [
       '(무거워.....) 어? 안녕! 난 박배우야. 여기는 천문학에 대한 정보를 볼 수 있는 도서관이야.',
       '관심 있는 별이나 행성 등 관련된 책을 선택해 정보를 볼 수 있어.',
@@ -98,8 +139,8 @@ export const NPCS: readonly NpcDef[] = [
     name: '윤쿼카',
     place: '인공위성 박물관',
     route: '/museum',
-    model: { url: model('npc-museum.glb'), position: [-35, 2.4, -70], rotationDeg: [0, 30, 0], scale: 15 },
-    mark: { position: [-33.5, 7.5, -67.4] },
+    // round, brown and whiskered: the nearest thing to a quokka
+    ...standing('npc-museum.glb', -33.5, -67.4, 45, 2.9, { height: 1.97, radius: 0.9 }),
     lines: [
       '안녕! 나는 윤쿼카야! 여기는 인공위성과 성운 사진을 볼 수 있는 박물관이야.',
       '1층에선 전시된 인공위성을 볼 수 있고 인공위성을 클릭하면 그에 대한 정보를 볼 수 있어! 그리고 2층엔 멋진 성운 이미지가 있으니 꼭 가보길 바라!',
@@ -111,8 +152,8 @@ export const NPCS: readonly NpcDef[] = [
     name: '이빙빙',
     place: '우주선',
     route: '/spaceship',
-    model: { url: model('npc-spaceship.glb'), position: [-45, 2.5, -200], rotationDeg: [0, 60, 0], scale: 15 },
-    mark: { position: [-43.33, 7.6, -198.7] },
+    // a frog in a space suit
+    ...standing('npc-spaceship.glb', -43.3, -198.7, 60, PILOT_SCALE, PILOT_SIZE),
     lines: [
       '안녕. 난 이빙빙이야! 이건 다른 행성으로 떠날 수 있는 우주선이야.',
       '우주여행 목적지를 선택하면 떠날 수 있어! 행성에 대한 정보를 볼 수 있고 나만의 깃발을 꽂을 수도 있어.',
@@ -124,8 +165,8 @@ export const NPCS: readonly NpcDef[] = [
     name: '권토끼',
     place: '별자리 운세',
     route: '/horoscope',
-    model: { url: model('npc-horoscope.glb'), position: [-45, 2.5, -156], rotationDeg: [0, 100, 0], scale: 15 },
-    mark: { position: [-41.555, 7.6, -156.6] },
+    // a rabbit, carrot in hand
+    ...standing('npc-horoscope.glb', -41.6, -156.6, 90, 2.2, { height: 3.45, radius: 0.9 }),
     lines: [
       '어이 거기. 오늘 운세가 심상치 않아... 운세 한번 확인하고 가!',
       '여기에선 12가지 별자리의 운세를 확인 할 수 있어. 너의 생일에 맞는 별자리를 선택해봐!',
@@ -180,7 +221,8 @@ export function nearestNpc(x: number, z: number, radius = NPC_TALK_RADIUS): Buil
 /** Every model the world loads, for preloading and tests. */
 export const WORLD_MODEL_URLS: readonly string[] = [
   GROUND.url,
-  ...BUILDINGS.map((building) => building.url),
+  LIBRARY.url,
+  MUSEUM_DOME_URL,
   SHUTTLE_URL,
   SATELLITE.url,
   ...NPCS.map((npc) => npc.model.url),

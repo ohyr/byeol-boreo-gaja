@@ -5,9 +5,11 @@ import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Raycaster, Vector3, type Group, type Mesh } from 'three'
 import { exposeDebug } from '@/lib/debug'
 import type { Flag } from '@/lib/flags'
+import { Character } from '@/scenes/shared/Character'
 import { ClickTarget } from '@/scenes/shared/ClickTarget'
 import { Label } from '@/scenes/shared/Label'
 import type { LabelOptions } from '@/scenes/shared/label-texture'
+import { PILOT_SIZE } from '@/scenes/shared/pilot'
 import { Player } from '@/scenes/shared/Player'
 import type { ProximityPoint } from '@/scenes/shared/proximity'
 import { ProximityWatcher } from '@/scenes/shared/ProximityWatcher'
@@ -30,7 +32,6 @@ import {
   MOON_PLAYER_SCALE,
   MOON_SPAWN,
   PILOT,
-  PILOT_SPOT,
   RABBIT,
   SHIP,
 } from './layout'
@@ -91,16 +92,18 @@ function Rabbit() {
 /** The pilot who flew the player here, waiting by the ship to fly back. */
 function Pilot() {
   const activate = useMoonStore((state) => state.activate)
-  const [x, , z] = PILOT_SPOT
+  const [x, ground, z] = PILOT.position
+  const height = PILOT_SIZE.height * PILOT.scale
+  const radius = PILOT_SIZE.radius * PILOT.scale
 
   return (
     <>
-      <StaticModel placement={PILOT} />
-      <RigidBody type="fixed" colliders={false} position={[x, 1, z]}>
-        <CapsuleCollider args={[3.5, 2.6]} />
+      <Character spot={PILOT} />
+      <RigidBody type="fixed" colliders={false} position={[x, ground + height / 2, z]}>
+        <CapsuleCollider args={[height / 2 - radius, radius]} />
       </RigidBody>
-      <ClickTarget position={[x, 1, z]} onActivate={() => activate('pilot')}>
-        <cylinderGeometry args={[3.6, 3.6, 12, 12]} />
+      <ClickTarget position={[x, ground + height / 2, z]} onActivate={() => activate('pilot')}>
+        <cylinderGeometry args={[radius * 1.2, radius * 1.2, height, 12]} />
       </ClickTarget>
     </>
   )
@@ -176,7 +179,7 @@ function Nearby() {
   const points = useMemo<ProximityPoint[]>(
     () => [
       { id: 'rabbit', x: RABBIT.position[0], z: RABBIT.position[2], radius: 20 },
-      { id: 'pilot', x: PILOT_SPOT[0], z: PILOT_SPOT[2], radius: 16 },
+      { id: 'pilot', x: PILOT.position[0], z: PILOT.position[2], radius: 16 },
       ...flags.slice(0, MAX_FLAGS_SHOWN).map((flag, index) => ({ id: `flag:${flag.id}`, ...flagSlot(index), radius: 7 })),
     ],
     [flags],

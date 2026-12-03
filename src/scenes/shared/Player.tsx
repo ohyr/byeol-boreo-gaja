@@ -2,6 +2,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { CapsuleCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier'
 import { useEffect, useRef } from 'react'
 import { MathUtils, Vector3, type Group } from 'three'
+import { exposeDebug } from '@/lib/debug'
 import { scarfColor } from '@/lib/scarf'
 import { Avatar, type AvatarMotion } from '@/scenes/avatar/Avatar'
 import { useSessionStore } from '@/store/session'
@@ -89,6 +90,13 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
       world.removeCharacterController(kcc)
     }
   }, [world, scale])
+
+  // For browser tests: lets them aim the camera (`window.__byeol.view.yaw = ...`) and put the
+  // player somewhere (`window.__byeol.place(x, y, z)`).
+  useEffect(() => {
+    exposeDebug('view', state.current)
+    exposeDebug('place', (x: number, y: number, z: number) => body.current?.setTranslation({ x, y, z }, true))
+  }, [])
 
   // Drag (mouse or touch) orbits the camera, the wheel zooms.
   useEffect(() => {

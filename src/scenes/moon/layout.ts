@@ -1,5 +1,7 @@
 // Where things stand on the moon. Positions, rotations and scales are those of the 2022 scene.
 
+import type { CharacterSpot } from '@/scenes/shared/Character'
+import { PILOT_SCALE, PILOT_URL } from '@/scenes/shared/pilot'
 import type { Placement, Vec3 } from '@/scenes/shared/placement'
 import { SHUTTLE_URL, type ShuttleSpot } from '@/scenes/shared/shuttle-spot'
 
@@ -16,9 +18,8 @@ export const RABBIT: Placement = { url: '/models/moon/rabbit.glb', position: [0,
  * ground under its wheels is at this height, give or take a tenth.
  */
 export const SHIP: ShuttleSpot = { position: [117.74, -5.35, 18.17], facingDeg: 140, scale: 2.73 }
-export const PILOT: Placement = { url: '/models/world/npc-spaceship.glb', position: [100, 1, 10.8], rotationDeg: [0, 260, 0], scale: 23 }
-/** Where the pilot actually stands (the model's origin is off to one side). */
-export const PILOT_SPOT: Vec3 = [94.2, 1, 9.8]
+/** The pilot stands on the ground beside the ship, looking toward where the player lands. */
+export const PILOT: CharacterSpot = { url: PILOT_URL, position: [94.2, -5.42, 9.8], facingDeg: 260, scale: PILOT_SCALE * MOON_PLAYER_SCALE }
 
 export const MOON_SPAWN: Vec3 = [0, 2, 0]
 

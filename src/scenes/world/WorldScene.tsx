@@ -10,14 +10,16 @@ import { Shuttle } from '@/scenes/shared/Shuttle'
 import { StaticModel } from '@/scenes/shared/StaticModel'
 import { isPaused, useUiStore } from '@/store/ui'
 import { Lights } from './Lights'
+import { Museum } from './Museum'
 import { Npc, NpcProximity } from './Npc'
+import { Observatory } from './Observatory'
 import { MoveReporter, Peers } from './Peers'
 import { playerPosition, trackPlayerMotion } from './player-state'
 import { Sky } from './Sky'
 import { WitchHouse } from './WitchHouse'
 import {
-  BUILDINGS,
   GROUND,
+  LIBRARY,
   ROAD_Y,
   NPCS,
   SATELLITE,
@@ -75,9 +77,9 @@ export function WorldScene() {
         <Physics timeStep="vary">
           <StaticModel placement={GROUND} solid receiveShadow />
           <SafetyFloor />
-          {BUILDINGS.map((building) => (
-            <StaticModel key={building.url} placement={building} solid castShadow receiveShadow />
-          ))}
+          <StaticModel placement={LIBRARY} solid castShadow receiveShadow />
+          <Observatory />
+          <Museum />
           <Shuttle spot={SHUTTLE} castShadow receiveShadow />
           <WitchHouse />
           <Satellite />

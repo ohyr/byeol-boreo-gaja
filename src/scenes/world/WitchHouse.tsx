@@ -1,10 +1,11 @@
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
-import { CylinderGeometry, ExtrudeGeometry, LatheGeometry, MathUtils, Shape, Vector2 } from 'three'
+import { ExtrudeGeometry, MathUtils, Shape } from 'three'
+import { arched, lathe, step } from './shapes'
 import { WITCH_HOUSE } from './world-data'
 
 // The fortune teller's house, built in code: a round tower under a crooked witch's hat of a roof,
 // with a gold star on its tip, a moon over the door and two lit windows. It stands on its origin
-// (the pavement) with the door facing +z.
+// (the floor of its block) with the door facing +z.
 
 const BASE_RADIUS = 11
 const BASE_HEIGHT = 1.2
@@ -24,12 +25,6 @@ const GLOW = '#ffd98a'
 
 /** The wall leans in a little: its radius at a height above the base. */
 const wallRadius = (height: number) => 10 - 0.06 * height
-
-const lathe = (profile: readonly (readonly [radius: number, y: number])[], segments = 40) =>
-  new LatheGeometry(
-    profile.map(([radius, y]) => new Vector2(radius, y)),
-    segments,
-  )
 
 const WALL_GEOMETRY = lathe([
   [0, 0],
@@ -64,23 +59,8 @@ const TIP_GEOMETRY = lathe(
   24,
 )
 
-/** Half a disc lying flat, its straight edge on the x axis and its round side toward +z: a doorstep. */
-const step = (radius: number, height: number) =>
-  new CylinderGeometry(radius, radius, height, 28, 1, false, -Math.PI / 2, Math.PI).translate(0, height / 2, 0)
-
 const LANDING_GEOMETRY = step(3.4, BASE_HEIGHT)
 const STEP_GEOMETRY = step(5, BASE_HEIGHT / 2)
-
-/** A door with a round top, standing on the origin and facing +z. */
-function arched(width: number, straight: number, depth: number): ExtrudeGeometry {
-  const outline = new Shape()
-  outline.moveTo(-width / 2, 0)
-  outline.lineTo(width / 2, 0)
-  outline.lineTo(width / 2, straight)
-  outline.absarc(0, straight, width / 2, 0, Math.PI, false)
-  outline.lineTo(-width / 2, 0)
-  return new ExtrudeGeometry(outline, { depth, bevelEnabled: false, curveSegments: 16 })
-}
 
 const DOOR_GEOMETRY = arched(3.6, 4.2, 0.5)
 const DOOR_FRAME_GEOMETRY = arched(4.7, 4.3, 0.35)
