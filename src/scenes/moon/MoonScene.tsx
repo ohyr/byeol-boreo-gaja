@@ -1,8 +1,8 @@
 import { Stars, useAnimations, useGLTF, useTexture } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { CapsuleCollider, CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
+import { CapsuleCollider, CuboidCollider, CylinderCollider, Physics, RigidBody } from '@react-three/rapier'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
-import { Vector3, type Group, type Mesh } from 'three'
+import { Vector3, type Group, type Mesh, type Object3D } from 'three'
 import { exposeDebug } from '@/lib/debug'
 import type { Flag } from '@/lib/flags'
 import { Character } from '@/scenes/shared/Character'
@@ -35,6 +35,7 @@ import {
 } from './layout'
 import { MoonGround } from './MoonGround'
 import { MoonRocks } from './MoonRocks'
+import { MORTAR_HEIGHT, MORTAR_RADIUS, MORTAR_SPOT, mortar, PESTLE_AIM, PESTLE_PAW, pestle, POUNDING_PACE } from './rice-cake-mill'
 import { groundAt } from './terrain'
 
 /** The player's position on the moon. */
@@ -43,29 +44,49 @@ exposeDebug('moonPosition', position)
 
 const setNear = (id: string | null) => useMoonStore.getState().setNear(id as MoonTarget | null)
 
-/** The moon rabbit: quizmaster and keeper of the flags. */
+const paw = new Vector3()
+const aim = new Vector3(...PESTLE_AIM)
+
+/** The moon rabbit: quizmaster and keeper of the flags, pounding rice cakes while it waits. */
 function Rabbit() {
   const group = useRef<Group>(null)
   const { scene, animations } = useGLTF(RABBIT.url)
   const { actions, names } = useAnimations(animations, group)
   const activate = useMoonStore((state) => state.activate)
   const [x, y, z] = RABBIT.position
+  const mill = useMemo(() => ({ mortar: mortar(), pestle: pestle() }), [])
+  const holder = useMemo<Object3D | undefined>(() => scene.getObjectByName(PESTLE_PAW), [scene])
 
   useEffect(() => {
     const clip = names[0]
     const action = clip ? actions[clip] : null
-    action?.reset().play()
+    action?.reset().setEffectiveTimeScale(POUNDING_PACE).play()
     return () => {
       action?.stop()
     }
   }, [actions, names])
+
+  // After the clip has moved the paw (useAnimations steps it first): the pestle hangs from the paw
+  // and points into the mortar, so it rises and falls as the rabbit bobs.
+  useFrame(() => {
+    if (!holder || !group.current) return
+    holder.updateWorldMatrix(true, false)
+    group.current.worldToLocal(holder.getWorldPosition(paw))
+    mill.pestle.position.copy(paw)
+    mill.pestle.lookAt(group.current.localToWorld(paw.copy(aim)))
+  })
 
   return (
     <>
       {/* Rigged, so the loaded model is used as it is: cloning it would need its skeleton rebuilt. */}
       <group ref={group} position={[x, y, z]}>
         <primitive object={scene} />
+        <primitive object={mill.mortar} position={MORTAR_SPOT} />
+        <primitive object={mill.pestle} />
       </group>
+      <RigidBody type="fixed" colliders={false} position={[x + MORTAR_SPOT[0], y + MORTAR_HEIGHT / 2, z + MORTAR_SPOT[2]]}>
+        <CylinderCollider args={[MORTAR_HEIGHT / 2, MORTAR_RADIUS]} />
+      </RigidBody>
       <RigidBody type="fixed" colliders={false} position={[x, y + 9, z]}>
         <CapsuleCollider args={[5, 4.5]} />
       </RigidBody>
