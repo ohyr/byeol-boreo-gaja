@@ -1,10 +1,14 @@
 // Cloudflare Workers: the static site plus the room server for the shared world.
-// Not deployed yet: see "배포" in README.md.
+// Deployed at https://byeol-boreo-gaja.byeol-boreo-gaja.workers.dev: see "배포" in README.md.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "byeol-boreo-gaja",
   "compatibility_date": "2026-11-01",
   "main": "./worker/index.ts",
+  // The workers.dev address is the site's only address. Uploaded versions get no preview address
+  // of their own: there is one room, and one site in front of it.
+  "workers_dev": true,
+  "preview_urls": false,
   "assets": {
     // Every path that is not a file serves index.html, so /world and /character survive a reload.
     "not_found_handling": "single-page-application",
