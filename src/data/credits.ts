@@ -111,20 +111,6 @@ export const CREDITS: readonly CreditGroup[] = [
         note: '박물관 위를 도는 위성. NASA 3D Resources. 부품 세 개를 맞추고 몸통에 금색을 입혔습니다',
       },
       {
-        name: 'Ultimate Modular Men',
-        by: 'Quaternius',
-        license: 'CC0',
-        url: 'https://quaternius.com/packs/ultimatemodularcharacters.html',
-        note: '천문대의 오박사. 가만히 선 동작만 남기고 색을 다시 칠했습니다',
-      },
-      {
-        name: 'Ultimate Modular Women',
-        by: 'Quaternius',
-        license: 'CC0',
-        url: 'https://quaternius.com/packs/ultimatemodularwomen.html',
-        note: '도서관의 박배우와 박물관의 윤쿼카. 색을 다시 칠했고, 책과 쿼카 귀는 코드로 만들어 붙였습니다',
-      },
-      {
         name: 'Ultimate Space Kit',
         by: 'Quaternius',
         license: 'CC0',

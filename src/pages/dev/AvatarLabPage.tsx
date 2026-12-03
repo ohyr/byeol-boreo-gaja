@@ -71,6 +71,9 @@ const FIGURES: readonly { id: FigureId; caption: string }[] = [
   { id: 'magician-rabbit', caption: '권토끼' },
   { id: 'little-astronaut', caption: '이빙빙' },
   { id: 'moon-rabbit', caption: '달토끼' },
+  { id: 'professor', caption: '오박사' },
+  { id: 'reader', caption: '박배우' },
+  { id: 'quokka-guide', caption: '윤쿼카' },
 ]
 
 function FigureStand({ id, caption, x, y }: { id: FigureId; caption: string; x: number; y: number }) {

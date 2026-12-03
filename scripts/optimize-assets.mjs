@@ -31,7 +31,7 @@ import {
 import draco3d from 'draco3d'
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
-import { Color, Euler, MathUtils, Matrix4, Quaternion, ShapeUtils, Vector2, Vector3 } from 'three'
+import { Color, Matrix4, Quaternion, ShapeUtils, Vector2, Vector3 } from 'three'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const LEGACY = resolve(ROOT, process.env.LEGACY_ASSETS ?? '../byeolboleogaja/frontend/src/assets')
@@ -72,61 +72,6 @@ const ORBITER_PAINT = {
   lambert9SG: { color: '#151619', roughness: 0.9 },
 }
 
-/** Skin, eyes and brows as the packs have them. Everything painted here is matt. */
-const SKIN = '#cdac85'
-const DARK_BROWN = '#352921'
-
-/**
- * The three villagers loaded from model files: which of the packs' characters each is, and its
- * colours by the packs' material names. The rabbit and the astronaut are built in code.
- */
-const PEOPLE = [
-  {
-    // 오박사: the man in a suit, as a professor: the jacket becomes a white coat and the hair goes grey.
-    from: 'ultimate-modular-men/business-man.glb',
-    to: 'npc-observatory.glb',
-    paint: {
-      'Suit_Body/Suit': { color: '#eeede6' },
-      Suit: { color: '#3b4252' },
-      White: { color: '#bfd2e8' },
-      Tie: { color: '#2c3e66' },
-      Black: { color: '#252525' },
-      Skin: { color: '#b99b78' },
-      Hair: { color: '#b9b6ae' },
-      Eyebrows: { color: '#8d8a84' },
-      Eye: { color: '#30251e' },
-    },
-  },
-  {
-    // 박배우: the woman in an evening dress. Her left arm is bent up to her chest, where the scene
-    // gives her a book to hold.
-    from: 'ultimate-modular-women/woman-formal.glb',
-    to: 'npc-library.glb',
-    paint: {
-      Skin: { color: SKIN },
-      Red: { color: '#682714' },
-      Brown: { color: DARK_BROWN },
-      LimeGreen: { color: '#3f7350' },
-      Gold: { color: '#c79a4c', roughness: 0.45, metalness: 0.5 },
-    },
-    bend: { 'UpperArm.L': [0, 70, 0], 'LowerArm.L': [0, 0, -108] },
-  },
-  {
-    // 윤쿼카: the woman in a T-shirt, in a quokka's browns. The scene gives her the ears.
-    from: 'ultimate-modular-women/woman-casual.glb',
-    to: 'npc-museum.glb',
-    paint: {
-      White: { color: '#efe6d2' },
-      Skin: { color: SKIN },
-      Grey: { color: '#4a3b30' },
-      Hair_Blond: { color: '#8f5a33' },
-      Hair_Brown: { color: '#40372d' },
-      Brown: { color: DARK_BROWN },
-      Orange: { color: '#7b4a2b' },
-    },
-  },
-]
-
 /**
  * @typedef {object} ModelJob
  * @property {string} from
@@ -144,8 +89,6 @@ const PEOPLE = [
  * @property {RegExp} [without] materials whose triangles are left out; triangles with no material count as ''
  * @property {Record<string, { color: string, roughness?: number, metalness?: number }>} [paint] new colours, by material name;
  *   "node/material" paints the material only where the node of that name wears it
- * @property {Record<string, [number, number, number]>} [bend] of an animated model: bones turned this far (degrees about
- *   their own x, y and z) on top of whatever the kept clips do with them
  * @property {boolean} [palette] flat colours only: gathers them into one small texture, so the model is one draw call
  * @property {{ forward: string, up: string }} [facing] which way the model's nose and top point ('+x', '-z', ...); it is turned to face +z, top up
  * @property {number} [longest] the model is scaled until its longest side is this long
@@ -212,19 +155,6 @@ const MODELS = [
 
   // --- Replacements from Quaternius' packs (CC0), read from assets-src/.
 
-  // Three of the townspeople are people from the two Ultimate Modular packs, rigged and standing
-  // breathing: each keeps its skeleton and its one idle clip. They are in plain colours with no
-  // texture, and each is given the colours of the villager it plays.
-  ...PEOPLE.map(({ from, to, paint, bend }) => ({
-    dir: SOURCES,
-    from: `quaternius/${from}`,
-    to: `models/world/${to}`,
-    simplify: false,
-    animated: true,
-    clips: ['CharacterArmature|Idle'],
-    paint,
-    bend,
-  })),
   // The glass dome on the museum's roof (the museum itself is built in code).
   { dir: SOURCES, from: 'quaternius/ultimate-space-kit/GeodesicDome.gltf', to: 'models/world/museum-dome.glb', simplify: false, keepTextures: true },
   // The library: 96 units from end to end, standing on its origin with its door toward +z.
@@ -462,29 +392,6 @@ function paintMaterials(doc, paint) {
   if (missing.length) throw new Error(`No material to paint: ${missing.join(', ')}`)
 }
 
-/** Turns bones about their own axes, in every key of every clip that moves them. */
-function bendBones(doc, bend) {
-  const root = doc.getRoot()
-  for (const [name, degrees] of Object.entries(bend)) {
-    const bone = root.listNodes().find((node) => node.getName() === name)
-    if (!bone) throw new Error(`No bone to bend: ${name}`)
-    const turn = new Quaternion().setFromEuler(new Euler(...degrees.map(MathUtils.degToRad)))
-    const turned = (rotation) => new Quaternion(...rotation).multiply(turn).toArray()
-    bone.setRotation(turned(bone.getRotation()))
-    for (const animation of root.listAnimations()) {
-      for (const channel of animation.listChannels()) {
-        if (channel.getTargetNode() !== bone || channel.getTargetPath() !== 'rotation') continue
-        const sampler = channel.getSampler()
-        if (sampler.getInterpolation() === 'CUBICSPLINE') throw new Error(`${name} turns along a spline: its keys cannot be bent one by one`)
-        // The clips of one file may share their key data: this one gets its own before it is changed.
-        const keys = sampler.getOutput().clone()
-        for (let key = 0; key < keys.getCount(); key++) keys.setElement(key, turned(keys.getElement(key, [])))
-        sampler.setOutput(keys)
-      }
-    }
-  }
-}
-
 /** Turns, sizes and moves the whole scene by hanging it under one new node. */
 function place(doc, { facing, longest, anchor }) {
   const [scene] = doc.getRoot().listScenes()
@@ -556,7 +463,6 @@ async function optimizeModel(io, options) {
   for (const camera of root.listCameras()) camera.dispose()
   if (options.without) removeMaterials(doc, options.without)
   if (options.paint) paintMaterials(doc, options.paint)
-  if (options.bend) bendBones(doc, options.bend)
   if (options.facing || options.longest || options.anchor) place(doc, options)
 
   // Merging meshes would break a rig, so animated models skip that step.

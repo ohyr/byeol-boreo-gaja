@@ -20,10 +20,10 @@ import { angular, egg, ellipsoid, limb, rounded, SHAPES, star, toonMaterial } fr
 // The pieces of the two figures, in the mascot's units: it stands on its origin, faces +z and its
 // head is 4.4 units up. Each piece is shared by every copy of its figure.
 
-type Profile = readonly (readonly [radius: number, y: number])[]
+export type Profile = readonly (readonly [radius: number, y: number])[]
 
 /** A shape turned on a lathe from a profile listed bottom to top, so that its faces look outward. */
-function lathe(profile: Profile, segments = 28, phiStart = 0, phiLength = Math.PI * 2) {
+export function lathe(profile: Profile, segments = 28, phiStart = 0, phiLength = Math.PI * 2) {
   return new LatheGeometry(
     profile.map(([radius, y]) => new Vector2(radius, y)),
     segments,
@@ -33,7 +33,7 @@ function lathe(profile: Profile, segments = 28, phiStart = 0, phiLength = Math.P
 }
 
 /** A thin round line along a path through `points`. */
-function line(points: readonly Vector3[], radius: number) {
+export function line(points: readonly Vector3[], radius: number) {
   return new TubeGeometry(new CatmullRomCurve3([...points]), points.length * 8, radius, 5)
 }
 
@@ -48,7 +48,7 @@ function radiusAt(profile: Profile, y: number): number {
 }
 
 /** A point on a lathe's surface: `phi` 0 is straight ahead (+z), a quarter turn is +x. */
-const onLathe = (radius: number, y: number, phi: number) => new Vector3(radius * Math.sin(phi), y, radius * Math.cos(phi))
+export const onLathe = (radius: number, y: number, phi: number) => new Vector3(radius * Math.sin(phi), y, radius * Math.cos(phi))
 
 // ---- the fortune teller: a white rabbit in a magician's top hat and a starry cape ----
 

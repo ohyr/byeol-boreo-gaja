@@ -5,7 +5,6 @@
 // in degrees with A-Frame's Euler order (YXZ); 1 unit is roughly 0.23 m (the player is about 6 tall).
 
 import { FIGURE_SIZE, type FigureId, type FigureSpot } from '@/scenes/figures/figure-spot'
-import type { CharacterSpot } from '@/scenes/shared/Character'
 import { PILOT_FIGURE, PILOT_SCALE } from '@/scenes/shared/pilot'
 import type { Placement, Vec3 } from '@/scenes/shared/placement'
 import { SHUTTLE_URL, type ShuttleSpot } from '@/scenes/shared/shuttle-spot'
@@ -15,17 +14,6 @@ export type { Placement, Vec3 }
 
 export type BuildingId = 'observatory' | 'library' | 'museum' | 'spaceship' | 'horoscope'
 
-/** Something an NPC loaded from a model file has on. `wearables.ts` builds each kind; where it sits is measured from a bone. */
-export interface WornThing {
-  kind: 'book' | 'round-ears'
-  /** The bone it is fastened to, as named in the model file. */
-  bone: string
-  /** Where it sits, measured from the bone along the bone's own axes, in the model's units. */
-  position: Vec3
-  rotationDeg?: Vec3
-  scale?: number
-}
-
 export interface NpcDef {
   id: BuildingId
   /** NPC's name, shown as the dialog title. */
@@ -34,15 +22,13 @@ export interface NpcDef {
   place: string
   /** Where "입장하기" leads, or null while the inside of the place is not built yet. */
   route: string | null
-  /** A rigged model loaded from a file, or a figure built in code. */
-  model: CharacterSpot | FigureSpot
+  /** A figure built in code, in the mascot's style. */
+  model: FigureSpot
   /** How tall it stands above the ground (hat and ears included) and how wide its body is, for clicks and collisions. */
   height: number
   radius: number
   /** Exclamation mark floating over the NPC: right above it, clear of its head. */
   mark: { position: Vec3 }
-  /** What it has on, if anything. */
-  wears?: readonly WornThing[]
   lines: readonly string[]
 }
 
@@ -100,50 +86,30 @@ export const SATELLITE_SECONDS_PER_TURN = 24
 /** How far the exclamation mark floats above the top of an NPC. */
 const MARK_GAP = 1.6
 
-/**
- * An NPC standing at (x, z) on the floor of its block. `size` is that of its model, in the model's
- * own units: its height to the top of its hat or ears, and half the width of its body.
- */
-function placed<T extends { url: string } | { figure: FigureId }>(
-  what: T,
-  x: number,
-  z: number,
-  facingDeg: number,
-  scale: number,
-  size: { height: number; radius: number },
-) {
+/** A figure built in code (`figures/`), standing at (x, z) on the floor of its block. */
+function figure(id: FigureId, x: number, z: number, facingDeg: number, scale: number) {
+  const size = FIGURE_SIZE[id]
   const height = size.height * scale
   const position: Vec3 = [x, LOT_Y, z]
   return {
-    model: { ...what, position, facingDeg, scale },
+    model: { figure: id, position, facingDeg, scale },
     height,
     radius: size.radius * scale,
     mark: { position: [x, LOT_Y + height + MARK_GAP, z] as Vec3 },
   }
 }
 
-/** A person loaded from a model file. */
-const standing = (file: string, x: number, z: number, facingDeg: number, scale: number, size: { height: number; radius: number }) =>
-  placed({ url: model(file) }, x, z, facingDeg, scale, size)
-
-/** A figure built in code (`figures/`). */
-const figure = (id: FigureId, x: number, z: number, facingDeg: number, scale: number) => placed({ figure: id }, x, z, facingDeg, scale, FIGURE_SIZE[id])
-
-/** The people of Quaternius' packs are drawn in metres. This makes them a little taller than the player. */
-const PERSON_SCALE = 3.6
-/** A person to the top of the hair, and half the width of the body. */
-const PERSON = { height: 1.86, radius: 0.33 } as const
-
-// The five stand where the 2022 ones stood. Three are people from Quaternius' packs, each made up to
-// suit its name; the rabbit and the astronaut are built in code, in the mascot's style.
+// The five stand where the 2022 ones stood, each built in code in the mascot's style to suit its
+// name. They are drawn about as large as the mascot and scaled up a little, so that they stand a
+// little taller than the player.
 export const NPCS: readonly NpcDef[] = [
   {
     id: 'observatory',
     name: '오박사',
     place: '천문대',
     route: '/observatory',
-    // a grey-haired professor in a white coat
-    ...standing('npc-observatory.glb', 40.7, -59.7, 270, PERSON_SCALE, PERSON),
+    // a bald old professor in a white coat and round glasses, pointing the sky out
+    ...figure('professor', 40.7, -59.7, 270, 1.35),
     lines: [
       '안녕! 오늘의 포켓모ㄴ 아니... 여기는 별자리를 관측할 수 있는 천문대야!',
       '오로라와 별을 360° view로 보거나 스텔라리움을 통해 별자리 관측을 할 수 있어! 원하는 지역을 선택해 그 지역의 밤하늘도 볼 수 있어!',
@@ -155,10 +121,8 @@ export const NPCS: readonly NpcDef[] = [
     name: '박배우',
     place: '도서관',
     route: '/library',
-    // an actress in an evening dress, with a heavy book in her arm
-    ...standing('npc-library.glb', 46, -178.9, 270, PERSON_SCALE, PERSON),
-    // Flat against her chest, under the left arm the asset script bends up to hold it.
-    wears: [{ kind: 'book', bone: 'Chest', position: [0, -0.05, 0.12], rotationDeg: [-8, 0, 0] }],
+    // a woman hugging a book far too heavy for her
+    ...figure('reader', 46, -178.9, 270, 1.3),
     lines: [
       '(무거워.....) 어? 안녕! 난 박배우야. 여기는 천문학에 대한 정보를 볼 수 있는 도서관이야.',
       '관심 있는 별이나 행성 등 관련된 책을 선택해 정보를 볼 수 있어.',
@@ -170,10 +134,8 @@ export const NPCS: readonly NpcDef[] = [
     name: '윤쿼카',
     place: '인공위성 박물관',
     route: '/museum',
-    // a woman in a quokka's browns, with a quokka's round ears
-    ...standing('npc-museum.glb', -33.5, -67.4, 45, PERSON_SCALE, { ...PERSON, height: 1.93 }),
-    // On the crown of her head, standing out of her hair.
-    wears: [{ kind: 'round-ears', bone: 'Head', position: [0, 0.22, 0] }],
+    // a smiling quokka, the museum's guide, holding a flag up high
+    ...figure('quokka-guide', -33.5, -67.4, 45, 1.3),
     lines: [
       '안녕! 나는 윤쿼카야! 여기는 인공위성과 성운 사진을 볼 수 있는 박물관이야.',
       '1층에선 전시된 인공위성을 볼 수 있고 인공위성을 클릭하면 그에 대한 정보를 볼 수 있어! 그리고 2층엔 멋진 성운 이미지가 있으니 꼭 가보길 바라!',
@@ -257,5 +219,4 @@ export const WORLD_MODEL_URLS: readonly string[] = [
   MUSEUM_DOME_URL,
   SHUTTLE_URL,
   SATELLITE.url,
-  ...NPCS.flatMap((npc) => ('url' in npc.model ? [npc.model.url] : [])),
 ]
