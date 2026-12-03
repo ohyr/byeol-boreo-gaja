@@ -3,7 +3,7 @@
 
 import type { FigureSpot } from '@/scenes/figures/figure-spot'
 import { PILOT_FIGURE, PILOT_SCALE } from '@/scenes/shared/pilot'
-import type { Placement, Vec3 } from '@/scenes/shared/placement'
+import type { Vec3 } from '@/scenes/shared/placement'
 import { SHUTTLE_URL, type ShuttleSpot } from '@/scenes/shared/shuttle-spot'
 import { groundAt, RABBIT_SPOT, SHIP_PAD } from './terrain'
 
@@ -20,7 +20,8 @@ export const ROCK_URL = '/models/moon/rock.glb'
 /** Something standing on the ground at a point. */
 const on = (x: number, z: number): Vec3 => [x, groundAt(x, z), z]
 
-export const RABBIT: Placement = { url: '/models/moon/rabbit.glb', position: on(RABBIT_SPOT.x, RABBIT_SPOT.z) }
+/** The moon rabbit, built in code (`figures/MoonRabbit.tsx`): about 21 tall, its mortar in front of it. */
+export const RABBIT: FigureSpot = { figure: 'moon-rabbit', position: on(RABBIT_SPOT.x, RABBIT_SPOT.z), facingDeg: 0, scale: 3.6 }
 /**
  * The ship that brought the player, and its pilot waiting to fly back. Both are the town's.
  * The ship stands where the 2022 one stood, as long (101 units) and pointing the same way, on a
@@ -44,4 +45,4 @@ export function flagSlot(index: number): { x: number; z: number } {
   return { x: 15 * (index % 10) - 75, z: -37 - 10 * Math.floor(index / 10) }
 }
 
-export const MOON_MODEL_URLS: readonly string[] = [RABBIT.url, ROCK_URL, SHUTTLE_URL]
+export const MOON_MODEL_URLS: readonly string[] = [ROCK_URL, SHUTTLE_URL]

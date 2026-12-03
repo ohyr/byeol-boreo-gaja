@@ -151,6 +151,75 @@ export const RABBIT = {
   sparkle: star(0.07, 0.02),
 } as const
 
+// ---- the moon rabbit: pounding rice cakes in a mortar with a wooden mallet ----
+
+/**
+ * How the moon rabbit is put together, in its own units. It bows from the hips and swings the
+ * mallet from the shoulders, both paws on the handle. Its body is turned a little to its right, so
+ * the raised mallet does not hide its face; the mortar stands where the mallet's head comes down.
+ */
+export const MOON_MILL = {
+  /** The hips, which the upper body turns and leans about. */
+  hips: [0, 0.9, 0],
+  /** How far the upper body is turned to the right, toward the mortar, in radians. */
+  turn: -0.6,
+  /** The line through both shoulders, which the arms and the mallet swing about, from the hips. */
+  shoulders: [0, 1.1, 0.2],
+  /** How far apart the shoulders are, and how far the arms turn in to meet on the handle. */
+  shoulderX: 0.74,
+  armTurnIn: 0.6,
+  /** Where the paws hold the handle, and where the middle of the mallet's head is, below the shoulders. */
+  grip: 0.75,
+  head: 2.0,
+  /** How far ahead of the turned body the mallet comes down: the middle of the mortar. Then its size. */
+  mortarReach: 2.09,
+  mortarHeight: 1.09,
+  mortarRadius: 0.72,
+  /** The top of the dough in the bowl. */
+  doughTop: 0.884,
+} as const
+
+/** A wooden mortar: a foot, a narrow waist and a deep bowl with its floor halfway up. */
+const MORTAR: Profile = [
+  [0, 0],
+  [0.66, 0],
+  [0.64, 0.1],
+  [0.47, 0.32],
+  [0.5, 0.45],
+  [0.7, 0.98],
+  [MOON_MILL.mortarRadius, 1.05],
+  [0.66, MOON_MILL.mortarHeight],
+  [0.57, 1.06],
+  [0.5, 0.9],
+  [0.36, 0.72],
+  [0, 0.7],
+]
+const DOUGH_FLOOR = 0.7
+
+/** The mallet: a handle from just above the paws down to a heavy round head, its axis across the swing. */
+const MALLET_HANDLE = new CylinderGeometry(0.06, 0.065, 1.4, 10).translate(0, -0.55, 0)
+const MALLET_HEAD = new CylinderGeometry(0.28, 0.28, 0.75, 20).rotateX(Math.PI / 2).translate(0, -(MOON_MILL.head - MOON_MILL.grip), 0)
+
+/** The middle of the mortar's foot, from the rabbit's feet: ahead of it and to its right. */
+export const MORTAR_SPOT = [
+  MOON_MILL.mortarReach * Math.sin(MOON_MILL.turn),
+  0,
+  MOON_MILL.mortarReach * Math.cos(MOON_MILL.turn),
+] as const
+
+export const MOON_RABBIT = {
+  arm: rounded(limb(0.19, 0.8), 0.06),
+  headband: rounded(new TorusGeometry(1, 0.075, 8, 40).rotateX(Math.PI / 2).scale(1.03, 1, 0.94), 0.035),
+  knot: rounded(ellipsoid(0.13, 0.1, 0.09), 0.035),
+  tail: rounded(ellipsoid(0.075, 0.27, 0.03).translate(0, -0.24, 0), 0.03),
+  mortar: rounded(lathe(MORTAR, 30), 0.05),
+  /** A mound of dough, standing on its own origin: the floor of the bowl. */
+  dough: rounded(new SphereGeometry(0.46, 22, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, 0.4, 1), 0.03),
+  doughFloor: DOUGH_FLOOR,
+  handle: rounded(MALLET_HANDLE, 0.035),
+  malletHead: rounded(MALLET_HEAD, 0.05),
+} as const
+
 // ---- the pilot: a bear cub in a space suit, a glass bubble for a helmet ----
 
 /** The helmet: a glass bubble this large, its middle this high. */

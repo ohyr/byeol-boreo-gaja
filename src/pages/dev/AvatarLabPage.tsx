@@ -7,9 +7,8 @@ import { usePageTitle } from '@/hooks/usePageTitle'
 import { HATS, type HatId } from '@/lib/hat'
 import { SCARF_COLORS } from '@/lib/scarf'
 import { Avatar, type AvatarMotion } from '@/scenes/avatar/Avatar'
+import { Figure } from '@/scenes/figures/Figure'
 import type { FigureId } from '@/scenes/figures/figure-spot'
-import { LittleAstronaut } from '@/scenes/figures/LittleAstronaut'
-import { MagicianRabbit } from '@/scenes/figures/MagicianRabbit'
 import { Label } from '@/scenes/shared/Label'
 import type { LabelOptions } from '@/scenes/shared/label-texture'
 
@@ -71,6 +70,7 @@ function Stand({ pose, x, y }: { pose: Pose; x: number; y: number }) {
 const FIGURES: readonly { id: FigureId; caption: string }[] = [
   { id: 'magician-rabbit', caption: '권토끼' },
   { id: 'little-astronaut', caption: '이빙빙' },
+  { id: 'moon-rabbit', caption: '달토끼' },
 ]
 
 function FigureStand({ id, caption, x, y }: { id: FigureId; caption: string; x: number; y: number }) {
@@ -87,7 +87,7 @@ function FigureStand({ id, caption, x, y }: { id: FigureId; caption: string; x: 
   return (
     <group position={[x, y, 0]}>
       <group ref={turn}>
-        {id === 'magician-rabbit' ? <MagicianRabbit /> : <LittleAstronaut />}
+        <Figure spot={{ figure: id, position: [0, 0, 0], facingDeg: 0, scale: 1 }} />
         <mesh position={[0, -0.2, 0]}>
           <cylinderGeometry args={[1.9, 2.05, 0.4, 40]} />
           <meshBasicMaterial color="#5c6cae" />

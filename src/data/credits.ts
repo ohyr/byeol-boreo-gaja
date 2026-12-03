@@ -55,13 +55,6 @@ export const CREDITS: readonly CreditGroup[] = [
         note: '박물관 출구',
       },
       {
-        name: 'Rabbit Squat',
-        by: 'hanjum',
-        license: 'CC BY 4.0',
-        url: sketchfab('rabbit-squat-08d4bf632019457bbfb87c3a9b3b9803'),
-        note: '달토끼. 오른팔을 앞으로 돌렸고, 절구와 공이는 코드로 만들었습니다',
-      },
-      {
         name: 'Need some space?',
         by: 'Loïc Norgeot',
         license: 'CC BY 4.0',

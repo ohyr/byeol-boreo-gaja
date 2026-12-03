@@ -164,18 +164,6 @@ const MODELS = [
   { from: 'model/museum/mdl-rubin.glb', to: 'models/museum/galaxy.glb', simplify: false },
   { from: 'model/museum/mdl-spaceship.glb', to: 'models/museum/lodos.glb' },
 
-  // The moon. The terrain is one big textured mesh seen up close, so it keeps a larger texture.
-  // The rabbit is rigged and plays a looping clip: its skeleton and animation must survive. Its
-  // right arm, which the clip leaves alone, is turned forward to hold the pestle of its mortar
-  // (both built in code: src/scenes/moon/rice-cake-mill.ts).
-  {
-    from: 'model/moon/mdl-rabbit.glb',
-    to: 'models/moon/rabbit.glb',
-    simplify: false,
-    animated: true,
-    bend: { Character2_RightArm_016: [0, 50, 0] },
-  },
-
   // --- Replacements from NASA 3D Resources, read from assets-src/.
 
   // Both telescopes are recentred, so a placement says where the middle of the exhibit is.

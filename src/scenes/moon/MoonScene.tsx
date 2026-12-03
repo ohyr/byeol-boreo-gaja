@@ -1,11 +1,13 @@
-import { Stars, useAnimations, useGLTF, useTexture } from '@react-three/drei'
+import { Stars, useGLTF, useTexture } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { CapsuleCollider, CuboidCollider, CylinderCollider, Physics, RigidBody } from '@react-three/rapier'
-import { Suspense, useEffect, useMemo, useRef } from 'react'
-import { Vector3, type Group, type Mesh, type Object3D } from 'three'
+import { Suspense, useMemo, useRef } from 'react'
+import { MathUtils, Vector3, type Mesh } from 'three'
 import { exposeDebug } from '@/lib/debug'
 import type { Flag } from '@/lib/flags'
 import { Figure } from '@/scenes/figures/Figure'
+import { MOON_MILL, MORTAR_SPOT } from '@/scenes/figures/figure-parts'
+import { FIGURE_SIZE } from '@/scenes/figures/figure-spot'
 import { ClickTarget } from '@/scenes/shared/ClickTarget'
 import { Label } from '@/scenes/shared/Label'
 import type { LabelOptions } from '@/scenes/shared/label-texture'
@@ -35,7 +37,6 @@ import {
 } from './layout'
 import { MoonGround } from './MoonGround'
 import { MoonRocks } from './MoonRocks'
-import { MORTAR_HEIGHT, MORTAR_RADIUS, MORTAR_SPOT, mortar, PESTLE_AIM, PESTLE_PAW, pestle, POUNDING_PACE } from './rice-cake-mill'
 import { groundAt } from './terrain'
 
 /** The player's position on the moon. */
@@ -44,54 +45,31 @@ exposeDebug('moonPosition', position)
 
 const setNear = (id: string | null) => useMoonStore.getState().setNear(id as MoonTarget | null)
 
-const paw = new Vector3()
-const aim = new Vector3(...PESTLE_AIM)
-
 /** The moon rabbit: quizmaster and keeper of the flags, pounding rice cakes while it waits. */
 function Rabbit() {
-  const group = useRef<Group>(null)
-  const { scene, animations } = useGLTF(RABBIT.url)
-  const { actions, names } = useAnimations(animations, group)
   const activate = useMoonStore((state) => state.activate)
-  const [x, y, z] = RABBIT.position
-  const mill = useMemo(() => ({ mortar: mortar(), pestle: pestle() }), [])
-  const holder = useMemo<Object3D | undefined>(() => scene.getObjectByName(PESTLE_PAW), [scene])
-
-  useEffect(() => {
-    const clip = names[0]
-    const action = clip ? actions[clip] : null
-    action?.reset().setEffectiveTimeScale(POUNDING_PACE).play()
-    return () => {
-      action?.stop()
-    }
-  }, [actions, names])
-
-  // After the clip has moved the paw (useAnimations steps it first): the pestle hangs from the paw
-  // and points into the mortar, so it rises and falls as the rabbit bobs.
-  useFrame(() => {
-    if (!holder || !group.current) return
-    holder.updateWorldMatrix(true, false)
-    group.current.worldToLocal(holder.getWorldPosition(paw))
-    mill.pestle.position.copy(paw)
-    mill.pestle.lookAt(group.current.localToWorld(paw.copy(aim)))
-  })
+  const [x, ground, z] = RABBIT.position
+  const size = FIGURE_SIZE[RABBIT.figure]
+  const height = size.height * RABBIT.scale
+  const radius = size.radius * RABBIT.scale
+  // The mortar stands ahead of the rabbit and to its right, turned the way the rabbit is.
+  const facing = MathUtils.degToRad(RABBIT.facingDeg)
+  const [mx, , mz] = MORTAR_SPOT
+  const mortarX = x + (mx * Math.cos(facing) + mz * Math.sin(facing)) * RABBIT.scale
+  const mortarZ = z + (-mx * Math.sin(facing) + mz * Math.cos(facing)) * RABBIT.scale
+  const mortarHeight = MOON_MILL.mortarHeight * RABBIT.scale
 
   return (
     <>
-      {/* Rigged, so the loaded model is used as it is: cloning it would need its skeleton rebuilt. */}
-      <group ref={group} position={[x, y, z]}>
-        <primitive object={scene} />
-        <primitive object={mill.mortar} position={MORTAR_SPOT} />
-        <primitive object={mill.pestle} />
-      </group>
-      <RigidBody type="fixed" colliders={false} position={[x + MORTAR_SPOT[0], y + MORTAR_HEIGHT / 2, z + MORTAR_SPOT[2]]}>
-        <CylinderCollider args={[MORTAR_HEIGHT / 2, MORTAR_RADIUS]} />
+      <Figure spot={RABBIT} />
+      <RigidBody type="fixed" colliders={false} position={[mortarX, ground + mortarHeight / 2, mortarZ]}>
+        <CylinderCollider args={[mortarHeight / 2, MOON_MILL.mortarRadius * RABBIT.scale]} />
       </RigidBody>
-      <RigidBody type="fixed" colliders={false} position={[x, y + 9, z]}>
-        <CapsuleCollider args={[5, 4.5]} />
+      <RigidBody type="fixed" colliders={false} position={[x, ground + height / 2, z]}>
+        <CapsuleCollider args={[height / 2 - radius, radius]} />
       </RigidBody>
-      <ClickTarget position={[x, y + 10.5, z]} onActivate={() => activate('rabbit')}>
-        <cylinderGeometry args={[5.5, 5.5, 21, 12]} />
+      <ClickTarget position={[x, ground + height / 2, z]} onActivate={() => activate('rabbit')}>
+        <cylinderGeometry args={[radius * 1.3, radius * 1.3, height, 12]} />
       </ClickTarget>
     </>
   )

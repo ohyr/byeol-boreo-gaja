@@ -317,7 +317,7 @@ export function MoonHud({ flags }: { flags: FlagRepository }) {
 
       <Dialog open={dialog === 'welcome'} onOpenChange={(open) => !open && closeDialog()}>
         {dialog === 'welcome' && (
-          <Pages speaker="달토끼" pages={WELCOME} lastLabel="퀴즈 풀래!" onLast={startQuiz} credit='3D 모델: "Rabbit Squat" by hanjum (CC BY 4.0)' />
+          <Pages speaker="달토끼" pages={WELCOME} lastLabel="퀴즈 풀래!" onLast={startQuiz} />
         )}
       </Dialog>
       <Dialog open={dialog === 'quiz'} onOpenChange={(open) => !open && closeDialog()}>
