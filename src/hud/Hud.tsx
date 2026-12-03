@@ -1,3 +1,4 @@
+import { useRoomStore } from '@/realtime/store'
 import { useSessionStore } from '@/store/session'
 import { useUiStore } from '@/store/ui'
 import { ChatPanel } from './ChatPanel'
@@ -32,6 +33,8 @@ function WelcomeToast() {
 /** Everything drawn on top of the 3D scene. The layer itself lets pointer events through to the canvas. */
 export function Hud() {
   const nickname = useSessionStore((session) => session.nickname)
+  // In the room the name may carry a number (someone else had it first): show what the others see.
+  const roomName = useRoomStore((room) => room.selfName)
 
   return (
     <>
@@ -42,7 +45,7 @@ export function Hud() {
             <p className="text-xs text-foreground/70">느낌표가 떠 있는 주민에게 말을 걸어 보세요</p>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1.5">
-            <p className="max-w-[45vw] truncate rounded-full border bg-card/80 px-3 py-1 text-xs font-medium shadow backdrop-blur">{nickname}</p>
+            <p className="max-w-[45vw] truncate rounded-full border bg-card/80 px-3 py-1 text-xs font-medium shadow backdrop-blur">{roomName ?? nickname}</p>
             <PresenceChip />
           </div>
         </header>

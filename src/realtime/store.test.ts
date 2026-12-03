@@ -91,8 +91,12 @@ describe('reconnectDelay', () => {
   })
 
   it('says so when the room had to add a number to the name', () => {
-    room().receive({ t: 'welcome', id: 'me3', nickname: '나 2', renamed: true, peers: [peer('a', '나')], history: [line('a', '어서 와요')] })
+    room().receive({ t: 'welcome', id: 'me3', nickname: '나 #2', renamed: true, peers: [peer('a', '나')], history: [line('a', '어서 와요')] })
     expect(room().entries.map((entry) => entry.kind)).toEqual(['chat', 'notice'])
-    expect(room().entries.at(-1)?.text).toContain('나 2')
+    expect(room().entries.at(-1)?.text).toContain('나 #2')
+    // The name the others see is kept for the HUD, and forgotten once out of the room.
+    expect(room().selfName).toBe('나 #2')
+    room().setStatus('offline')
+    expect(room().selfName).toBeNull()
   })
 })

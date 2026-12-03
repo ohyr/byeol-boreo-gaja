@@ -4,11 +4,13 @@ export const NICKNAME_MAX_LENGTH = 16
 // The same pool the 2022 version drew from.
 const ANIMALS = ['곰돌이', '낙타', '갱얼쥐', '호모사피엔스'] as const
 
-/** Default nickname offered at the door, e.g. "익명의 낙타 #4209". */
+/**
+ * Default nickname offered at the door, e.g. "익명의 낙타". The 2022 version put a random "#4209"
+ * after it; now the room adds a "#2" only to a name somebody is already using (unique-name.ts).
+ */
 export function randomNickname(random: () => number = Math.random): string {
   const animal = ANIMALS[Math.floor(random() * ANIMALS.length)] ?? ANIMALS[0]
-  const number = Math.floor(random() * 10000)
-  return `익명의 ${animal} #${number}`
+  return `익명의 ${animal}`
 }
 
 /** Trims the ends and collapses runs of whitespace. */

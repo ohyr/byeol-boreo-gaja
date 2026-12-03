@@ -29,6 +29,8 @@ interface RoomState {
   /** idle: not in the world. */
   status: 'idle' | RoomStatus
   selfId: string | null
+  /** What the room calls me: my nickname, or that with a number tagged on if it was taken. */
+  selfName: string | null
   /** Everyone else in the room, by id. */
   peers: Record<string, PeerIdentity>
   entries: ChatEntry[]
@@ -40,7 +42,14 @@ interface RoomState {
   reset: () => void
 }
 
-const empty = (): Pick<RoomState, 'status' | 'selfId' | 'peers' | 'entries' | 'unread'> => ({ status: 'idle', selfId: null, peers: {}, entries: [], unread: 0 })
+const empty = (): Pick<RoomState, 'status' | 'selfId' | 'selfName' | 'peers' | 'entries' | 'unread'> => ({
+  status: 'idle',
+  selfId: null,
+  selfName: null,
+  peers: {},
+  entries: [],
+  unread: 0,
+})
 
 let nextKey = 0
 const said = (line: ChatLine): ChatEntry => ({ key: `e${++nextKey}`, kind: 'chat', id: line.id, nickname: line.nickname, text: line.text })
@@ -50,7 +59,7 @@ const append = (entries: ChatEntry[], entry: ChatEntry) => [...entries, entry].s
 export const useRoomStore = create<RoomState>((set) => ({
   ...empty(),
   // Out of the room there is nobody to show; the chat stays on screen until the next welcome.
-  setStatus: (status) => set(status === 'online' ? { status } : { status, selfId: null, peers: {} }),
+  setStatus: (status) => set(status === 'online' ? { status } : { status, selfId: null, selfName: null, peers: {} }),
   receive: (message) =>
     set((state) => {
       switch (message.t) {
@@ -60,7 +69,7 @@ export const useRoomStore = create<RoomState>((set) => ({
           // The server's recent lines replace the log, so a reconnection never shows a line twice.
           const entries = message.history.map(said)
           if (message.renamed) entries.push(notice(`같은 이름을 쓰는 분이 있어요. 여기서는 이렇게 보여요: ${message.nickname}`))
-          return { selfId: message.id, peers, entries, unread: 0 }
+          return { selfId: message.id, selfName: message.nickname, peers, entries, unread: 0 }
         }
         case 'join': {
           const { id, nickname, scarf, hat } = message.peer

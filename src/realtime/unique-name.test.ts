@@ -5,20 +5,20 @@ import { uniqueNickname } from './unique-name'
 describe('uniqueNickname', () => {
   it('keeps a name nobody else has', () => {
     expect(uniqueNickname('별지기', [])).toBe('별지기')
-    expect(uniqueNickname('별지기', ['달지기', '별지기 2'])).toBe('별지기')
+    expect(uniqueNickname('별지기', ['달지기', '별지기 #2'])).toBe('별지기')
   })
 
   it('adds the lowest free number to a name that is taken', () => {
-    expect(uniqueNickname('별지기', ['별지기'])).toBe('별지기 2')
-    expect(uniqueNickname('별지기', ['별지기', '별지기 2'])).toBe('별지기 3')
-    expect(uniqueNickname('별지기', ['별지기', '별지기 3'])).toBe('별지기 2')
+    expect(uniqueNickname('별지기', ['별지기'])).toBe('별지기 #2')
+    expect(uniqueNickname('별지기', ['별지기', '별지기 #2'])).toBe('별지기 #3')
+    expect(uniqueNickname('별지기', ['별지기', '별지기 #3'])).toBe('별지기 #2')
   })
 
   it('shortens a long name so the number still fits', () => {
     const long = '가'.repeat(NICKNAME_MAX_LENGTH)
     const renamed = uniqueNickname(long, [long])
     expect([...renamed]).toHaveLength(NICKNAME_MAX_LENGTH)
-    expect(renamed.endsWith(' 2')).toBe(true)
+    expect(renamed.endsWith(' #2')).toBe(true)
   })
 
   it('never hands out a name that is in use, however full the room is', () => {

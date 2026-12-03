@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { isValidNickname, NICKNAME_MAX_LENGTH, normalizeNickname, randomNickname } from './nickname'
 
 describe('randomNickname', () => {
-  it('follows the 2022 pattern', () => {
-    expect(randomNickname(() => 0)).toBe('익명의 곰돌이 #0')
-    expect(randomNickname(() => 0.999999)).toBe('익명의 호모사피엔스 #9999')
+  it('offers one of the 2022 animals, without a number of its own', () => {
+    expect(randomNickname(() => 0)).toBe('익명의 곰돌이')
+    expect(randomNickname(() => 0.999999)).toBe('익명의 호모사피엔스')
   })
 
   it('always fits the length limit', () => {

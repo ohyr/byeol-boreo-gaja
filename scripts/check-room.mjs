@@ -46,17 +46,17 @@ check('a move before hello was not relayed', !a.inbox.some((m) => m.t === 'move'
 const twin = client('twin'); await twin.opened
 twin.send({ t: 'hello', nickname: '둘째', scarf: 'red', p: [2, 3, 2], r: 0, key: 'twin-key-0123456789abcdef' })
 const welcomeTwin = await twin.wait((m) => m.t === 'welcome')
-check('a second 둘째 is renamed and told so', welcomeTwin?.nickname === '둘째 2' && welcomeTwin.renamed === true, JSON.stringify({ nickname: welcomeTwin?.nickname, renamed: welcomeTwin?.renamed }))
+check('a second 둘째 is renamed and told so', welcomeTwin?.nickname === '둘째 #2' && welcomeTwin.renamed === true, JSON.stringify({ nickname: welcomeTwin?.nickname, renamed: welcomeTwin?.renamed }))
 check('the first 둘째 keeps the name', welcomeB?.nickname === '둘째' && welcomeB.renamed === false)
 const joinTwin = await a.wait((m) => m.t === 'join' && m.peer.id === welcomeTwin.id)
-check('the others see the numbered name', joinTwin?.peer.nickname === '둘째 2', JSON.stringify(joinTwin?.peer.nickname))
+check('the others see the numbered name', joinTwin?.peer.nickname === '둘째 #2', JSON.stringify(joinTwin?.peer.nickname))
 check('the key is not passed on', !JSON.stringify(joinTwin).includes('twin-key'))
 // The same tab coming back (same key) takes its old place: same name, and the old one is gone.
 const twinAgain = client('twinAgain'); await twinAgain.opened
 twinAgain.send({ t: 'hello', nickname: '둘째', scarf: 'red', p: [2, 3, 2], r: 0, key: 'twin-key-0123456789abcdef' })
 const welcomeAgain = await twinAgain.wait((m) => m.t === 'welcome')
 const leftTwin = await a.wait((m) => m.t === 'leave' && m.id === welcomeTwin.id)
-check('coming back with the same key replaces the old connection', !!leftTwin && welcomeAgain?.nickname === '둘째 2' && !welcomeAgain.peers.some((p) => p.id === welcomeTwin.id), JSON.stringify({ nickname: welcomeAgain?.nickname, left: !!leftTwin }))
+check('coming back with the same key replaces the old connection', !!leftTwin && welcomeAgain?.nickname === '둘째 #2' && !welcomeAgain.peers.some((p) => p.id === welcomeTwin.id), JSON.stringify({ nickname: welcomeAgain?.nickname, left: !!leftTwin }))
 await sleep(100)
 check('the replaced connection was closed', twin.closed?.code === 1000, JSON.stringify(twin.closed))
 twinAgain.close(); await a.wait((m) => m.t === 'leave' && m.id === welcomeAgain.id)
