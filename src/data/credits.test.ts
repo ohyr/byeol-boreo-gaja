@@ -37,6 +37,7 @@ describe('credits', () => {
 
   it('credits the original team', () => {
     expect(CREDITS[0]?.title).toBe('원작')
-    expect(CREDITS[0]?.items[0]?.by).toContain('별보러가자 팀')
+    expect(CREDITS[0]?.items[0]?.by).toBe('별보러가자 팀')
+    expect(CREDITS[0]?.items[0]?.url).toBe('https://github.com/ohyr/byeolboleogaja')
   })
 })

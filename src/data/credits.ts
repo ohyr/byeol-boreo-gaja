@@ -28,7 +28,7 @@ export const CREDITS: readonly CreditGroup[] = [
     items: [
       {
         name: '별보러가자 (2022, SSAFY 팀 프로젝트)',
-        by: '별보러가자 팀 6명',
+        by: '별보러가자 팀',
         url: 'https://github.com/ohyr/byeolboleogaja',
         note: '월드의 구성, 주민과 대사, 로고',
       },
