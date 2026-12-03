@@ -77,10 +77,18 @@ export const HALL_LIFT_YAW = -Math.PI / 4
 // --- second floor: the picture gallery
 
 export const GALLERY_HALL: Placement = { url: model('gallery.glb'), position: [0, 0, 0], rotationDeg: [0, 90, 0] }
-export const GALLERY_ELEVATOR: Placement = { url: model('elevator.glb'), position: [0, 0, -55.4], scale: 3 }
+/**
+ * A lift at each end, doors towards the middle. The 2022 gallery only had the second one, so a
+ * visitor who came up by lift stood at the other end of the hall with no lift in sight. The first is
+ * the one they step out of; either takes them back down.
+ */
+export const GALLERY_ELEVATORS: readonly Placement[] = [
+  { url: model('elevator.glb'), position: [0, 0, 55.4], rotationDeg: [0, 180, 0], scale: 3 },
+  { url: model('elevator.glb'), position: [0, 0, -55.4], scale: 3 },
+]
 
-/** The lift lets people out at the far end, facing the pictures. */
-export const GALLERY_SPAWN: Vec3 = [0, 4, 50]
+/** Just out of the first lift, facing the pictures, far enough from it that the camera fits in between. */
+export const GALLERY_SPAWN: Vec3 = [0, 4, 45]
 /** Back from the scene behind the picture of Rubin's galaxy: in front of that picture. */
 export const GALLERY_PORTAL_SPAWN: Vec3 = [-23, 4, -7]
 

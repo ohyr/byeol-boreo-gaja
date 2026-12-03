@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { EXHIBITS, GALAXY_URL, HANGINGS, MUSEUM_MODEL_URLS, SPACE_SHIP_URL } from '@/scenes/museum/layout'
+import { EXHIBITS, GALAXY_URL, GALLERY_ELEVATORS, GALLERY_SPAWN, HANGINGS, MUSEUM_MODEL_URLS, SPACE_SHIP_URL } from '@/scenes/museum/layout'
 import { PICTURE_BY_ID, PICTURES } from './gallery'
 import { TELESCOPE_BY_ID, TELESCOPES } from './telescopes'
 
@@ -35,6 +35,16 @@ describe('gallery', () => {
 
   it.each(PICTURES.map((picture) => picture.src))('%s has been built into public/', (src) => {
     expect(built(src)).toBe(true)
+  })
+
+  it('lets people out of a lift, with another one at the far end', () => {
+    const ends = GALLERY_ELEVATORS.map((lift) => lift.position[2]).sort((a, b) => a - b)
+    expect(ends.length).toBe(2)
+    expect(ends[0]).toBeLessThan(Math.min(...HANGINGS.map((hanging) => hanging.position[2])))
+    expect(ends[1]).toBeGreaterThan(Math.max(...HANGINGS.map((hanging) => hanging.position[2])))
+    // The visitor stands between the near lift and the first pictures.
+    expect(GALLERY_SPAWN[2]).toBeLessThan(ends[1] ?? 0)
+    expect(GALLERY_SPAWN[2]).toBeGreaterThan(Math.max(...HANGINGS.map((hanging) => hanging.position[2])))
   })
 
   it('credits every picture', () => {

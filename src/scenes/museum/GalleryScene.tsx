@@ -14,7 +14,7 @@ import { SceneReady } from '@/scenes/shared/SceneReady'
 import { buildTrimesh, legacyRotation } from '@/scenes/shared/transforms'
 import { museumPaused, useMuseumStore, type MuseumTarget } from '@/store/museum'
 import { Elevator } from './Elevator'
-import { GALLERY_ELEVATOR, GALLERY_HALL, GALLERY_PORTAL_SPAWN, GALLERY_SPAWN, HANGINGS, MUSEUM_PLAYER_SCALE, type Hanging } from './layout'
+import { GALLERY_ELEVATORS, GALLERY_HALL, GALLERY_PORTAL_SPAWN, GALLERY_SPAWN, HANGINGS, MUSEUM_PLAYER_SCALE, type Hanging } from './layout'
 
 /** The player's position on this floor. */
 const position = new Vector3()
@@ -43,7 +43,8 @@ const HUNG = HANGINGS.flatMap((hanging) => {
 const POINTS: readonly ProximityPoint[] = [
   // Stand in front of a picture (they all face +Z) to look at it.
   ...HUNG.map(({ hanging }) => ({ id: `picture:${hanging.id}`, x: hanging.position[0], z: hanging.position[2] + 4, radius: 5 })),
-  { id: 'elevator', x: GALLERY_ELEVATOR.position[0], z: GALLERY_ELEVATOR.position[2] + 3, radius: 7 },
+  // In front of either lift: their doors face the middle of the hall.
+  ...GALLERY_ELEVATORS.map(({ position }) => ({ id: 'elevator', x: position[0], z: position[2] - Math.sign(position[2]) * 3, radius: 7 })),
 ]
 
 const setNear = (id: string | null) => useMuseumStore.getState().setNear(id as MuseumTarget | null)
@@ -116,10 +117,12 @@ function Hall() {
 /** Second floor of the museum: a long hall of space photographs. */
 export function GalleryScene({ fromPortal }: { fromPortal: boolean }) {
   return (
-    <SceneCanvas label="박물관 2층. 긴 전시실에 천체 사진 열 장이 걸려 있습니다." camera={{ fov: 60, near: 0.1, far: 600, position: [0, 6, 58] }}>
+    <SceneCanvas label="박물관 2층. 긴 전시실에 천체 사진 열 장이 걸려 있습니다." camera={{ fov: 60, near: 0.1, far: 600, position: [0, 6, 53] }}>
       <color attach="background" args={['#b9cdea']} />
       <ambientLight intensity={1.6} />
       <directionalLight position={[-10, 30, 20]} intensity={1.2} />
+      {/* from the other end, so the lift behind the arriving visitor and the backs of the partitions are not left dark */}
+      <directionalLight position={[10, 20, -30]} intensity={0.7} />
       <Suspense fallback={null}>
         <Physics timeStep="vary">
           <Hall />
@@ -127,7 +130,9 @@ export function GalleryScene({ fromPortal }: { fromPortal: boolean }) {
           <RigidBody type="fixed" colliders={false}>
             <CuboidCollider args={[80, 1, 80]} position={[0, -1.6, 0]} />
           </RigidBody>
-          <Elevator placement={GALLERY_ELEVATOR} />
+          {GALLERY_ELEVATORS.map((placement) => (
+            <Elevator key={placement.position.join()} placement={placement} />
+          ))}
           {HUNG.map((entry) => (
             <FramedPicture key={entry.hanging.id} {...entry} />
           ))}
