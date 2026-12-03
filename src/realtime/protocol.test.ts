@@ -45,6 +45,14 @@ describe('parseClientMessage', () => {
       })
     })
 
+    it('keeps a well-formed key and drops anything else', () => {
+      const hello = { t: 'hello', nickname: '별지기', scarf: 'blue', hat: 'crown', p: [0, 3, 0], r: 0 }
+      expect(send({ ...hello, key: '0b9c6e0e-5a51-4c7e-9a3f-2d1f3b6a7c88' })).toMatchObject({ key: '0b9c6e0e-5a51-4c7e-9a3f-2d1f3b6a7c88' })
+      expect(send({ ...hello, key: 'short' })).not.toHaveProperty('key')
+      expect(send({ ...hello, key: 'x'.repeat(65) })).not.toHaveProperty('key')
+      expect(send({ ...hello, key: 1234567890 })).not.toHaveProperty('key')
+    })
+
     it('rejects empty and overlong nicknames', () => {
       expect(send({ t: 'hello', nickname: '   ', scarf: 'blue' })).toBeNull()
       expect(send({ t: 'hello', nickname: '가'.repeat(NICKNAME_MAX_LENGTH + 1), scarf: 'blue' })).toBeNull()

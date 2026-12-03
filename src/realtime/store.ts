@@ -58,7 +58,9 @@ export const useRoomStore = create<RoomState>((set) => ({
           const peers: Record<string, PeerIdentity> = {}
           for (const peer of message.peers) peers[peer.id] = { id: peer.id, nickname: peer.nickname, scarf: peer.scarf, hat: hatOf(peer.hat).id }
           // The server's recent lines replace the log, so a reconnection never shows a line twice.
-          return { selfId: message.id, peers, entries: message.history.map(said), unread: 0 }
+          const entries = message.history.map(said)
+          if (message.renamed) entries.push(notice(`같은 이름을 쓰는 분이 있어요. 여기서는 이렇게 보여요: ${message.nickname}`))
+          return { selfId: message.id, peers, entries, unread: 0 }
         }
         case 'join': {
           const { id, nickname, scarf, hat } = message.peer

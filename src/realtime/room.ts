@@ -22,6 +22,8 @@ function roomUrl(): string {
 }
 
 let connection: RoomConnection | null = null
+/** This tab's secret: lets it take its own place back after a dropped connection (see the protocol). */
+const key = crypto.randomUUID()
 /** Position reports sent since the page loaded: a development aid for checking that standing still is silent. */
 const sent = { moves: 0 }
 
@@ -31,7 +33,7 @@ exposeDebug('room', { store: useRoomStore, peerMotion, sent })
 export function enterRoom(entry: RoomEntry): () => void {
   const opened = openRoom({
     url: roomUrl(),
-    hello: () => ({ t: 'hello', nickname: entry.nickname, scarf: entry.scarf, hat: entry.hat, p: entry.position(), r: entry.facing() }),
+    hello: () => ({ t: 'hello', nickname: entry.nickname, scarf: entry.scarf, hat: entry.hat, p: entry.position(), r: entry.facing(), key }),
     onStatus: (status) => {
       if (status !== 'online') peerMotion.clear()
       useRoomStore.getState().setStatus(status)

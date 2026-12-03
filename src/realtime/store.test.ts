@@ -11,7 +11,7 @@ describe('room store', () => {
   beforeEach(() => {
     room().reset()
     room().setStatus('online')
-    room().receive({ t: 'welcome', id: 'me', peers: [peer('a', '첫째')], history: [line('a', '어서 와요')] })
+    room().receive({ t: 'welcome', id: 'me', nickname: '나', renamed: false, peers: [peer('a', '첫째')], history: [line('a', '어서 와요')] })
   })
 
   it('starts from what the welcome says', () => {
@@ -69,7 +69,7 @@ describe('room store', () => {
     room().receive({ t: 'chat', line: line('a', '둘') })
     room().setStatus('offline')
     room().setStatus('online')
-    room().receive({ t: 'welcome', id: 'me2', peers: [], history: [line('a', '어서 와요'), line('a', '둘')] })
+    room().receive({ t: 'welcome', id: 'me2', nickname: '나', renamed: false, peers: [], history: [line('a', '어서 와요'), line('a', '둘')] })
     expect(room().entries.map((entry) => entry.text)).toEqual(['어서 와요', '둘'])
   })
 
@@ -88,5 +88,11 @@ describe('reconnectDelay', () => {
   it('spreads the wait by a quarter either way', () => {
     expect(reconnectDelay(1, () => 0)).toBe(1500)
     expect(reconnectDelay(1, () => 1)).toBe(2500)
+  })
+
+  it('says so when the room had to add a number to the name', () => {
+    room().receive({ t: 'welcome', id: 'me3', nickname: '나 2', renamed: true, peers: [peer('a', '나')], history: [line('a', '어서 와요')] })
+    expect(room().entries.map((entry) => entry.kind)).toEqual(['chat', 'notice'])
+    expect(room().entries.at(-1)?.text).toContain('나 2')
   })
 })

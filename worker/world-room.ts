@@ -2,6 +2,7 @@ import { DurableObject } from 'cloudflare:workers'
 import { maskProfanity } from '../src/realtime/profanity'
 import { HISTORY_SIZE, parseClientMessage, ROOM_CAPACITY, type ChatLine, type PeerState, type ServerMessage } from '../src/realtime/protocol'
 import { CHAT_RATE, fullBucket, MOVE_RATE, takeToken, type Bucket } from '../src/realtime/rate-limit'
+import { uniqueNickname } from '../src/realtime/unique-name'
 
 export interface Env {
   WORLD_ROOM: DurableObjectNamespace<WorldRoom>
@@ -23,6 +24,8 @@ interface Seat {
   since: number
   /** Null until the browser has said hello. */
   peer: PeerState | null
+  /** The secret the tab said hello with, if any. Never sent to anyone. */
+  key?: string
 }
 
 interface Limits {
@@ -87,15 +90,26 @@ export class WorldRoom extends DurableObject<Env> {
 
     if (message.t === 'hello') {
       if (seat.peer) return
+      // The same tab coming back after its connection dropped: its old place goes first, so it
+      // is neither counted twice nor made to share its own name with a ghost.
+      if (message.key) {
+        for (const [other, held] of [...this.seats]) if (other !== socket && held.key === message.key) this.remove(other, 1000, 'replaced')
+      }
       const others = this.peers(socket)
       if (others.length >= ROOM_CAPACITY) {
         socket.send(encode({ t: 'full' }))
         this.remove(socket, 1013, 'room is full')
         return
       }
-      const peer: PeerState = { id: seat.id, nickname: maskProfanity(message.nickname), scarf: message.scarf, hat: message.hat, p: message.p, r: message.r, m: 0 }
-      this.seat(socket, { ...seat, peer })
-      socket.send(encode({ t: 'welcome', id: seat.id, peers: others, history: this.history(now) }))
+      // Two people may ask for the same name; the later one gets a number after it.
+      const wanted = maskProfanity(message.nickname)
+      const nickname = uniqueNickname(
+        wanted,
+        others.map((other) => other.nickname),
+      )
+      const peer: PeerState = { id: seat.id, nickname, scarf: message.scarf, hat: message.hat, p: message.p, r: message.r, m: 0 }
+      this.seat(socket, { ...seat, peer, key: message.key })
+      socket.send(encode({ t: 'welcome', id: seat.id, nickname, renamed: nickname !== wanted, peers: others, history: this.history(now) }))
       this.broadcast({ t: 'join', peer }, socket)
       return
     }

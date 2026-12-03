@@ -42,6 +42,25 @@ const joinB = await a.wait((m) => m.t === 'join' && m.peer.id === welcomeB.id)
 check('A is told B joined, with default scarf and hat and B\'s position', joinB?.peer.scarf === 'yellow' && joinB.peer.hat === 'crown' && joinB.peer.p.join() === '10,3,-20', JSON.stringify(joinB))
 check('a move before hello was not relayed', !a.inbox.some((m) => m.t === 'move'))
 
+// Someone asking for a name that is in use gets a number after it, and is told so.
+const twin = client('twin'); await twin.opened
+twin.send({ t: 'hello', nickname: '둘째', scarf: 'red', p: [2, 3, 2], r: 0, key: 'twin-key-0123456789abcdef' })
+const welcomeTwin = await twin.wait((m) => m.t === 'welcome')
+check('a second 둘째 is renamed and told so', welcomeTwin?.nickname === '둘째 2' && welcomeTwin.renamed === true, JSON.stringify({ nickname: welcomeTwin?.nickname, renamed: welcomeTwin?.renamed }))
+check('the first 둘째 keeps the name', welcomeB?.nickname === '둘째' && welcomeB.renamed === false)
+const joinTwin = await a.wait((m) => m.t === 'join' && m.peer.id === welcomeTwin.id)
+check('the others see the numbered name', joinTwin?.peer.nickname === '둘째 2', JSON.stringify(joinTwin?.peer.nickname))
+check('the key is not passed on', !JSON.stringify(joinTwin).includes('twin-key'))
+// The same tab coming back (same key) takes its old place: same name, and the old one is gone.
+const twinAgain = client('twinAgain'); await twinAgain.opened
+twinAgain.send({ t: 'hello', nickname: '둘째', scarf: 'red', p: [2, 3, 2], r: 0, key: 'twin-key-0123456789abcdef' })
+const welcomeAgain = await twinAgain.wait((m) => m.t === 'welcome')
+const leftTwin = await a.wait((m) => m.t === 'leave' && m.id === welcomeTwin.id)
+check('coming back with the same key replaces the old connection', !!leftTwin && welcomeAgain?.nickname === '둘째 2' && !welcomeAgain.peers.some((p) => p.id === welcomeTwin.id), JSON.stringify({ nickname: welcomeAgain?.nickname, left: !!leftTwin }))
+await sleep(100)
+check('the replaced connection was closed', twin.closed?.code === 1000, JSON.stringify(twin.closed))
+twinAgain.close(); await a.wait((m) => m.t === 'leave' && m.id === welcomeAgain.id)
+
 a.send({ t: 'move', p: [5.123456, 3, -61], r: 7, m: 2 })
 const moveA = await b.wait((m) => m.t === 'move' && m.id === welcomeA.id)
 check('B receives A\'s move, rounded and normalised', moveA?.p.join() === '5.12,3,-61' && moveA.m === 2 && Math.abs(moveA.r) <= Math.PI, JSON.stringify(moveA))

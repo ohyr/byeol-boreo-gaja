@@ -43,13 +43,18 @@ export interface ChatLine {
 }
 
 export type ClientMessage =
-  /** First thing a browser says. It carries where the player stands, so nobody sees them pop in at the crossing first. */
-  | { t: 'hello'; nickname: string; scarf: ScarfColorId; hat: HatId; p: Vec3; r: number }
+  /**
+   * First thing a browser says. It carries where the player stands, so nobody sees them pop in at
+   * the crossing first. `key` is a secret the tab made up: saying hello again with the same key
+   * (after the connection dropped) takes the tab's old place instead of adding a second one.
+   */
+  | { t: 'hello'; nickname: string; scarf: ScarfColorId; hat: HatId; p: Vec3; r: number; key?: string }
   | { t: 'move'; p: Vec3; r: number; m: Pace }
   | { t: 'chat'; text: string }
 
 export type ServerMessage =
-  | { t: 'welcome'; id: string; peers: PeerState[]; history: ChatLine[] }
+  /** `nickname` is what the room calls the newcomer; `renamed` says a number was added because the name was taken. */
+  | { t: 'welcome'; id: string; nickname: string; renamed: boolean; peers: PeerState[]; history: ChatLine[] }
   | { t: 'join'; peer: PeerState }
   | { t: 'leave'; id: string }
   | { t: 'move'; id: string; p: Vec3; r: number; m: Pace }
@@ -76,6 +81,9 @@ export function cleanText(input: string): string {
 }
 
 const length = (text: string) => [...text].length
+
+/** A tab's key: long enough that nobody can guess someone else's. */
+const KEY_PATTERN = /^[A-Za-z0-9-]{16,64}$/
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -115,7 +123,9 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
       const nickname = cleanText(data.nickname)
       if (nickname === '' || length(nickname) > NICKNAME_MAX_LENGTH) return null
       const scarf = SCARF_COLORS.find((color) => color.id === data.scarf)?.id ?? DEFAULT_SCARF
-      return { t: 'hello', nickname, scarf, hat: hatOf(data.hat).id, p: readVec3(data.p) ?? DEFAULT_POSITION, r: readHeading(data.r) ?? 0 }
+      const hello: ClientMessage = { t: 'hello', nickname, scarf, hat: hatOf(data.hat).id, p: readVec3(data.p) ?? DEFAULT_POSITION, r: readHeading(data.r) ?? 0 }
+      if (typeof data.key === 'string' && KEY_PATTERN.test(data.key)) hello.key = data.key
+      return hello
     }
     case 'move': {
       const p = readVec3(data.p)
