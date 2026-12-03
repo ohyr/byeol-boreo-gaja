@@ -1,6 +1,6 @@
 import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
-import { CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
+import { Physics } from '@react-three/rapier'
 import { Suspense, useRef, useState } from 'react'
 import type { Group } from 'three'
 import { Player } from '@/scenes/shared/Player'
@@ -16,11 +16,11 @@ import { Observatory } from './Observatory'
 import { MoveReporter, Peers } from './Peers'
 import { playerPosition, trackPlayerMotion } from './player-state'
 import { Sky } from './Sky'
+import { TownDecor } from './TownDecor'
+import { TownGround } from './TownGround'
 import { WitchHouse } from './WitchHouse'
 import {
-  GROUND,
   LIBRARY,
-  ROAD_Y,
   NPCS,
   SATELLITE,
   SATELLITE_ORBIT_RADIUS,
@@ -48,15 +48,6 @@ function Satellite() {
   )
 }
 
-/** Catches the player just under the asphalt, in case the ground mesh has a gap somewhere. */
-function SafetyFloor() {
-  return (
-    <RigidBody type="fixed" colliders={false} position={[0, ROAD_Y - 1.6, -80]}>
-      <CuboidCollider args={[450, 1, 450]} />
-    </RigidBody>
-  )
-}
-
 const worldPaused = () => isPaused(useUiStore.getState())
 
 /** The player in the town. Back from a building, they start where they left; otherwise somewhere around the crossing. */
@@ -75,8 +66,8 @@ export function WorldScene() {
         <Lights />
         {/* One physics step per rendered frame: the only moving body is the kinematic player. */}
         <Physics timeStep="vary">
-          <StaticModel placement={GROUND} solid receiveShadow />
-          <SafetyFloor />
+          <TownGround />
+          <TownDecor />
           <StaticModel placement={LIBRARY} solid castShadow receiveShadow />
           <Observatory />
           <Museum />

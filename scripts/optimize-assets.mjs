@@ -79,15 +79,13 @@ const ORBITER_PAINT = {
  * @property {string} [dir] where `from` is; the legacy assets unless given
  * @property {string[]} [parts] more files laid over the first one, all at their own origin (kit parts)
  * @property {boolean | { ratio: number, error: number }} [simplify]
- * @property {boolean} [quantize]
- * @property {boolean} [dropHidden]
  * @property {number} [textureSize]
  * @property {boolean} [animated]
  * @property {string[]} [clips] of an animated model: the animations that are kept; all of them unless given
  * @property {RegExp} [dropNodes] nodes left out, with everything under them
  * @property {boolean} [keepTextures] textures stay as they are: a palette of a few pixels would smear as WebP
  * @property {boolean} [mergeAnimated] the file animates its parts one by one: without this they stay separate
- *   meshes even after the animations are dropped (as the parts of the 2022 ground and of Lodos do)
+ *   meshes even after the animations are dropped (as the parts of Lodos do)
  * @property {RegExp} [without] materials whose triangles are left out; triangles with no material count as ''
  * @property {Record<string, { color: string, roughness?: number, metalness?: number }>} [paint] new colours, by material name
  * @property {boolean} [palette] flat colours only: gathers them into one small texture, so the model is one draw call
@@ -98,19 +96,6 @@ const ORBITER_PAINT = {
 
 /** @type {ModelJob[]} */
 const MODELS = [
-  // The ground needs extra care:
-  // - it ships camera/light animation tracks from the DCC export (dropped with all animations);
-  // - the street layout is in the file twice, in the exact same place with different colours. The 2022
-  //   scene only ever showed the copy drawn last, so the earlier copy is removed (dropHidden);
-  // - it is 570 units long with road markings a hair above the asphalt, so vertices stay unquantized.
-  {
-    from: 'model/world/mdl-ground.glb',
-    to: 'models/world/ground.glb',
-    simplify: false,
-    quantize: false,
-    dropHidden: true,
-  },
-
   // Museum, first floor: six space telescopes and the furniture around them.
   { from: 'model/museum/mdl-hubble.glb', to: 'models/museum/hubble.glb' },
   { from: 'model/museum/mdl-james.glb', to: 'models/museum/jwst.glb' },
@@ -243,26 +228,6 @@ const IMAGES = [
 ]
 
 const mb = (bytes) => (bytes / 1048576).toFixed(2).padStart(6)
-
-/**
- * Removes geometry that can never be seen: nodes collapsed to zero scale (leftover scatter templates)
- * and, where several meshes occupy exactly the same box, all but the last one. Drawn on top of each
- * other they only produce z-fighting once the meshes are merged.
- */
-function dropHiddenGeometry(doc) {
-  const lastAt = new Map()
-  for (const node of doc.getRoot().listNodes()) {
-    if (!node.getMesh()) continue
-    if (node.getWorldScale().every((value) => Math.abs(value) < 1e-6)) {
-      node.dispose()
-      continue
-    }
-    const { min, max } = getBounds(node)
-    const key = [...min, ...max].map((value) => value.toFixed(2)).join(' ')
-    lastAt.get(key)?.setMesh(null)
-    lastAt.set(key, node)
-  }
-}
 
 const AXES = { '+x': [1, 0, 0], '-x': [-1, 0, 0], '+y': [0, 1, 0], '-y': [0, -1, 0], '+z': [0, 0, 1], '-z': [0, 0, -1] }
 
@@ -427,7 +392,7 @@ function place(doc, { facing, longest, anchor }) {
 
 /** @param {ModelJob} options */
 async function optimizeModel(io, options) {
-  const { from, to, dir = LEGACY, simplify: doSimplify = true, quantize = true, dropHidden = false, textureSize = TEXTURE_SIZE, animated = false } = options
+  const { from, to, dir = LEGACY, simplify: doSimplify = true, textureSize = TEXTURE_SIZE, animated = false } = options
   const input = joinPath(dir, from)
   const output = joinPath(ROOT, 'public', to)
   mkdirSync(dirname(output), { recursive: true })
@@ -465,7 +430,6 @@ async function optimizeModel(io, options) {
     }
   }
   for (const camera of root.listCameras()) camera.dispose()
-  if (dropHidden) dropHiddenGeometry(doc)
   if (options.without) removeMaterials(doc, options.without)
   if (options.paint) paintMaterials(doc, options.paint)
   if (options.facing || options.longest || options.anchor) place(doc, options)
@@ -488,7 +452,7 @@ async function optimizeModel(io, options) {
     // A palette is a few exact pixels: it stays as it is.
     transforms.push(textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [textureSize, textureSize], quality: 80, pattern: /^(?!Palette)/ }))
   }
-  if (quantize) transforms.push(meshopt({ encoder: MeshoptEncoder, level: 'medium' }))
+  transforms.push(meshopt({ encoder: MeshoptEncoder, level: 'medium' }))
   await doc.transform(...transforms)
   await io.write(output, doc)
 

@@ -2,7 +2,7 @@
 
 저장소를 공개하기 전에 아래 표의 "교체 대상"을 모두 없애야 합니다.
 
-원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진(2026-12-03, 첫 배포 전), 코드로 다시 만든 여덟 가지(느낌표, 울타리, 엘리베이터, 달 깃대, 박물관 2층 갤러리 방, 마녀의 집, 박물관, 천문대. 2026-12-03), NASA가 공개한 모델로 바꾼 네 가지(찬드라, 스피처, 우주선, 위성. 2026-12-03), Quaternius의 CC0 모델로 바꾼 여섯 가지(주민 5명, 도서관. 2026-12-03)입니다. 나머지를 무엇으로 바꿀지는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
+원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진(2026-12-03, 첫 배포 전), 코드로 다시 만든 아홉 가지(느낌표, 울타리, 엘리베이터, 달 깃대, 박물관 2층 갤러리 방, 마녀의 집, 박물관, 천문대, 마을 땅. 2026-12-03), NASA가 공개한 모델로 바꾼 네 가지(찬드라, 스피처, 우주선, 위성. 2026-12-03), Quaternius의 CC0 모델로 바꾼 여섯 가지(주민 5명, 도서관. 2026-12-03)입니다. 나머지를 무엇으로 바꿀지는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
 
 유료 에셋은 보통 구매한 사람이 자기 결과물에 넣어 쓰는 것만 허용하고, 파일 자체를 다시 배포하는 것은 금지합니다. 그런 파일이 섞여 있으므로, 교체를 마친 뒤에도 이 저장소를 그대로 공개하지 않습니다. 예전 파일이 커밋 기록에 남기 때문에, 기록을 정리하거나 새 저장소로 옮긴 뒤에 공개합니다.
 
@@ -18,7 +18,7 @@ Quaternius 모델은 2026-12-03에 [quaternius.com](https://quaternius.com/)의 
 
 | 파일 | 원본 | 출처 · 라이선스 | 상태 |
 |---|---|---|---|
-| `models/world/ground.glb` | `model/world/mdl-ground.glb` | 출처를 찾지 못함. 3ds Max(V-Ray) 장면을 Blender로 내보낸 파일 | 교체 대상 |
+| 마을 땅 (도로, 보도, 건물 마당, 가로등, 나무, 도로 표지판) | 없음 | 코드로 만든 도형. `src/scenes/world/town-plan.ts`가 도로·보도·마당의 자리와 높이를 정하고, `TownGround.tsx`가 그대로 땅을, `TownDecor.tsx`가 가로등·나무·표지판을 만듦. 아스팔트와 포장 무늬, 가로등 불빛도 실행할 때 그리는 텍스처라 받는 파일이 없음. 출처를 찾지 못한 2022년 모델(3ds Max(V-Ray) 장면을 Blender로 내보낸 파일)을 대신함. 그 모델의 파일은 쓰지 않았고, 건물과 주민이 선 자리가 그대로 맞도록 길의 자리·폭과 세 가지 높이(도로, 보도, 마당)만 그 모델에서 재어 따름. 가로등, 나무, 큰길 위의 길 안내 표지판은 새로 디자인 | 문제 없음 |
 | `models/world/library.glb` | `assets-src/quaternius/buildings-pack/Building1_Large.obj`, `.mtl` | Quaternius [Buildings Pack](https://quaternius.com/packs/buildings.html)의 `Building1_Large` · CC0. 모양은 그대로 두고 크기와 방향만 맞췄고(길이 96, 문이 도로 쪽), 재질별 단색을 팔레트 하나로 모음. 크레딧 화면에 표기. 출처를 찾지 못한 2022년 모델(Blender로 내보낸 파일, 노드 이름 `Library_Large_003`)을 대신함 | 문제 없음 |
 | 인공위성 박물관 | 지붕의 돔만 파일: `assets-src/quaternius/ultimate-space-kit/GeodesicDome.gltf` → `models/world/museum-dome.glb` | 몸체는 코드로 만든 도형 (`src/scenes/world/Museum.tsx`): 흰 원통에 보라색 띠와 창, 기둥 둘이 받친 현관. 지붕의 유리 돔은 Quaternius [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html)의 Geodesic Dome · CC0이고 크레딧 화면에 표기. 출처를 찾지 못한 2022년 모델(Blender로 내보낸 파일, 노드 이름 `CornerHouse`, `Columns`)을 대신함. 그 모델의 파일은 쓰지 않았고, 흰 벽에 보라색 띠라는 배색만 이어받아 새로 디자인 | 문제 없음 |
 | 마녀의 집 (별자리 운세) | 없음 | 코드로 만든 도형 (`src/scenes/world/WitchHouse.tsx`). 출처를 찾지 못한 2022년 모델을 대신함. 그 모델의 생김새를 본뜨지 않고, 같은 자리에 둥근 탑과 고깔 지붕으로 새로 디자인 | 문제 없음 |
@@ -89,19 +89,20 @@ Quaternius 모델은 2026-12-03에 [quaternius.com](https://quaternius.com/)의 
 
 | 대상 | 첫째 후보 | 라이선스 | 다른 후보 |
 |---|---|---|---|
-| 마을 땅 | Kenney [City Kit (Roads)](https://kenney.nl/assets/city-kit-roads) + City Kit (Suburban)의 나무 | CC0 | KayKit [City Builder Bits](https://kaylousberg.itch.io/city-builder-bits) (CC0) |
 | 마을 하늘 | Poly Haven의 하늘 사진: [밤](https://polyhaven.com/a/kloppenheim_02_puresky), [해 질 녘](https://polyhaven.com/a/qwantani_dusk_2_puresky), [낮](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | CC0 | NASA [Deep Star Maps](https://svs.gsfc.nasa.gov/4851) |
 | 달 땅 | 코드로 만든 지형에 Poly Haven의 [달 표면 재질](https://polyhaven.com/a/moon_meteor_01)과 [바위](https://polyhaven.com/a/moon_rock_01) | CC0 | SebastianSosnowski의 Moon - Giordano Bruno Crater (Sketchfab, CC BY 4.0) |
 
 받을 때 주의할 점:
 
-- Poly Pizza의 라이선스 표시는 옮겨 적은 값이라 틀릴 수 있습니다. Quaternius·Kenney·KayKit의 파일은 제작자의 사이트에서 받습니다.
+- Poly Pizza의 라이선스 표시는 옮겨 적은 값이라 틀릴 수 있습니다. 제작자의 사이트가 있으면 거기서 받습니다.
 - Quaternius의 묶음 가운데 일부는 CC0가 아니라 파일 재배포를 막는 자체 라이선스(QAL)입니다. 이미 쓴 세 묶음은 묶음 페이지와 받은 폴더의 `License.txt`가 모두 CC0입니다.
 - NASA 모델에는 CC0 같은 정식 라이선스가 붙어 있지 않습니다. 근거는 NASA의 [이용 안내](https://www.nasa.gov/nasa-brand-center/images-and-media/)입니다.
 
 우주선은 후보로 적어 두었던 Space Shuttle (C) 대신 (A)를 썼습니다. 받아서 열어 보니 (C)는 화물칸 문이 열린 채 재질이 하나뿐인 흰 모델이었고, (A)는 화물칸이 닫혀 있고 재질이 도색대로 나뉘어 있어 색을 입히기에 알맞았습니다.
 
 천문대는 후보로 적어 두었던 Quaternius의 House Cylinder를 쓰지 않고 전부 코드로 만들었습니다. 받아서 열어 보니 짧은 다리 위에 선 밋밋한 원통(우주 기지의 부품)이라 탑의 몸체로 쓰기에 맞지 않았습니다. 도서관은 Buildings Pack의 건물 아홉 채 가운데 한 채만 넣었습니다.
+
+마을 땅은 후보로 적어 두었던 Kenney의 City Kit을 받지 않고 전부 코드로 만들었습니다. 길이 반듯한 격자라 상자와 원통 몇 가지로 충분했고, 조각을 이어 붙이는 도로 묶음으로는 2022년의 길 자리와 폭을 그대로 지키기 어려웠습니다. 자리가 달라지면 건물과 주민을 모두 다시 놓아야 합니다.
 
 ## 가져오지 않은 것
 

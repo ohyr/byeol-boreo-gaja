@@ -8,6 +8,7 @@ import type { CharacterSpot } from '@/scenes/shared/Character'
 import { PILOT_SCALE, PILOT_SIZE } from '@/scenes/shared/pilot'
 import type { Placement, Vec3 } from '@/scenes/shared/placement'
 import { SHUTTLE_URL, type ShuttleSpot } from '@/scenes/shared/shuttle-spot'
+import { LOT_Y } from './town-plan'
 
 export type { Placement, Vec3 }
 
@@ -34,15 +35,8 @@ const MODEL_BASE = '/models/world/'
 const model = (file: string) => `${MODEL_BASE}${file}`
 export const SKY_TEXTURE = '/textures/sky-world.webp'
 
-/** Height of the asphalt. */
-export const ROAD_Y = -1.08
-/**
- * Height of the floor of the two blocks, where the buildings and the NPCs stand. It lies a quarter
- * of a unit below the road, inside a kerb that is one unit higher.
- */
-export const LOT_Y = -1.33
-
-export const GROUND: Placement = { url: model('ground.glb'), position: [0, -5, 0], rotationDeg: [0, -2, 0] }
+// The ground itself is built in code: `town-plan.ts` says where its roads, walks and courts are.
+export { LOT_Y, ROAD_Y } from './town-plan'
 
 /** A building made in code: the middle of its floor, and which way its door faces (0 is +z, 90 is +x). */
 export interface BuildingSpot {
@@ -186,8 +180,8 @@ export const NPC_TALK_RADIUS = 16
 export const WORLD_SPAWN: Vec3 = [0, 3, 0]
 
 /**
- * How far from WORLD_SPAWN a new arrival may be dropped. The asphalt is open and level for at
- * least 14 units in every direction (measured on the ground model), so this stays clear of curbs.
+ * How far from WORLD_SPAWN a new arrival may be dropped. The spawn point is in the crossing of the
+ * main road and the south street, and the nearest kerb is 12 units away, so this stays clear of it.
  */
 export const SPAWN_SCATTER = 10
 
@@ -220,7 +214,6 @@ export function nearestNpc(x: number, z: number, radius = NPC_TALK_RADIUS): Buil
 
 /** Every model the world loads, for preloading and tests. */
 export const WORLD_MODEL_URLS: readonly string[] = [
-  GROUND.url,
   LIBRARY.url,
   MUSEUM_DOME_URL,
   SHUTTLE_URL,
