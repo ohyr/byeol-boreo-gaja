@@ -84,16 +84,18 @@ export function stretched(geometry: BufferGeometry, thickness: number): BufferGe
   return hull
 }
 
-function rounded(geometry: BufferGeometry, line = LINE): Outlined {
+/** A rounded part with its outline. */
+export function rounded(geometry: BufferGeometry, line = LINE): Outlined {
   return { fill: geometry, hull: grown(geometry, line) }
 }
 
-function angular(geometry: BufferGeometry, line = LINE): Outlined {
+/** A flat or angular part with its outline. */
+export function angular(geometry: BufferGeometry, line = LINE): Outlined {
   return { fill: geometry, hull: stretched(geometry, line) }
 }
 
 /** An egg: an ellipsoid whose upper and lower halves have different heights. Centre at the join. */
-function egg(rx: number, top: number, bottom: number, rz: number): BufferGeometry {
+export function egg(rx: number, top: number, bottom: number, rz: number): BufferGeometry {
   const geometry = new SphereGeometry(1, 32, 24)
   const position = geometry.getAttribute('position')
   const normal = geometry.getAttribute('normal')
@@ -110,7 +112,7 @@ function egg(rx: number, top: number, bottom: number, rz: number): BufferGeometr
 }
 
 /** A stubby limb hanging from its joint: the origin is just inside its upper end. */
-function limb(radius: number, length: number, depth = 1): BufferGeometry {
+export function limb(radius: number, length: number, depth = 1): BufferGeometry {
   const geometry = new CapsuleGeometry(radius, length, 6, 14)
   geometry.translate(0, -(length / 2 + radius * 0.6), 0)
   geometry.scale(1, 1, depth)
@@ -182,7 +184,7 @@ function pointedHat(brim: number, radius: number, height: number): BufferGeometr
 }
 
 /** A five-pointed star standing upright, its middle on the origin. */
-function star(radius: number, depth: number): BufferGeometry {
+export function star(radius: number, depth: number): BufferGeometry {
   const outline = new Shape()
   for (let i = 0; i < 10; i++) {
     const angle = Math.PI / 2 + (i / 10) * Math.PI * 2
@@ -203,7 +205,7 @@ function scarfRing(): BufferGeometry {
   return geometry
 }
 
-function ellipsoid(rx: number, ry: number, rz: number, detail = 16): BufferGeometry {
+export function ellipsoid(rx: number, ry: number, rz: number, detail = 16): BufferGeometry {
   const geometry = new SphereGeometry(1, detail, Math.max(8, Math.round(detail * 0.75)))
   geometry.scale(rx, ry, rz)
   return geometry

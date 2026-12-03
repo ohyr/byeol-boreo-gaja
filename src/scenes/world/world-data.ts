@@ -4,8 +4,9 @@
 // buildings and the people standing there have been replaced since. Rotations of a `Placement` are
 // in degrees with A-Frame's Euler order (YXZ); 1 unit is roughly 0.23 m (the player is about 6 tall).
 
+import { FIGURE_SIZE, type FigureId, type FigureSpot } from '@/scenes/figures/figure-spot'
 import type { CharacterSpot } from '@/scenes/shared/Character'
-import { PILOT_SCALE, PILOT_SIZE } from '@/scenes/shared/pilot'
+import { PILOT_FIGURE, PILOT_SCALE } from '@/scenes/shared/pilot'
 import type { Placement, Vec3 } from '@/scenes/shared/placement'
 import { SHUTTLE_URL, type ShuttleSpot } from '@/scenes/shared/shuttle-spot'
 import { LOT_Y } from './town-plan'
@@ -14,9 +15,9 @@ export type { Placement, Vec3 }
 
 export type BuildingId = 'observatory' | 'library' | 'museum' | 'spaceship' | 'horoscope'
 
-/** Something an NPC has on. `wearables.ts` builds each kind; where it sits is measured from a bone. */
+/** Something an NPC loaded from a model file has on. `wearables.ts` builds each kind; where it sits is measured from a bone. */
 export interface WornThing {
-  kind: 'top-hat' | 'book' | 'round-ears'
+  kind: 'book' | 'round-ears'
   /** The bone it is fastened to, as named in the model file. */
   bone: string
   /** Where it sits, measured from the bone along the bone's own axes, in the model's units. */
@@ -33,7 +34,8 @@ export interface NpcDef {
   place: string
   /** Where "입장하기" leads, or null while the inside of the place is not built yet. */
   route: string | null
-  model: CharacterSpot
+  /** A rigged model loaded from a file, or a figure built in code. */
+  model: CharacterSpot | FigureSpot
   /** How tall it stands above the ground (hat and ears included) and how wide its body is, for clicks and collisions. */
   height: number
   radius: number
@@ -102,24 +104,38 @@ const MARK_GAP = 1.6
  * An NPC standing at (x, z) on the floor of its block. `size` is that of its model, in the model's
  * own units: its height to the top of its hat or ears, and half the width of its body.
  */
-function standing(file: string, x: number, z: number, facingDeg: number, scale: number, size: { height: number; radius: number }) {
+function placed<T extends { url: string } | { figure: FigureId }>(
+  what: T,
+  x: number,
+  z: number,
+  facingDeg: number,
+  scale: number,
+  size: { height: number; radius: number },
+) {
   const height = size.height * scale
   const position: Vec3 = [x, LOT_Y, z]
   return {
-    model: { url: model(file), position, facingDeg, scale },
+    model: { ...what, position, facingDeg, scale },
     height,
     radius: size.radius * scale,
     mark: { position: [x, LOT_Y + height + MARK_GAP, z] as Vec3 },
   }
 }
 
+/** A person loaded from a model file. */
+const standing = (file: string, x: number, z: number, facingDeg: number, scale: number, size: { height: number; radius: number }) =>
+  placed({ url: model(file) }, x, z, facingDeg, scale, size)
+
+/** A figure built in code (`figures/`). */
+const figure = (id: FigureId, x: number, z: number, facingDeg: number, scale: number) => placed({ figure: id }, x, z, facingDeg, scale, FIGURE_SIZE[id])
+
 /** The people of Quaternius' packs are drawn in metres. This makes them a little taller than the player. */
 const PERSON_SCALE = 3.6
 /** A person to the top of the hair, and half the width of the body. */
 const PERSON = { height: 1.86, radius: 0.33 } as const
 
-// The five are characters from Quaternius' packs, standing where the 2022 ones stood: four people,
-// each made up to suit its name, and a rabbit.
+// The five stand where the 2022 ones stood. Three are people from Quaternius' packs, each made up to
+// suit its name; the rabbit and the astronaut are built in code, in the mascot's style.
 export const NPCS: readonly NpcDef[] = [
   {
     id: 'observatory',
@@ -169,8 +185,8 @@ export const NPCS: readonly NpcDef[] = [
     name: '이빙빙',
     place: '우주선',
     route: '/spaceship',
-    // an astronaut with the helmet on
-    ...standing('npc-spaceship.glb', -43.3, -198.7, 60, PILOT_SCALE, PILOT_SIZE),
+    // a bear cub in a space suit, waving from under a glass helmet: the pilot the moon has too
+    ...figure(PILOT_FIGURE, -43.3, -198.7, 60, PILOT_SCALE),
     lines: [
       '안녕. 난 이빙빙이야! 이건 다른 행성으로 떠날 수 있는 우주선이야.',
       '우주여행 목적지를 선택하면 떠날 수 있어! 행성에 대한 정보를 볼 수 있고 나만의 깃발을 꽂을 수도 있어.',
@@ -182,11 +198,8 @@ export const NPCS: readonly NpcDef[] = [
     name: '권토끼',
     place: '별자리 운세',
     route: '/horoscope',
-    // a rabbit, carrot in hand, in a magician's top hat as in 2022
-    ...standing('npc-horoscope.glb', -41.6, -156.6, 90, 2.2, { height: 3.45, radius: 0.9 }),
-    // On the crown of its head, between the ears. The head bone leans forward: the hat is set
-    // upright again and then tipped a little to one side.
-    wears: [{ kind: 'top-hat', bone: 'Head', position: [0.03, 0.6, -0.04], rotationDeg: [-18, 0, -9] }],
+    // a white rabbit in a magician's top hat as in 2022, in a starry cape, wand in hand
+    ...figure('magician-rabbit', -41.6, -156.6, 90, 1.3),
     lines: [
       '어이 거기. 오늘 운세가 심상치 않아... 운세 한번 확인하고 가!',
       '여기에선 12가지 별자리의 운세를 확인 할 수 있어. 너의 생일에 맞는 별자리를 선택해봐!',
@@ -244,5 +257,5 @@ export const WORLD_MODEL_URLS: readonly string[] = [
   MUSEUM_DOME_URL,
   SHUTTLE_URL,
   SATELLITE.url,
-  ...NPCS.map((npc) => npc.model.url),
+  ...NPCS.flatMap((npc) => ('url' in npc.model ? [npc.model.url] : [])),
 ]

@@ -4,6 +4,7 @@ import { CapsuleCollider, RigidBody } from '@react-three/rapier'
 import { useRef, useState } from 'react'
 import { LatheGeometry, SphereGeometry, Vector2, type Group } from 'three'
 import { useUiStore } from '@/store/ui'
+import { Figure } from '@/scenes/figures/Figure'
 import { Character } from '@/scenes/shared/Character'
 import { playerPosition } from './player-state'
 import { wearablesOf } from './wearables'
@@ -63,11 +64,11 @@ export function Npc({ npc }: { npc: NpcDef }) {
 
   return (
     <group>
-      <Character spot={npc.model} castShadow wears={wearablesOf(npc)} />
+      {'figure' in npc.model ? <Figure spot={npc.model} /> : <Character spot={npc.model} castShadow wears={wearablesOf(npc)} />}
       <RigidBody type="fixed" colliders={false} position={center}>
         <CapsuleCollider args={[Math.max(0.1, npc.height / 2 - npc.radius), npc.radius]} />
       </RigidBody>
-      {/* Invisible hit target, a little roomier than the body: a moving, rigged model is a poor thing to aim at. */}
+      {/* Invisible hit target, a little roomier than the body: a moving figure is a poor thing to aim at. */}
       <mesh
         position={center}
         onClick={(event) => {

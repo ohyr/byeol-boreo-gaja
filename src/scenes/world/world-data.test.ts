@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { PILOT_URL } from '@/scenes/shared/pilot'
+import { PILOT_FIGURE } from '@/scenes/shared/pilot'
 import { fromShip } from '@/scenes/shared/shuttle-spot'
 import {
   LIBRARY,
@@ -44,13 +44,18 @@ function nodeNames(path: string): string[] {
 describe('NPCs', () => {
   it('fastens whatever an NPC has on to a bone that its model has', () => {
     for (const npc of NPCS) {
+      if (!('url' in npc.model)) {
+        expect(npc.wears, `${npc.name} is built in code and wears what it is built with`).toBeUndefined()
+        continue
+      }
       const bones = nodeNames(resolve(publicDir, `.${npc.model.url}`))
       for (const thing of npc.wears ?? []) expect(bones, `${npc.name}: ${thing.kind}`).toContain(thing.bone)
     }
   })
 
-  it('puts a top hat on the rabbit, as in 2022', () => {
-    expect(NPC_BY_ID.horoscope.wears?.map((thing) => thing.kind)).toEqual(['top-hat'])
+  it('builds the rabbit and the astronaut in code, in the mascot\'s style', () => {
+    expect(NPC_BY_ID.horoscope.model).toMatchObject({ figure: 'magician-rabbit' })
+    expect(NPC_BY_ID.spaceship.model).toMatchObject({ figure: 'little-astronaut' })
   })
 
   it('gives the one at the library a book and the quokka her ears', () => {
@@ -97,7 +102,7 @@ describe('NPCs', () => {
   })
 
   it('has the pilot the moon has', () => {
-    expect(NPC_BY_ID.spaceship.model.url).toBe(PILOT_URL)
+    expect(NPC_BY_ID.spaceship.model).toMatchObject({ figure: PILOT_FIGURE })
   })
 })
 

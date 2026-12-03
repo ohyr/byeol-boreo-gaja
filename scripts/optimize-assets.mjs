@@ -77,8 +77,8 @@ const SKIN = '#cdac85'
 const DARK_BROWN = '#352921'
 
 /**
- * The four villagers who are people: which of the packs' characters each is, and its colours by
- * the packs' material names.
+ * The three villagers loaded from model files: which of the packs' characters each is, and its
+ * colours by the packs' material names. The rabbit and the astronaut are built in code.
  */
 const PEOPLE = [
   {
@@ -123,18 +123,6 @@ const PEOPLE = [
       Hair_Brown: { color: '#40372d' },
       Brown: { color: DARK_BROWN },
       Orange: { color: '#7b4a2b' },
-    },
-  },
-  {
-    // 이빙빙: the astronaut, helmet on, in a white suit with orange trim.
-    from: 'ultimate-modular-men/astronaut.glb',
-    to: 'npc-spaceship.glb',
-    paint: {
-      SciFi_Light: { color: '#eceff2' },
-      SciFi_Main: { color: '#aab4c0' },
-      SciFi_MainDark: { color: '#5d6976' },
-      SciFi_Light_Accent: { color: '#e2772f' },
-      Grey: { color: '#18202b', roughness: 0.3, metalness: 0.3 },
     },
   },
 ]
@@ -236,19 +224,9 @@ const MODELS = [
 
   // --- Replacements from Quaternius' packs (CC0), read from assets-src/.
 
-  // The townspeople are rigged and stand breathing: each keeps its skeleton and its one idle clip.
-  // The rabbit is coloured from a palette texture of a few pixels, which is left alone.
-  {
-    dir: SOURCES,
-    from: 'quaternius/ultimate-monsters/Bunny.gltf',
-    to: 'models/world/npc-horoscope.glb',
-    simplify: false,
-    animated: true,
-    clips: ['Idle'],
-    keepTextures: true,
-  },
-  // The other four are people from the two Ultimate Modular packs, in plain colours with no
-  // texture. Each is given the colours of the villager it plays.
+  // Three of the townspeople are people from the two Ultimate Modular packs, rigged and standing
+  // breathing: each keeps its skeleton and its one idle clip. They are in plain colours with no
+  // texture, and each is given the colours of the villager it plays.
   ...PEOPLE.map(({ from, to, paint, bend }) => ({
     dir: SOURCES,
     from: `quaternius/${from}`,

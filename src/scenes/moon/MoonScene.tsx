@@ -5,7 +5,7 @@ import { Suspense, useEffect, useMemo, useRef } from 'react'
 import { Vector3, type Group, type Mesh, type Object3D } from 'three'
 import { exposeDebug } from '@/lib/debug'
 import type { Flag } from '@/lib/flags'
-import { Character } from '@/scenes/shared/Character'
+import { Figure } from '@/scenes/figures/Figure'
 import { ClickTarget } from '@/scenes/shared/ClickTarget'
 import { Label } from '@/scenes/shared/Label'
 import type { LabelOptions } from '@/scenes/shared/label-texture'
@@ -106,7 +106,7 @@ function Pilot() {
 
   return (
     <>
-      <Character spot={PILOT} />
+      <Figure spot={PILOT} />
       <RigidBody type="fixed" colliders={false} position={[x, ground + height / 2, z]}>
         <CapsuleCollider args={[height / 2 - radius, radius]} />
       </RigidBody>

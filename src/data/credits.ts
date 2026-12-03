@@ -118,18 +118,11 @@ export const CREDITS: readonly CreditGroup[] = [
         note: '박물관 위를 도는 위성. NASA 3D Resources. 부품 세 개를 맞추고 몸통에 금색을 입혔습니다',
       },
       {
-        name: 'Ultimate Monsters',
-        by: 'Quaternius',
-        license: 'CC0',
-        url: 'https://quaternius.com/packs/ultimatemonsters.html',
-        note: '별자리 운세의 권토끼. 가만히 선 동작만 남겼고, 마술모자는 코드로 만들어 씌웠습니다',
-      },
-      {
         name: 'Ultimate Modular Men',
         by: 'Quaternius',
         license: 'CC0',
         url: 'https://quaternius.com/packs/ultimatemodularcharacters.html',
-        note: '천문대의 오박사와 우주선 조종사 이빙빙(월드와 달). 가만히 선 동작만 남기고 색을 다시 칠했습니다',
+        note: '천문대의 오박사. 가만히 선 동작만 남기고 색을 다시 칠했습니다',
       },
       {
         name: 'Ultimate Modular Women',
