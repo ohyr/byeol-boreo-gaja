@@ -95,7 +95,7 @@ export const CREDITS: readonly CreditGroup[] = [
   },
   {
     title: '갤러리의 천체 사진',
-    about: '박물관 2층에 걸린 사진입니다. 2022년 원작에 쓰인 판을 웹에 맞게 줄이고 형식을 바꿨습니다.',
+    about: '박물관 2층에 걸린 사진입니다. 웹에 맞게 줄이고 형식을 바꿨습니다. 물고기 머리 성운을 뺀 나머지는 2022년 원작에 쓰인 판입니다.',
     items: [
       {
         name: '창조의 기둥 (독수리 성운, M16)',
@@ -148,6 +148,13 @@ export const CREDITS: readonly CreditGroup[] = [
         license: 'CC BY-SA 3.0',
         url: 'https://commons.wikimedia.org/wiki/File:Barnard_33.jpg',
         note: '줄이고 형식을 바꾼 이 파일도 같은 라이선스로 제공합니다',
+      },
+      {
+        name: '물고기 머리 성운 (IC 1795)',
+        by: 'Astrophoto Andy',
+        license: 'CC0',
+        url: 'https://commons.wikimedia.org/wiki/File:Fish_Head_Nebula_IC1795_-_Flickr_-_astrophotography_andy.jpg',
+        note: '원작의 사진 대신 새로 고른 사진입니다. 성운이 가운데 오도록 잘랐습니다',
       },
     ],
   },

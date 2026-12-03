@@ -52,6 +52,7 @@ export const PICTURES: readonly Picture[] = [
     constellation: '카시오페이아자리',
     distance: '약 6,000광년',
     note: '이웃한 하트 성운과 이어진 별 탄생 지역이에요. 빛나는 가스 사이로 지나가는 어두운 먼지 띠가 물고기 머리 모양을 만들어요.',
+    credit: '사진: Astrophoto Andy (CC0)',
   },
   {
     id: 'horsehead-nebula',

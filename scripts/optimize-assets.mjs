@@ -96,7 +96,10 @@ const IMAGES = [
   // sides (screen captures); `trim` cuts those off.
   { from: 'img/museum/img-EagleNebula.png', to: 'images/gallery/eagle-nebula.webp', width: 1280, quality: 86, trim: true },
   { from: 'img/museum/img-GalaxyClusterSDSSJ1531+3414.jpg', to: 'images/gallery/sdss-j1531.webp', width: 1280, quality: 86, trim: true },
-  { from: 'img/museum/img-TheFishheadNebula.jpg', to: 'images/gallery/fishhead-nebula.webp', width: 1280, quality: 86 },
+  // The fish head nebula is not built here. The 2022 picture was a photographer's copyrighted work,
+  // so images/gallery/fishhead-nebula.webp was made by hand from a CC0 photograph on Wikimedia
+  // Commons (named in ASSETS.md): the original cut to { left: 0, top: 92, width: 3094, height: 2578 },
+  // then 1280 wide at quality 86 like the others.
   { from: 'img/museum/img-Horsehead nebula.jpg', to: 'images/gallery/horsehead-nebula.webp', width: 1280, quality: 86 },
   { from: 'img/museum/img-Bubble Nebula(NGC7635).png', to: 'images/gallery/bubble-nebula.webp', width: 1280, quality: 86, trim: true },
   { from: 'img/museum/img-Supernova.jpg', to: 'images/gallery/m82.webp', width: 1280, quality: 86 },

@@ -37,7 +37,7 @@ describe('gallery', () => {
     expect(built(src)).toBe(true)
   })
 
-  it('credits every picture except the one waiting to be replaced (see ASSETS.md)', () => {
-    expect(PICTURES.filter((picture) => !picture.credit).map((picture) => picture.id)).toEqual(['fishhead-nebula'])
+  it('credits every picture', () => {
+    expect(PICTURES.filter((picture) => !picture.credit).map((picture) => picture.id)).toEqual([])
   })
 })
