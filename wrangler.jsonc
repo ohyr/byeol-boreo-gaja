@@ -1,5 +1,5 @@
 // Cloudflare Workers: the static site plus the room server for the shared world.
-// Deployed at https://byeol-boreo-gaja.byeol-boreo-gaja.workers.dev: see "배포" in README.md.
+// Deployed at https://byeol-boreo-gaja.ohyr.workers.dev: see "배포" in README.md.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "byeol-boreo-gaja",
