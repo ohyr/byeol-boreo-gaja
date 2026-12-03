@@ -1,4 +1,5 @@
 import { exposeDebug } from '@/lib/debug'
+import type { HatId } from '@/lib/hat'
 import type { ScarfColorId } from '@/lib/scarf'
 import { openRoom, type RoomConnection } from './connection'
 import { peerMotion } from './peer-motion'
@@ -8,6 +9,7 @@ import { useRoomStore } from './store'
 export interface RoomEntry {
   nickname: string
   scarf: ScarfColorId
+  hat: HatId
   /** Where the player is, and which way they face, at the moment of (re)connecting. */
   position: () => Vec3
   facing: () => number
@@ -29,7 +31,7 @@ exposeDebug('room', { store: useRoomStore, peerMotion, sent })
 export function enterRoom(entry: RoomEntry): () => void {
   const opened = openRoom({
     url: roomUrl(),
-    hello: () => ({ t: 'hello', nickname: entry.nickname, scarf: entry.scarf, p: entry.position(), r: entry.facing() }),
+    hello: () => ({ t: 'hello', nickname: entry.nickname, scarf: entry.scarf, hat: entry.hat, p: entry.position(), r: entry.facing() }),
     onStatus: (status) => {
       if (status !== 'online') peerMotion.clear()
       useRoomStore.getState().setStatus(status)

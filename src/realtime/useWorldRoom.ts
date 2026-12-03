@@ -13,14 +13,16 @@ export function useWorldRoom(): void {
   const ready = useUiStore((state) => state.sceneReady)
   const nickname = useSessionStore((session) => session.nickname)
   const scarf = useSessionStore((session) => session.scarf)
+  const hat = useSessionStore((session) => session.hat)
 
   useEffect(() => {
     if (!ready || nickname === '') return
     return enterRoom({
       nickname,
       scarf: scarf ?? DEFAULT_SCARF,
+      hat,
       position: () => [playerPosition.x, playerPosition.y, playerPosition.z],
       facing: () => playerMotion.facing,
     })
-  }, [ready, nickname, scarf])
+  }, [ready, nickname, scarf, hat])
 }

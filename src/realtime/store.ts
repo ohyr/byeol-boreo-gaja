@@ -1,4 +1,5 @@
 import { create } from 'zustand'
+import { hatOf, type HatId } from '@/lib/hat'
 import type { ScarfColorId } from '@/lib/scarf'
 import type { RoomStatus } from './connection'
 import type { ChatLine, ServerMessage } from './protocol'
@@ -8,6 +9,7 @@ export interface PeerIdentity {
   id: string
   nickname: string
   scarf: ScarfColorId
+  hat: HatId
 }
 
 export interface ChatEntry {
@@ -54,13 +56,13 @@ export const useRoomStore = create<RoomState>((set) => ({
       switch (message.t) {
         case 'welcome': {
           const peers: Record<string, PeerIdentity> = {}
-          for (const peer of message.peers) peers[peer.id] = { id: peer.id, nickname: peer.nickname, scarf: peer.scarf }
+          for (const peer of message.peers) peers[peer.id] = { id: peer.id, nickname: peer.nickname, scarf: peer.scarf, hat: hatOf(peer.hat).id }
           // The server's recent lines replace the log, so a reconnection never shows a line twice.
           return { selfId: message.id, peers, entries: message.history.map(said), unread: 0 }
         }
         case 'join': {
-          const { id, nickname, scarf } = message.peer
-          return { peers: { ...state.peers, [id]: { id, nickname, scarf } }, entries: append(state.entries, notice(`${nickname} 님이 들어왔어요`)) }
+          const { id, nickname, scarf, hat } = message.peer
+          return { peers: { ...state.peers, [id]: { id, nickname, scarf, hat: hatOf(hat).id } }, entries: append(state.entries, notice(`${nickname} 님이 들어왔어요`)) }
         }
         case 'leave': {
           const gone = state.peers[message.id]

@@ -2,6 +2,7 @@
 //
 // This file is shared by both sides, so it must stay free of browser and Workers APIs.
 
+import { hatOf, type HatId } from '../lib/hat'
 import { NICKNAME_MAX_LENGTH } from '../lib/nickname'
 import { DEFAULT_SCARF, SCARF_COLORS, type ScarfColorId } from '../lib/scarf'
 
@@ -24,6 +25,7 @@ export interface PeerState {
   id: string
   nickname: string
   scarf: ScarfColorId
+  hat: HatId
   /** Centre of the player's capsule. */
   p: Vec3
   /** Heading, radians. */
@@ -42,7 +44,7 @@ export interface ChatLine {
 
 export type ClientMessage =
   /** First thing a browser says. It carries where the player stands, so nobody sees them pop in at the crossing first. */
-  | { t: 'hello'; nickname: string; scarf: ScarfColorId; p: Vec3; r: number }
+  | { t: 'hello'; nickname: string; scarf: ScarfColorId; hat: HatId; p: Vec3; r: number }
   | { t: 'move'; p: Vec3; r: number; m: Pace }
   | { t: 'chat'; text: string }
 
@@ -113,7 +115,7 @@ export function parseClientMessage(raw: unknown): ClientMessage | null {
       const nickname = cleanText(data.nickname)
       if (nickname === '' || length(nickname) > NICKNAME_MAX_LENGTH) return null
       const scarf = SCARF_COLORS.find((color) => color.id === data.scarf)?.id ?? DEFAULT_SCARF
-      return { t: 'hello', nickname, scarf, p: readVec3(data.p) ?? DEFAULT_POSITION, r: readHeading(data.r) ?? 0 }
+      return { t: 'hello', nickname, scarf, hat: hatOf(data.hat).id, p: readVec3(data.p) ?? DEFAULT_POSITION, r: readHeading(data.r) ?? 0 }
     }
     case 'move': {
       const p = readVec3(data.p)

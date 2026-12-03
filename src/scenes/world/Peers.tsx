@@ -18,7 +18,7 @@ const EASE = 10
 /** A jump this large is a respawn or a late arrival, not a walk: go there at once. */
 const SNAP_DISTANCE = 40
 /** Above the feet: clear of whatever the avatar wears on its head. */
-const NAME_HEIGHT = 6.3
+const NAME_HEIGHT = 6.8
 const NAME_SIZE = 1
 
 function NameTag({ name }: { name: string }) {
@@ -70,7 +70,7 @@ function Peer({ id }: { id: string }) {
     <group ref={body} position={start.p}>
       <group position={[0, -PLAYER_FEET_OFFSET, 0]}>
         <group ref={turn} rotation={[0, start.r, 0]}>
-          <Avatar motion={motion} scarfColor={scarfColor(peer.scarf).hex} />
+          <Avatar motion={motion} scarfColor={scarfColor(peer.scarf).hex} hat={peer.hat} />
         </group>
         <NameTag name={peer.nickname} />
       </group>

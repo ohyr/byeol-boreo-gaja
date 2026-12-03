@@ -3,7 +3,7 @@ import { reconnectDelay } from './backoff'
 import type { ChatLine, PeerState } from './protocol'
 import { CHAT_LOG_SIZE, useRoomStore } from './store'
 
-const peer = (id: string, nickname: string): PeerState => ({ id, nickname, scarf: 'blue', p: [0, 3, 0], r: 0, m: 0 })
+const peer = (id: string, nickname: string): PeerState => ({ id, nickname, scarf: 'blue', hat: 'witch', p: [0, 3, 0], r: 0, m: 0 })
 const line = (id: string, text: string): ChatLine => ({ id, nickname: id === 'me' ? '나' : '남', text, at: 1 })
 const room = () => useRoomStore.getState()
 

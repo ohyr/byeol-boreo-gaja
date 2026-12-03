@@ -1,7 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useMemo, useRef } from 'react'
 import type { Group } from 'three'
-import type { HatId } from './hats'
+import type { HatId } from '@/lib/hat'
 import { Part } from './Part'
 import { BLUSH_MATERIAL, BODY, BODY_SHADE, GOLD, GOLD_SHADE, SHAPES, toonMaterial } from './parts'
 

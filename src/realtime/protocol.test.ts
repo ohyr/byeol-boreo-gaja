@@ -23,21 +23,23 @@ describe('parseClientMessage', () => {
   })
 
   describe('hello', () => {
-    it('tidies the nickname and keeps a known scarf', () => {
-      expect(send({ t: 'hello', nickname: '  별   지기\n', scarf: 'blue', p: [4, 3, -60], r: 1.5 })).toEqual({
+    it('tidies the nickname and keeps a known scarf and hat', () => {
+      expect(send({ t: 'hello', nickname: '  별   지기\n', scarf: 'blue', hat: 'witch', p: [4, 3, -60], r: 1.5 })).toEqual({
         t: 'hello',
         nickname: '별 지기',
         scarf: 'blue',
+        hat: 'witch',
         p: [4, 3, -60],
         r: 1.5,
       })
     })
 
-    it('falls back to the default scarf and the starting point when they are missing or wrong', () => {
-      expect(send({ t: 'hello', nickname: '별지기', scarf: 'rainbow', p: 'here' })).toEqual({
+    it('falls back to the default scarf, the crown and the starting point when they are missing or wrong', () => {
+      expect(send({ t: 'hello', nickname: '별지기', scarf: 'rainbow', hat: { id: 'witch' }, p: 'here' })).toEqual({
         t: 'hello',
         nickname: '별지기',
         scarf: 'yellow',
+        hat: 'crown',
         p: DEFAULT_POSITION,
         r: 0,
       })

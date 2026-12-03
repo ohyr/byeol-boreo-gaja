@@ -93,7 +93,7 @@ export class WorldRoom extends DurableObject<Env> {
         this.remove(socket, 1013, 'room is full')
         return
       }
-      const peer: PeerState = { id: seat.id, nickname: maskProfanity(message.nickname), scarf: message.scarf, p: message.p, r: message.r, m: 0 }
+      const peer: PeerState = { id: seat.id, nickname: maskProfanity(message.nickname), scarf: message.scarf, hat: message.hat, p: message.p, r: message.r, m: 0 }
       this.seat(socket, { ...seat, peer })
       socket.send(encode({ t: 'welcome', id: seat.id, peers: others, history: this.history(now) }))
       this.broadcast({ t: 'join', peer }, socket)

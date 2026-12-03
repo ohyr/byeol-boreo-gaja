@@ -4,9 +4,9 @@ import { Link } from 'react-router'
 import type { Group } from 'three'
 import { Button } from '@/components/ui/button'
 import { usePageTitle } from '@/hooks/usePageTitle'
+import { HATS, type HatId } from '@/lib/hat'
 import { SCARF_COLORS } from '@/lib/scarf'
 import { Avatar, type AvatarMotion } from '@/scenes/avatar/Avatar'
-import { HATS, type HatId } from '@/scenes/avatar/hats'
 import { Label } from '@/scenes/shared/Label'
 import type { LabelOptions } from '@/scenes/shared/label-texture'
 
@@ -77,7 +77,7 @@ export default function AvatarLabPage() {
       <header className="flex items-center justify-between gap-3 p-4 text-[#1b1f33]">
         <div>
           <h1 className="text-xl font-extrabold">캐릭터 시안</h1>
-          <p className="text-sm">개발 중에만 열리는 화면입니다. 위는 움직임, 아래는 머리 장식 후보입니다.</p>
+          <p className="text-sm">개발 중에만 열리는 화면입니다. 위는 움직임, 아래는 머리 장식입니다.</p>
         </div>
         <Button variant="secondary" asChild>
           <Link to="/">처음으로</Link>

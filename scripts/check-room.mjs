@@ -27,19 +27,19 @@ check('unknown /api path is 404', (await http('/api/nope')) === 404)
 check('/world serves the app', (await http('/world', { headers: { 'Sec-Fetch-Mode': 'navigate' } })) === 200)
 
 const a = client('a'); await a.opened
-a.send({ t: 'hello', nickname: '  첫째\n별지기 ', scarf: 'blue', p: [4, 3, -60], r: 1.5 })
+a.send({ t: 'hello', nickname: '  첫째\n별지기 ', scarf: 'blue', hat: 'witch', p: [4, 3, -60], r: 1.5 })
 const welcomeA = await a.wait((m) => m.t === 'welcome')
 check('A is welcomed with an id', !!welcomeA && typeof welcomeA.id === 'string' && welcomeA.id.length === 8, JSON.stringify(welcomeA)?.slice(0, 160))
 const before = welcomeA?.peers.length ?? 0
 
 const b = client('b'); await b.opened
 b.send({ t: 'move', p: [1, 1, 1], r: 0, m: 1 }) // before hello: must be ignored
-b.send({ t: 'hello', nickname: '둘째', scarf: 'nope', p: [10, 3, -20], r: 0.25 })
+b.send({ t: 'hello', nickname: '둘째', scarf: 'nope', hat: 'nope', p: [10, 3, -20], r: 0.25 })
 const welcomeB = await b.wait((m) => m.t === 'welcome')
 const seenA = welcomeB?.peers.find((p) => p.id === welcomeA.id)
-check('B sees A with tidy nickname, scarf and position', seenA?.nickname === '첫째 별지기' && seenA.scarf === 'blue' && seenA.p.join() === '4,3,-60' && seenA.r === 1.5, JSON.stringify(seenA))
+check('B sees A with tidy nickname, scarf, hat and position', seenA?.nickname === '첫째 별지기' && seenA.scarf === 'blue' && seenA.hat === 'witch' && seenA.p.join() === '4,3,-60' && seenA.r === 1.5, JSON.stringify(seenA))
 const joinB = await a.wait((m) => m.t === 'join' && m.peer.id === welcomeB.id)
-check('A is told B joined, with default scarf and B\'s position', joinB?.peer.scarf === 'yellow' && joinB.peer.p.join() === '10,3,-20', JSON.stringify(joinB))
+check('A is told B joined, with default scarf and hat and B\'s position', joinB?.peer.scarf === 'yellow' && joinB.peer.hat === 'crown' && joinB.peer.p.join() === '10,3,-20', JSON.stringify(joinB))
 check('a move before hello was not relayed', !a.inbox.some((m) => m.t === 'move'))
 
 a.send({ t: 'move', p: [5.123456, 3, -61], r: 7, m: 2 })

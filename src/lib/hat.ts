@@ -9,3 +9,8 @@ export const HATS = [
 export type HatId = (typeof HATS)[number]['id']
 
 export const DEFAULT_HAT: HatId = 'crown'
+
+/** The hat with this id, or the crown when the id is missing or not one of ours. */
+export function hatOf(id: unknown) {
+  return HATS.find((hat) => hat.id === id) ?? HATS[0]
+}

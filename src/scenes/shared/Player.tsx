@@ -72,6 +72,7 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
     boom: CAMERA.distance * scale,
   })
   const scarf = useSessionStore((session) => session.scarf)
+  const hat = useSessionStore((session) => session.hat)
   const pressed = useKeyboard()
   const { world, rapier } = useRapier()
   const gl = useThree((three) => three.gl)
@@ -207,7 +208,7 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
     <RigidBody ref={body} type="kinematicPosition" colliders={false} position={[spawn[0], spawn[1], spawn[2]]}>
       <CapsuleCollider args={[PLAYER.capsuleHalfHeight * scale, PLAYER.capsuleRadius * scale]} />
       <group ref={avatar} position={[0, -FEET_OFFSET * scale, 0]} rotation={[0, yaw + Math.PI, 0]} scale={scale}>
-        <Avatar motion={motion} scarfColor={scarfColor(scarf).hex} />
+        <Avatar motion={motion} scarfColor={scarfColor(scarf).hex} hat={hat} />
       </group>
     </RigidBody>
   )
