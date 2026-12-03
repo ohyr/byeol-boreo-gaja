@@ -17,7 +17,7 @@ import { playerMotion, playerPosition } from './player-state'
 const EASE = 10
 /** A jump this large is a respawn or a late arrival, not a walk: go there at once. */
 const SNAP_DISTANCE = 40
-/** Above the feet: just over the star on the avatar's head. */
+/** Above the feet: clear of whatever the avatar wears on its head. */
 const NAME_HEIGHT = 6.3
 const NAME_SIZE = 1
 

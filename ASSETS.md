@@ -43,7 +43,7 @@
 | `models/moon/ground.glb` | `model/moon/mdl-moon-ground.glb` | 출처를 찾지 못함. Blender로 내보낸 파일(텍스처 이름 "Space Demo 2") | 교체 대상 |
 | `models/moon/flag.glb` | `model/moon/mdl-flag.glb` | 깃대 모델의 출처를 찾지 못함. 깃발 천의 그림은 원작 팀 로고(팀원이 그림)라 그대로 쓸 수 있음 | 교체 대상 (모델만) |
 | 달 하늘의 지구 | 없음 | 코드로 그린 그림 (`src/scenes/moon/Earth.tsx`) | 문제 없음 |
-| 플레이어 캐릭터 | 없음 | 코드로 만든 도형 (`src/scenes/avatar/Avatar.tsx`) | 문제 없음 |
+| 플레이어 캐릭터 | 없음 | 원작 팀 로고의 마스코트(팀원이 그림)를 코드로 만든 도형 (`src/scenes/avatar/`) | 문제 없음 |
 | 배경음 | 없음 | 브라우저에서 합성 (`src/audio/ambient.ts`) | 문제 없음 |
 | 글꼴 Pretendard | npm `pretendard` | SIL Open Font License 1.1 | 문제 없음 |
 

@@ -22,6 +22,8 @@ const MoonPage = lazy(() => import('@/pages/MoonPage'))
 const WorldMapPage = lazy(() => import('@/pages/WorldMapPage'))
 const CreditsPage = lazy(() => import('@/pages/CreditsPage'))
 const SpacePage = lazy(() => import('@/pages/SpacePage'))
+// Development only: the production build drops the import together with the branch.
+const AvatarLabPage = import.meta.env.DEV ? lazy(() => import('@/pages/dev/AvatarLabPage')) : null
 
 /** Sends visitors back to the step they still owe before showing `step`. */
 function EntryGuard({ step, children }: { step: EntryStep; children: ReactNode }) {
@@ -75,6 +77,7 @@ export default function App() {
             <Route path="/spaceship" element={<SpaceshipPage />} />
             <Route path="/moon" element={<MoonPage />} />
           </Route>
+          {AvatarLabPage && <Route path="/dev/avatar" element={<AvatarLabPage />} />}
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </Suspense>
