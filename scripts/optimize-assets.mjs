@@ -65,8 +65,6 @@ const MODELS = [
   { from: 'model/museum/mdl-fermi.glb', to: 'models/museum/fermi.glb' },
   { from: 'model/museum/mdl-kepler.glb', to: 'models/museum/kepler.glb' },
   { from: 'model/museum/mdl-exit.glb', to: 'models/museum/exit-sign.glb' },
-  // Second floor. The hall's lighting is baked into one big texture, so it keeps more pixels.
-  { from: 'model/museum/mdl-gallery.glb', to: 'models/museum/gallery.glb', textureSize: 2048 },
   // Behind one of the gallery's pictures: a galaxy made of points, and the ship that flies back.
   { from: 'model/museum/mdl-rubin.glb', to: 'models/museum/galaxy.glb', simplify: false },
   { from: 'model/museum/mdl-spaceship.glb', to: 'models/museum/lodos.glb' },

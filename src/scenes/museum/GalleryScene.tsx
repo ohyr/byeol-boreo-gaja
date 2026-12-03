@@ -1,7 +1,7 @@
-import { useGLTF, useTexture } from '@react-three/drei'
-import { CuboidCollider, Physics, RigidBody, TrimeshCollider } from '@react-three/rapier'
+import { useTexture } from '@react-three/drei'
+import { Physics } from '@react-three/rapier'
 import { Suspense, useMemo } from 'react'
-import { SRGBColorSpace, Vector3, type Mesh, type Texture } from 'three'
+import { SRGBColorSpace, Vector3, type Texture } from 'three'
 import { PICTURE_BY_ID, type Picture } from '@/data/gallery'
 import { ClickTarget } from '@/scenes/shared/ClickTarget'
 import { Label } from '@/scenes/shared/Label'
@@ -11,10 +11,10 @@ import type { ProximityPoint } from '@/scenes/shared/proximity'
 import { ProximityWatcher } from '@/scenes/shared/ProximityWatcher'
 import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
-import { buildTrimesh, legacyRotation } from '@/scenes/shared/transforms'
 import { museumPaused, useMuseumStore, type MuseumTarget } from '@/store/museum'
 import { Elevator } from './Elevator'
-import { GALLERY_ELEVATORS, GALLERY_HALL, GALLERY_PORTAL_SPAWN, GALLERY_SPAWN, HANGINGS, MUSEUM_PLAYER_SCALE, type Hanging } from './layout'
+import { GalleryRoom } from './GalleryRoom'
+import { GALLERY_ELEVATORS, GALLERY_PORTAL_SPAWN, GALLERY_SPAWN, HANGINGS, MUSEUM_PLAYER_SCALE, type Hanging } from './layout'
 
 /** The player's position on this floor. */
 const position = new Vector3()
@@ -83,37 +83,6 @@ function FramedPicture({ hanging, picture, caption }: (typeof HUNG)[number]) {
   )
 }
 
-/**
- * The hall itself. Its lighting is painted into the texture, so the material must be shown as it is:
- * tone mapping (meant for lit scenes) would wash it out.
- */
-function Hall() {
-  const { scene } = useGLTF(GALLERY_HALL.url)
-  const object = useMemo(() => {
-    const clone = scene.clone(true)
-    clone.traverse((child) => {
-      const mesh = child as Mesh
-      if (!mesh.isMesh) return
-      const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material]
-      mesh.material = materials.map((material) => {
-        const copy = material.clone()
-        copy.toneMapped = false
-        return copy
-      })[0] as Mesh['material']
-    })
-    return clone
-  }, [scene])
-  const rotation = useMemo(() => legacyRotation(GALLERY_HALL.rotationDeg), [])
-  const trimesh = useMemo(() => buildTrimesh(object), [object])
-
-  return (
-    <RigidBody type="fixed" colliders={false} position={GALLERY_HALL.position} rotation={rotation}>
-      <primitive object={object} />
-      <TrimeshCollider args={[trimesh.vertices, trimesh.indices]} />
-    </RigidBody>
-  )
-}
-
 /** Second floor of the museum: a long hall of space photographs. */
 export function GalleryScene({ fromPortal }: { fromPortal: boolean }) {
   return (
@@ -125,11 +94,7 @@ export function GalleryScene({ fromPortal }: { fromPortal: boolean }) {
       <directionalLight position={[10, 20, -30]} intensity={0.7} />
       <Suspense fallback={null}>
         <Physics timeStep="vary">
-          <Hall />
-          {/* in case the hall's floor has a seam */}
-          <RigidBody type="fixed" colliders={false}>
-            <CuboidCollider args={[80, 1, 80]} position={[0, -1.6, 0]} />
-          </RigidBody>
+          <GalleryRoom />
           {GALLERY_ELEVATORS.map((spot) => (
             <Elevator key={spot.position.join()} spot={spot} />
           ))}

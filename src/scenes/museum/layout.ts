@@ -80,7 +80,6 @@ export const HALL_LIFT_YAW = -Math.PI / 4
 
 // --- second floor: the picture gallery
 
-export const GALLERY_HALL: Placement = { url: model('gallery.glb'), position: [0, 0, 0], rotationDeg: [0, 90, 0] }
 /**
  * A lift at each end, doors towards the middle. The 2022 gallery only had the second one, so a
  * visitor who came up by lift stood at the other end of the hall with no lift in sight. The first is
@@ -126,5 +125,5 @@ export const GALAXY_URL = model('galaxy.glb')
 export const SPACE_SHIP_URL = model('lodos.glb')
 
 export const MUSEUM_MODEL_URLS: readonly string[] = [
-  ...new Set([...EXHIBITS.map((exhibit) => exhibit.model.url), EXIT_SIGN.url, GALLERY_HALL.url]),
+  ...new Set([...EXHIBITS.map((exhibit) => exhibit.model.url), EXIT_SIGN.url]),
 ]

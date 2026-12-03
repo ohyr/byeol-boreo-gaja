@@ -2,7 +2,7 @@
 
 저장소를 공개하기 전에 아래 표의 "교체 대상"을 모두 없애야 합니다.
 
-원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진(2026-12-03, 첫 배포 전)과, 코드로 다시 만든 소품 네 가지(느낌표, 울타리, 엘리베이터, 달 깃대. 2026-12-03)입니다. 나머지를 무엇으로 바꿀지는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
+원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진(2026-12-03, 첫 배포 전)과, 코드로 다시 만든 다섯 가지(느낌표, 울타리, 엘리베이터, 달 깃대, 박물관 2층 갤러리 방. 2026-12-03)입니다. 나머지를 무엇으로 바꿀지는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
 
 유료 에셋은 보통 구매한 사람이 자기 결과물에 넣어 쓰는 것만 허용하고, 파일 자체를 다시 배포하는 것은 금지합니다. 그런 파일이 섞여 있으므로, 교체를 마친 뒤에도 이 저장소를 그대로 공개하지 않습니다. 예전 파일이 커밋 기록에 남기 때문에, 기록을 정리하거나 새 저장소로 옮긴 뒤에 공개합니다.
 
@@ -34,7 +34,7 @@
 | `models/museum/exit-sign.glb` | `model/museum/mdl-exit.glb` | [Low poly emergency exit sign](https://sketchfab.com/3d-models/low-poly-emergency-exit-sign-c722867b5bf5457daf598bb3bc68dd24) · Mckai · CC BY 4.0. 크레딧 화면에 표기 | 문제 없음 |
 | `models/museum/galaxy.glb` | `model/museum/mdl-rubin.glb` | [Need some space?](https://sketchfab.com/3d-models/need-some-space-d6521362b37b48e3a82bce4911409303) · Loïc Norgeot · CC BY 4.0. 장면과 크레딧 화면에 표기. 파일은 원본 그대로(거의 흰색인 점 5만 개)이고, 장면이 별의 위치만 읽어 색·밝기·크기를 새로 입힘(변경 사실도 함께 표기) | 문제 없음 |
 | `models/museum/lodos.glb` | `model/museum/mdl-spaceship.glb` | [Lodos](https://sketchfab.com/3d-models/lodos-ff4b129e2c9f4dac9a910362894646cb) · WKFO · CC BY-SA 4.0. 장면과 크레딧 화면에 표기. 변환한 이 파일도 CC BY-SA 4.0 | 문제 없음 |
-| `models/museum/gallery.glb` | `model/museum/mdl-gallery.glb` | Sketchfab 스토어의 유료 모델 [ART Gallery VR](https://sketchfab.com/3d-models/26458a69ea1a428783ae67381f8e5029)(vslite, US$14)로 보임. 양쪽 창, 바닥의 햇빛 자국, 칸막이까지 생김새가 같고 면 개수가 비슷함(4,856 / 5,008). 유료 모델은 파일을 다시 배포할 수 없음 | 교체 대상 |
+| 박물관 2층 갤러리 방 | 없음 | 코드로 만든 도형 (`src/scenes/museum/gallery-room.ts`, `GalleryRoom.tsx`). 2022년 모델을 대신함. 그 모델은 Sketchfab 스토어의 유료 모델 [ART Gallery VR](https://sketchfab.com/3d-models/26458a69ea1a428783ae67381f8e5029)(vslite, US$14)로 보여 다시 배포할 수 없었음. 새 방은 그 모델의 파일이나 텍스처를 쓰지 않고, 2022년 장면 코드에 있던 사진 자리만 그대로 두고 새로 설계함 | 문제 없음 |
 | 박물관의 울타리와 엘리베이터 | 없음 | 코드로 만든 도형 (`src/scenes/museum/Fence.tsx`, `Elevator.tsx`). 출처를 찾지 못한 2022년 모델을 대신함 | 문제 없음 |
 | `images/gallery/*.webp` 중 8장 | `img/museum/img-*.{png,jpg}` | 허블 우주망원경 사진. 사진별 출처와 표기는 [갤러리 사진](#갤러리-사진) 표. 설명 대화상자와 크레딧 화면에 표기 | 문제 없음 |
 | `images/gallery/horsehead-nebula.webp` | `img/museum/img-Horsehead nebula.jpg` | 허블 사진이 아니라 Ken Crawford의 사진 · CC BY-SA 3.0. 표기했고, 줄이고 형식을 바꾼 이 파일도 CC BY-SA 3.0 | 문제 없음 |
@@ -95,7 +95,6 @@
 | 마을 땅 | Kenney [City Kit (Roads)](https://kenney.nl/assets/city-kit-roads) + City Kit (Suburban)의 나무 | CC0 | KayKit [City Builder Bits](https://kaylousberg.itch.io/city-builder-bits) (CC0) |
 | 마을 하늘 | Poly Haven의 하늘 사진: [밤](https://polyhaven.com/a/kloppenheim_02_puresky), [해 질 녘](https://polyhaven.com/a/qwantani_dusk_2_puresky), [낮](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | CC0 | NASA [Deep Star Maps](https://svs.gsfc.nasa.gov/4851) |
 | 찬드라, 스피처 | NASA 3D Resources의 [Chandra](https://science.nasa.gov/3d-resources/chandra-x-ray-observatory/), [Spitzer](https://science.nasa.gov/3d-resources/spitzer-space-telescope/). Draco로 압축된 파일이라 변환할 때 풀어야 함 | NASA, 표기 | |
-| 갤러리 방 | 코드로 (긴 방, 양쪽 창, 칸막이). 사진을 거는 위치가 이미 코드에 있음 | 없음 | |
 | 달 땅 | 코드로 만든 지형에 Poly Haven의 [달 표면 재질](https://polyhaven.com/a/moon_meteor_01)과 [바위](https://polyhaven.com/a/moon_rock_01) | CC0 | SebastianSosnowski의 Moon - Giordano Bruno Crater (Sketchfab, CC BY 4.0) |
 
 받을 때 주의할 점:
