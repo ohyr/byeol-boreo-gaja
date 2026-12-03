@@ -23,14 +23,17 @@ export interface Exhibit {
 export const EXHIBITS: readonly Exhibit[] = [
   { id: 'hubble', model: { url: model('hubble.glb'), position: [0, 5, -33] }, plate: { position: [6.2, 1, -28], width: 3 } },
   { id: 'jwst', model: { url: model('jwst.glb'), position: [0, 5, 20], scale: 0.5 }, plate: { position: [6, 1, 22], width: 3.5 } },
+  // Chandra and Spitzer are NASA's own models now, with their origin in their middle. They hang where
+  // the 2022 ones hung, halfway between their rope barriers, the same size and the same way round:
+  // Chandra's mirror end toward the door, Spitzer lying down with its solar panel toward the aisle.
   {
     id: 'chandra',
-    model: { url: model('chandra.glb'), position: [30, 5, -11], rotationDeg: [0, 90, 0] },
+    model: { url: model('chandra.glb'), position: [25.14, 5.7, -10], rotationDeg: [0, 90, 0], scale: 0.45 },
     plate: { position: [30, 1, -7], width: 3 },
   },
   {
     id: 'spitzer',
-    model: { url: model('spitzer.glb'), position: [25, 5, 10], rotationDeg: [90, 180, 0], scale: 0.6 },
+    model: { url: model('spitzer.glb'), position: [25.14, 5, 10], rotationDeg: [0, 90, -90], scale: 1.6 },
     plate: { position: [30, 1, 12], width: 3 },
   },
   {

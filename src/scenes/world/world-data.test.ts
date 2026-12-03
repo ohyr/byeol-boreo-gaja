@@ -1,11 +1,13 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fromShip } from '@/scenes/shared/shuttle-spot'
 import {
   NPCS,
   NPC_BY_ID,
   NPC_TALK_RADIUS,
   SKY_TEXTURE,
+  SHUTTLE,
   SPAWN_SCATTER,
   WITCH_HOUSE,
   WORLD_MODEL_URLS,
@@ -62,6 +64,23 @@ describe('the fortune teller\'s house', () => {
     expect(x - houseX).toBeLessThan(25)
     expect(Math.abs(z - houseZ)).toBeGreaterThan(2)
     expect(Math.abs(z - houseZ)).toBeLessThan(8)
+  })
+})
+
+describe('the shuttle', () => {
+  it('points its nose away from the town, as in 2022', () => {
+    // A point further down the map (-z) and toward the road (+x) is ahead of it, not beside it.
+    const [right, ahead] = fromShip(SHUTTLE, SHUTTLE.position[0] + 10, SHUTTLE.position[2] - 10)
+    expect(ahead).toBeGreaterThan(0)
+    expect(Math.abs(right)).toBeLessThan(ahead)
+  })
+
+  it('has its pilot standing beside it, clear of the hull', () => {
+    const [x, , z] = NPC_BY_ID.spaceship.mark.position
+    const [right, ahead] = fromShip(SHUTTLE, x, z)
+    // The fuselage is 3 m to each side; the wings reach 13 m, but only well behind the middle.
+    expect(Math.abs(right)).toBeGreaterThan(8)
+    expect(Math.hypot(right, ahead)).toBeLessThan(18)
   })
 })
 

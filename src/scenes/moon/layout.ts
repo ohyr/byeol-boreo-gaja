@@ -1,6 +1,7 @@
 // Where things stand on the moon. Positions, rotations and scales are those of the 2022 scene.
 
 import type { Placement, Vec3 } from '@/scenes/shared/placement'
+import { SHUTTLE_URL, type ShuttleSpot } from '@/scenes/shared/shuttle-spot'
 
 /** The moon scene is built about 1.5 times larger than the town, so the player is too. */
 export const MOON_PLAYER_SCALE = 1.5
@@ -9,8 +10,12 @@ export const MOON_GRAVITY = 0.3
 
 export const MOON_GROUND: Placement = { url: '/models/moon/ground.glb', position: [0, -5, 0], rotationDeg: [0, -2, 0] }
 export const RABBIT: Placement = { url: '/models/moon/rabbit.glb', position: [0, -7, -25] }
-/** The ship that brought the player, and its pilot waiting to fly back. Both are the town's models. */
-export const SHIP: Placement = { url: '/models/world/spaceship.glb', position: [80.37, -5.8, 53], rotationDeg: [0, 140, 0], scale: 130 }
+/**
+ * The ship that brought the player, and its pilot waiting to fly back. Both are the town's models.
+ * The ship stands where the 2022 one stood, as long (101 units) and pointing the same way; the
+ * ground under its wheels is at this height, give or take a tenth.
+ */
+export const SHIP: ShuttleSpot = { position: [117.74, -5.35, 18.17], facingDeg: 140, scale: 2.73 }
 export const PILOT: Placement = { url: '/models/world/npc-spaceship.glb', position: [100, 1, 10.8], rotationDeg: [0, 260, 0], scale: 23 }
 /** Where the pilot actually stands (the model's origin is off to one side). */
 export const PILOT_SPOT: Vec3 = [94.2, 1, 9.8]
@@ -29,4 +34,4 @@ export function flagSlot(index: number): { x: number; z: number } {
   return { x: 15 * (index % 10) - 75, z: -37 - 10 * Math.floor(index / 10) }
 }
 
-export const MOON_MODEL_URLS: readonly string[] = [MOON_GROUND.url, RABBIT.url, SHIP.url, PILOT.url]
+export const MOON_MODEL_URLS: readonly string[] = [MOON_GROUND.url, RABBIT.url, SHUTTLE_URL, PILOT.url]

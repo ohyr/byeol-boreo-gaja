@@ -1,6 +1,7 @@
-// Builds the optimized, web-ready assets in public/ from the legacy project's raw assets.
+// Builds the optimized, web-ready assets in public/ from raw ones: the legacy project's, and the
+// models in assets-src/ that have since replaced some of them.
 //
-//   pnpm assets                      # reads ../byeolboleogaja/frontend/src/assets
+//   pnpm assets                      # reads ../byeolboleogaja/frontend/src/assets and assets-src/
 //   LEGACY_ASSETS=/path pnpm assets  # or point at another checkout of the 2022 repository
 //
 // The outputs are committed, so this only needs to run when the list below changes.
@@ -17,21 +18,82 @@ import {
   flatten,
   getBounds,
   join,
+  mergeDocuments,
   meshopt,
   metalRough,
+  palette,
   prune,
   simplify,
   textureCompress,
+  unpartition,
   weld,
 } from '@gltf-transform/functions'
+import draco3d from 'draco3d'
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer'
 import sharp from 'sharp'
+import { Color, Matrix4, Quaternion, Vector3 } from 'three'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const LEGACY = resolve(ROOT, process.env.LEGACY_ASSETS ?? '../byeolboleogaja/frontend/src/assets')
+/** Models that replaced 2022 ones, kept exactly as they were downloaded. ASSETS.md says where each is from. */
+const SOURCES = resolve(ROOT, 'assets-src')
 const TEXTURE_SIZE = 1024
 
-/** @type {{ from: string, to: string, simplify?: boolean, quantize?: boolean, dropHidden?: boolean, textureSize?: number, animated?: boolean }[]} */
+// The orbiter's colours. NASA's model comes all grey, but its materials follow the real paintwork:
+// one for the black tiles, one for the white blankets, one for the glass, and so on.
+const WHITE = { color: '#f2f2ee', roughness: 0.75 }
+const TILES = { color: '#1c1d21', roughness: 0.9 }
+const GLASS = { color: '#262b36', roughness: 0.25 }
+const ORBITER_PAINT = {
+  lambert3SG: WHITE,
+  lambert17SG: WHITE,
+  lambert2SG: WHITE,
+  lambert20SG: WHITE,
+  // payload bay doors, and the skin around the tail
+  lambert10SG: { color: '#e2e3de', roughness: 0.6 },
+  lambert15SG: { color: '#d8d9d5', roughness: 0.75 },
+  // the belly, the window frames, the edges of the tail
+  blinn3SG: TILES,
+  lambert12SG: TILES,
+  // nose cap and window panes; leading edges of the wings
+  blinn1SG: GLASS,
+  anisotropic1SG: GLASS,
+  lambert19SG: { color: '#7a7e86', roughness: 0.7 },
+  // thruster panels on the nose, the hatch
+  lambert13SG: { color: '#c4c7cc', roughness: 0.75 },
+  lambert18SG: { color: '#3a3d44', roughness: 0.8 },
+  lambert14SG: { color: '#8a8d93', roughness: 0.75 },
+  lambert5SG: { color: '#2c2f35', roughness: 0.8 },
+  // engines: their mounts, the bells outside, the bells inside
+  lambert4SG: { color: '#8c9097', roughness: 0.6, metalness: 0.4 },
+  blinn6SG: { color: '#4b4e55', roughness: 0.45, metalness: 0.7 },
+  blinn4SG: { color: '#3a3c42', roughness: 0.45, metalness: 0.7 },
+  boosters_initial: { color: '#6c7078', roughness: 0.45, metalness: 0.7 },
+  lambert9SG: { color: '#151619', roughness: 0.9 },
+}
+
+/**
+ * @typedef {object} ModelJob
+ * @property {string} from
+ * @property {string} to
+ * @property {string} [dir] where `from` is; the legacy assets unless given
+ * @property {string[]} [parts] more files laid over the first one, all at their own origin (kit parts)
+ * @property {boolean | { ratio: number, error: number }} [simplify]
+ * @property {boolean} [quantize]
+ * @property {boolean} [dropHidden]
+ * @property {number} [textureSize]
+ * @property {boolean} [animated]
+ * @property {boolean} [mergeAnimated] the file animates its parts one by one: without this they stay separate
+ *   meshes even after the animations are dropped (as the parts of the 2022 ground and of Lodos do)
+ * @property {RegExp} [without] materials whose triangles are left out; triangles with no material count as ''
+ * @property {Record<string, { color: string, roughness?: number, metalness?: number }>} [paint] new colours, by material name
+ * @property {boolean} [palette] flat colours only: gathers them into one small texture, so the model is one draw call
+ * @property {{ forward: string, up: string }} [facing] which way the model's nose and top point ('+x', '-z', ...); it is turned to face +z, top up
+ * @property {number} [longest] the model is scaled until its longest side is this long
+ * @property {[number, number, number]} [anchor] the point of its bounding box that becomes the origin: [0.5, 0, 0.5] is the middle of the underside
+ */
+
+/** @type {ModelJob[]} */
 const MODELS = [
   // The ground needs extra care:
   // - it ships camera/light animation tracks from the DCC export (dropped with all animations);
@@ -47,9 +109,7 @@ const MODELS = [
   },
   { from: 'model/world/mdl-library.glb', to: 'models/world/library.glb' },
   { from: 'model/world/mdl-observatory.glb', to: 'models/world/observatory.glb' },
-  { from: 'model/world/mdl-spaceship.glb', to: 'models/world/spaceship.glb' },
   { from: 'model/world/mdl-museum.glb', to: 'models/world/museum.glb' },
-  { from: 'model/world/mdl-satellite.glb', to: 'models/world/satellite.glb' },
   { from: 'model/world/mdl-npc-1.glb', to: 'models/world/npc-observatory.glb' },
   { from: 'model/world/mdl-npc-2.glb', to: 'models/world/npc-library.glb' },
   { from: 'model/world/mdl-npc-3.glb', to: 'models/world/npc-museum.glb' },
@@ -59,8 +119,6 @@ const MODELS = [
   // Museum, first floor: six space telescopes and the furniture around them.
   { from: 'model/museum/mdl-hubble.glb', to: 'models/museum/hubble.glb' },
   { from: 'model/museum/mdl-james.glb', to: 'models/museum/jwst.glb' },
-  { from: 'model/museum/mdl-chandra.glb', to: 'models/museum/chandra.glb' },
-  { from: 'model/museum/mdl-spitzer.glb', to: 'models/museum/spitzer.glb' },
   { from: 'model/museum/mdl-fermi.glb', to: 'models/museum/fermi.glb' },
   { from: 'model/museum/mdl-kepler.glb', to: 'models/museum/kepler.glb' },
   { from: 'model/museum/mdl-exit.glb', to: 'models/museum/exit-sign.glb' },
@@ -72,6 +130,52 @@ const MODELS = [
   { from: 'model/moon/mdl-moon-ground.glb', to: 'models/moon/ground.glb', simplify: false, textureSize: 2048 },
   // The rabbit is rigged and plays a looping clip: its skeleton and animation must survive.
   { from: 'model/moon/mdl-rabbit.glb', to: 'models/moon/rabbit.glb', simplify: false, animated: true },
+
+  // --- Replacements from NASA 3D Resources, read from assets-src/.
+
+  // Both telescopes are recentred, so a placement says where the middle of the exhibit is.
+  // Chandra has a stray cube with no material hidden inside it.
+  { dir: SOURCES, from: 'nasa/Chandra X-ray Observatory.glb', to: 'models/museum/chandra.glb', without: /^$/, anchor: [0.5, 0.5, 0.5] },
+  // Spitzer comes as 62,000 triangles in 43 flat colours.
+  {
+    dir: SOURCES,
+    from: 'nasa/Spitzer Space Telescope.glb',
+    to: 'models/museum/spitzer.glb',
+    anchor: [0.5, 0.5, 0.5],
+    palette: true,
+    simplify: { ratio: 0.35, error: 0.001 },
+  },
+  // The file is the whole launch stack. Only the orbiter is kept: the tank, the boosters, the wing
+  // decals (which have no picture) and thousands of bolt heads are left out. It ends up in metres,
+  // nose toward +z, standing on its origin.
+  {
+    dir: SOURCES,
+    from: 'nasa/Space Shuttle (A).glb',
+    to: 'models/world/spaceship.glb',
+    // every one of its 177 parts has a track of the launch
+    mergeAnimated: true,
+    without: /^(shuttlesrbsande.*|blinn2SG|initialShadingGr.*|lambert[78]SG)$/,
+    paint: ORBITER_PAINT,
+    palette: true,
+    simplify: { ratio: 0.4, error: 0.001 },
+    facing: { forward: '-z', up: '+y' },
+    longest: 37.2,
+    anchor: [0.5, 0, 0.5],
+  },
+  // Three parts of the kit, which are modelled to fit together at the origin. Turned over so the
+  // dishes point at the ground, and one unit from wing tip to wing tip.
+  {
+    dir: SOURCES,
+    from: 'nasa/Satellite Kit body 1.glb',
+    parts: ['nasa/Satellite Kit wings 2.glb', 'nasa/Satellite Kit radio 2.glb'],
+    to: 'models/world/satellite.glb',
+    paint: { 'SatelliteBodyMetal.001': { color: '#d9a441', roughness: 0.4, metalness: 0.6 } },
+    palette: true,
+    simplify: false,
+    facing: { forward: '+z', up: '-y' },
+    longest: 1,
+    anchor: [0.5, 0.5, 0.5],
+  },
 ]
 
 /** @type {{ from: string, to: string, width: number, height?: number, quality: number, trim?: boolean }[]} */
@@ -124,34 +228,140 @@ function dropHiddenGeometry(doc) {
   }
 }
 
+const AXES = { '+x': [1, 0, 0], '-x': [-1, 0, 0], '+y': [0, 1, 0], '-y': [0, -1, 0], '+z': [0, 0, 1], '-z': [0, 0, -1] }
+
+/** Reads a file, without the Draco compression some of them come with: the output gets meshopt instead. */
+async function read(io, path) {
+  const doc = await io.read(path)
+  doc.setLogger({ debug() {}, info() {}, warn() {}, error: console.error })
+  for (const extension of doc.getRoot().listExtensionsUsed()) {
+    if (extension.extensionName === 'KHR_draco_mesh_compression') extension.dispose()
+  }
+  return doc
+}
+
+/** Lays the scenes of other files over the first scene of `doc`, each where its own file put it. */
+async function addParts(io, doc, paths) {
+  const root = doc.getRoot()
+  const [scene] = root.listScenes()
+  for (const path of paths) mergeDocuments(doc, await read(io, path))
+  for (const other of root.listScenes().slice(1)) {
+    for (const child of other.listChildren()) {
+      other.removeChild(child)
+      scene.addChild(child)
+    }
+    other.dispose()
+  }
+  // One file's worth of data again, as a .glb requires.
+  await doc.transform(unpartition())
+}
+
+function removeMaterials(doc, pattern) {
+  for (const mesh of doc.getRoot().listMeshes()) {
+    for (const primitive of mesh.listPrimitives()) {
+      if (pattern.test(primitive.getMaterial()?.getName() ?? '')) primitive.dispose()
+    }
+  }
+}
+
+function paintMaterials(doc, paint) {
+  const seen = new Set()
+  for (const material of doc.getRoot().listMaterials()) {
+    const colours = paint[material.getName()]
+    if (!colours) continue
+    seen.add(material.getName())
+    // Colours are written the way they look (sRGB); the file wants them linear.
+    const { r, g, b } = new Color(colours.color)
+    material.setBaseColorFactor([r, g, b, 1]).setRoughnessFactor(colours.roughness ?? 0.8).setMetallicFactor(colours.metalness ?? 0)
+  }
+  const missing = Object.keys(paint).filter((name) => !seen.has(name))
+  if (missing.length) throw new Error(`No material to paint: ${missing.join(', ')}`)
+}
+
+/** Turns, sizes and moves the whole scene by hanging it under one new node. */
+function place(doc, { facing, longest, anchor }) {
+  const [scene] = doc.getRoot().listScenes()
+  const holder = doc.createNode('placed')
+  for (const child of scene.listChildren()) {
+    scene.removeChild(child)
+    holder.addChild(child)
+  }
+  scene.addChild(holder)
+
+  if (facing) {
+    const forward = new Vector3(...AXES[facing.forward])
+    const up = new Vector3(...AXES[facing.up])
+    const right = new Vector3().crossVectors(up, forward)
+    // Rows: where a point ends up along x (its right), y (its top) and z (its nose).
+    const turn = new Matrix4().set(right.x, right.y, right.z, 0, up.x, up.y, up.z, 0, forward.x, forward.y, forward.z, 0, 0, 0, 0, 1)
+    holder.setRotation(new Quaternion().setFromRotationMatrix(turn).toArray())
+  }
+  if (longest) {
+    const { min, max } = getBounds(scene)
+    const scale = longest / Math.max(...max.map((value, axis) => value - min[axis]))
+    holder.setScale([scale, scale, scale])
+  }
+  if (anchor) {
+    const { min, max } = getBounds(scene)
+    holder.setTranslation(min.map((value, axis) => -(value + anchor[axis] * (max[axis] - value))))
+  }
+}
+
+/** @param {ModelJob} options */
 async function optimizeModel(io, options) {
-  const { from, to, simplify: doSimplify = true, quantize = true, dropHidden = false, textureSize = TEXTURE_SIZE, animated = false } = options
-  const input = joinPath(LEGACY, from)
+  const { from, to, dir = LEGACY, simplify: doSimplify = true, quantize = true, dropHidden = false, textureSize = TEXTURE_SIZE, animated = false } = options
+  const input = joinPath(dir, from)
   const output = joinPath(ROOT, 'public', to)
   mkdirSync(dirname(output), { recursive: true })
 
-  const doc = await io.read(input)
-  doc.setLogger({ debug() {}, info() {}, warn() {}, error: console.error })
+  const doc = await read(io, input)
+  if (options.parts) await addParts(io, doc, options.parts.map((part) => joinPath(dir, part)))
   const root = doc.getRoot()
   // Most models stand still in the scenes (anything that turns is turned in code), and several carry
   // stray camera or light tracks from the tool they were exported with.
-  if (!animated) for (const animation of root.listAnimations()) animation.dispose()
+  if (!animated) {
+    for (const animation of root.listAnimations()) {
+      // A part that a channel still points at counts as animated, and is never merged with the others.
+      if (options.mergeAnimated) {
+        for (const channel of animation.listChannels()) channel.dispose()
+        for (const sampler of animation.listSamplers()) sampler.dispose()
+      }
+      animation.dispose()
+    }
+  }
   for (const camera of root.listCameras()) camera.dispose()
   if (dropHidden) dropHiddenGeometry(doc)
+  if (options.without) removeMaterials(doc, options.without)
+  if (options.paint) paintMaterials(doc, options.paint)
+  if (options.facing || options.longest || options.anchor) place(doc, options)
 
   // Merging meshes would break a rig, so animated models skip that step.
-  const transforms = animated ? [metalRough(), dedup(), weld()] : [metalRough(), dedup(), flatten(), join(), weld()]
-  if (doSimplify) transforms.push(simplify({ simplifier: MeshoptSimplifier, ratio: 0, error: 0.0001 }))
+  const transforms = [metalRough(), dedup()]
+  if (options.palette) {
+    // The palette only gathers plain colours: a specular tint would keep the materials apart.
+    for (const extension of root.listExtensionsUsed()) if (extension.extensionName === 'KHR_materials_specular') extension.dispose()
+    transforms.push(palette({ min: 2 }))
+  }
+  if (!animated) transforms.push(flatten(), join())
+  transforms.push(weld())
+  if (doSimplify) {
+    const { ratio = 0, error = 0.0001 } = doSimplify === true ? {} : doSimplify
+    transforms.push(simplify({ simplifier: MeshoptSimplifier, ratio, error }))
+  }
   transforms.push(
     prune(),
-    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [textureSize, textureSize], quality: 80 }),
+    // A palette is a few exact pixels: it stays as it is.
+    textureCompress({ encoder: sharp, targetFormat: 'webp', resize: [textureSize, textureSize], quality: 80, pattern: /^(?!Palette)/ }),
   )
   if (quantize) transforms.push(meshopt({ encoder: MeshoptEncoder, level: 'medium' }))
   await doc.transform(...transforms)
   await io.write(output, doc)
 
-  const primitives = root.listMeshes().reduce((n, mesh) => n + mesh.listPrimitives().length, 0)
-  console.log(`${mb(statSync(input).size)} MB -> ${mb(statSync(output).size)} MB  ${String(primitives).padStart(3)} draw calls  ${to}`)
+  const primitives = root.listMeshes().flatMap((mesh) => mesh.listPrimitives())
+  const triangles = Math.round(primitives.reduce((n, primitive) => n + (primitive.getIndices()?.getCount() ?? 0) / 3, 0))
+  console.log(
+    `${mb(statSync(input).size)} MB -> ${mb(statSync(output).size)} MB  ${String(primitives.length).padStart(3)} draw calls  ${String(triangles).padStart(6)} triangles  ${to}`,
+  )
 }
 
 async function optimizeImage({ from, to, width, height, quality, trim = false }) {
@@ -173,9 +383,13 @@ if (!existsSync(LEGACY)) {
 }
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready])
-const io = new NodeIO()
-  .registerExtensions(ALL_EXTENSIONS)
-  .registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder })
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
+  'meshopt.decoder': MeshoptDecoder,
+  'meshopt.encoder': MeshoptEncoder,
+  'draco3d.decoder': await draco3d.createDecoderModule(),
+})
 
-for (const model of MODELS) await optimizeModel(io, model)
-for (const image of IMAGES) await optimizeImage(image)
+// `pnpm assets <word>` builds only the outputs with that word in their path.
+const only = process.argv[2]
+for (const model of MODELS) if (!only || model.to.includes(only)) await optimizeModel(io, model)
+for (const image of IMAGES) if (!only || image.to.includes(only)) await optimizeImage(image)

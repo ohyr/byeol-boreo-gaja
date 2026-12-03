@@ -19,6 +19,8 @@ export interface CreditGroup {
 
 const sketchfab = (slug: string) => `https://sketchfab.com/3d-models/${slug}`
 const nasaModel = (slug: string) => `https://science.nasa.gov/3d-resources/${slug}/`
+/** A model's folder in NASA's own repository of the same collection, for the ones downloaded from there. */
+const nasaFiles = (folder: string) => `https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/${encodeURIComponent(folder)}`
 const hubbleImage = (id: string) => `https://esahubble.org/images/${id}/`
 const nasaImage = (slug: string) => `https://science.nasa.gov/asset/hubble/${slug}/`
 
@@ -90,6 +92,30 @@ export const CREDITS: readonly CreditGroup[] = [
         by: 'NASA',
         url: nasaModel('fermi-gamma-ray-large-area-space-telescope'),
         note: '박물관 1층. NASA 3D Resources',
+      },
+      {
+        name: 'Chandra X-ray Observatory',
+        by: 'NASA',
+        url: nasaFiles('Chandra X-ray Observatory'),
+        note: '박물관 1층. NASA 3D Resources',
+      },
+      {
+        name: 'Spitzer Space Telescope',
+        by: 'NASA',
+        url: nasaFiles('Spitzer Space Telescope'),
+        note: '박물관 1층. NASA 3D Resources',
+      },
+      {
+        name: 'Space Shuttle (A)',
+        by: 'NASA',
+        url: nasaFiles('Space Shuttle (A)'),
+        note: '월드와 달의 우주선. NASA 3D Resources. 궤도선만 남기고 색을 입혔고, 착륙 장치는 새로 만들어 달았습니다',
+      },
+      {
+        name: 'Satellite Kit',
+        by: 'NASA',
+        url: nasaFiles('Satellite Kit'),
+        note: '박물관 위를 도는 위성. NASA 3D Resources. 부품 세 개를 맞추고 몸통에 금색을 입혔습니다',
       },
     ],
   },

@@ -5,6 +5,7 @@
 // (the NPCs are about 7.7 units tall).
 
 import type { Placement, Vec3 } from '@/scenes/shared/placement'
+import { SHUTTLE_URL, type ShuttleSpot } from '@/scenes/shared/shuttle-spot'
 
 export type { Placement, Vec3 }
 
@@ -41,9 +42,14 @@ export const GROUND: Placement = { url: model('ground.glb'), position: [0, -5, 0
 export const BUILDINGS: readonly Placement[] = [
   { url: model('library.glb'), position: [82.276, 14.178, -183], rotationDeg: [0, 90, 0] },
   { url: model('observatory.glb'), position: [41.511, 29, -56.011], rotationDeg: [0, 90, 0], scale: 120 },
-  { url: model('spaceship.glb'), position: [-85, -2, -200], rotationDeg: [0, 140, 0], scale: 100 },
   { url: model('museum.glb'), position: [-54.671, -1.3, -86.823], scale: 2.3 },
 ]
+
+/**
+ * The shuttle is NASA's model now (`Shuttle.tsx`). It is parked where the 2022 one was, pointing the
+ * same way and as long: 78 units from nose to tail. The ground there is level, at this height.
+ */
+export const SHUTTLE: ShuttleSpot = { position: [-56.25, -1.33, -226.79], facingDeg: 140, scale: 2.1 }
 
 /**
  * The fortune teller's house is built in code (`WitchHouse.tsx`), not loaded. It stands where the
@@ -51,8 +57,13 @@ export const BUILDINGS: readonly Placement[] = [
  */
 export const WITCH_HOUSE: { position: Vec3; facingDeg: number } = { position: [-60, PAVEMENT_Y, -160.5], facingDeg: 90 }
 
-/** Hubble-like satellite circling above the museum. */
-export const SATELLITE: Placement = { url: model('satellite.glb'), position: [-69.931, 45.263, -98.965], scale: 100 }
+/**
+ * A satellite circling above the museum, put together from parts of NASA's Satellite Kit. The model
+ * is one unit from wing tip to wing tip with its origin in its middle; `position` is the middle of
+ * the circle it flies. Size, circle and speed are those of the 2022 one.
+ */
+export const SATELLITE: Placement = { url: model('satellite.glb'), position: [-69.931, 45.263, -98.965], scale: 51 }
+export const SATELLITE_ORBIT_RADIUS = 25
 export const SATELLITE_SECONDS_PER_TURN = 24
 
 export const NPCS: readonly NpcDef[] = [
@@ -170,6 +181,7 @@ export function nearestNpc(x: number, z: number, radius = NPC_TALK_RADIUS): Buil
 export const WORLD_MODEL_URLS: readonly string[] = [
   GROUND.url,
   ...BUILDINGS.map((building) => building.url),
+  SHUTTLE_URL,
   SATELLITE.url,
   ...NPCS.map((npc) => npc.model.url),
 ]

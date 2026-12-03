@@ -6,6 +6,7 @@ import type { Group } from 'three'
 import { Player } from '@/scenes/shared/Player'
 import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
+import { Shuttle } from '@/scenes/shared/Shuttle'
 import { StaticModel } from '@/scenes/shared/StaticModel'
 import { isPaused, useUiStore } from '@/store/ui'
 import { Lights } from './Lights'
@@ -20,13 +21,16 @@ import {
   ROAD_Y,
   NPCS,
   SATELLITE,
+  SATELLITE_ORBIT_RADIUS,
   SATELLITE_SECONDS_PER_TURN,
+  SHUTTLE,
   scatteredSpawn,
   WORLD_MODEL_URLS,
   type Placement,
 } from './world-data'
 
-const SATELLITE_AT_ORIGIN: Placement = { ...SATELLITE, position: [0, 0, 0] }
+/** The satellite inside the group that turns: out on the rim of its circle. */
+const SATELLITE_ON_CIRCLE: Placement = { ...SATELLITE, position: [0, 0, SATELLITE_ORBIT_RADIUS] }
 
 function Satellite() {
   const group = useRef<Group>(null)
@@ -37,7 +41,7 @@ function Satellite() {
 
   return (
     <group ref={group} position={SATELLITE.position}>
-      <StaticModel placement={SATELLITE_AT_ORIGIN} castShadow />
+      <StaticModel placement={SATELLITE_ON_CIRCLE} castShadow />
     </group>
   )
 }
@@ -74,6 +78,7 @@ export function WorldScene() {
           {BUILDINGS.map((building) => (
             <StaticModel key={building.url} placement={building} solid castShadow receiveShadow />
           ))}
+          <Shuttle spot={SHUTTLE} castShadow receiveShadow />
           <WitchHouse />
           <Satellite />
           {NPCS.map((npc) => (

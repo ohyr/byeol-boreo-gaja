@@ -50,6 +50,7 @@ export const TELESCOPES: readonly Telescope[] = [
       '엑스선으로 우주를 보는 망원경이에요. 엑스선은 지구 대기에 막혀 땅에서는 볼 수 없어서 우주로 올라가야 해요.',
       '블랙홀 주변, 초신성의 잔해, 은하단을 채운 뜨거운 가스처럼 수백만 도가 넘는 곳을 관측해요. 이름은 별의 최후를 연구한 천체물리학자 찬드라세카르에게서 따왔어요.',
     ],
+    modelCredit: '3D 모델: NASA "Chandra X-ray Observatory" (NASA 3D Resources)',
   },
   {
     id: 'spitzer',
@@ -61,6 +62,7 @@ export const TELESCOPES: readonly Telescope[] = [
       '적외선으로 먼지 구름 속에서 태어나는 별과 멀리 있는 차가운 천체를 관측한 망원경이에요. 망원경 자신의 열이 방해가 되지 않도록 아주 차갑게 식혀서 썼어요.',
       '지구를 뒤따라가며 태양을 도는 궤도에서 16년 넘게 일하고 2020년 1월에 임무를 마쳤어요. 지구 크기 행성 일곱 개가 도는 트라피스트-1 행성계를 밝히는 데도 한몫했어요.',
     ],
+    modelCredit: '3D 모델: NASA "Spitzer Space Telescope" (NASA 3D Resources)',
   },
   {
     id: 'fermi',

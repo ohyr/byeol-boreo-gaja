@@ -13,6 +13,7 @@ import type { ProximityPoint } from '@/scenes/shared/proximity'
 import { ProximityWatcher } from '@/scenes/shared/ProximityWatcher'
 import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
+import { Shuttle } from '@/scenes/shared/Shuttle'
 import { StaticModel } from '@/scenes/shared/StaticModel'
 import { usePlacedModel } from '@/scenes/shared/usePlacedModel'
 import { moonPaused, useMoonStore, type MoonTarget } from '@/store/moon'
@@ -202,7 +203,7 @@ export function MoonScene() {
             <CuboidCollider args={[1500, 1, 1500]} position={[0, -140, 0]} />
           </RigidBody>
           <Rabbit />
-          <StaticModel placement={SHIP} solid />
+          <Shuttle spot={SHIP} />
           <Pilot />
           <Flags />
           <Player spawn={MOON_SPAWN} scale={MOON_PLAYER_SCALE} gravityScale={MOON_GRAVITY} tracker={position} isPaused={moonPaused} />
