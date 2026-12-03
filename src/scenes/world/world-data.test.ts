@@ -53,6 +53,18 @@ describe('NPCs', () => {
     expect(NPC_BY_ID.horoscope.wears?.map((thing) => thing.kind)).toEqual(['top-hat'])
   })
 
+  it('gives the one at the library a book and the quokka her ears', () => {
+    expect(NPC_BY_ID.library.wears?.map((thing) => thing.kind)).toEqual(['book'])
+    expect(NPC_BY_ID.museum.wears?.map((thing) => thing.kind)).toEqual(['round-ears'])
+  })
+
+  it('makes the people about as tall as the player, who is about six units tall', () => {
+    for (const id of ['observatory', 'library', 'museum', 'spaceship'] as const) {
+      expect(NPC_BY_ID[id].height).toBeGreaterThan(6)
+      expect(NPC_BY_ID[id].height).toBeLessThan(7.5)
+    }
+  })
+
   it('has one per place, each with something to say', () => {
     expect(new Set(NPCS.map((npc) => npc.id)).size).toBe(NPCS.length)
     expect(Object.keys(NPC_BY_ID)).toHaveLength(5)

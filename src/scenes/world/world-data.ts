@@ -16,7 +16,7 @@ export type BuildingId = 'observatory' | 'library' | 'museum' | 'spaceship' | 'h
 
 /** Something an NPC has on. `wearables.ts` builds each kind; where it sits is measured from a bone. */
 export interface WornThing {
-  kind: 'top-hat'
+  kind: 'top-hat' | 'book' | 'round-ears'
   /** The bone it is fastened to, as named in the model file. */
   bone: string
   /** Where it sits, measured from the bone along the bone's own axes, in the model's units. */
@@ -99,8 +99,8 @@ export const SATELLITE_SECONDS_PER_TURN = 24
 const MARK_GAP = 1.6
 
 /**
- * An NPC standing at (x, z) on the floor of its block. `size` is that of its model, which is about
- * three units tall: its height to the top of its hat or ears, and half the width of its body.
+ * An NPC standing at (x, z) on the floor of its block. `size` is that of its model, in the model's
+ * own units: its height to the top of its hat or ears, and half the width of its body.
  */
 function standing(file: string, x: number, z: number, facingDeg: number, scale: number, size: { height: number; radius: number }) {
   const height = size.height * scale
@@ -113,15 +113,21 @@ function standing(file: string, x: number, z: number, facingDeg: number, scale: 
   }
 }
 
-// The five are characters from Quaternius' packs, standing where the 2022 ones stood.
+/** The people of Quaternius' packs are drawn in metres. This makes them a little taller than the player. */
+const PERSON_SCALE = 3.6
+/** A person to the top of the hair, and half the width of the body. */
+const PERSON = { height: 1.86, radius: 0.33 } as const
+
+// The five are characters from Quaternius' packs, standing where the 2022 ones stood: four people,
+// each made up to suit its name, and a rabbit.
 export const NPCS: readonly NpcDef[] = [
   {
     id: 'observatory',
     name: '오박사',
     place: '천문대',
     route: '/observatory',
-    // a wizard's hat with eyes
-    ...standing('npc-observatory.glb', 40.7, -59.7, 270, 2.5, { height: 2.6, radius: 1.1 }),
+    // a grey-haired professor in a white coat
+    ...standing('npc-observatory.glb', 40.7, -59.7, 270, PERSON_SCALE, PERSON),
     lines: [
       '안녕! 오늘의 포켓모ㄴ 아니... 여기는 별자리를 관측할 수 있는 천문대야!',
       '오로라와 별을 360° view로 보거나 스텔라리움을 통해 별자리 관측을 할 수 있어! 원하는 지역을 선택해 그 지역의 밤하늘도 볼 수 있어!',
@@ -133,8 +139,10 @@ export const NPCS: readonly NpcDef[] = [
     name: '박배우',
     place: '도서관',
     route: '/library',
-    // a visitor from further away, all tentacles
-    ...standing('npc-library.glb', 46, -178.9, 270, 2.2, { height: 3.3, radius: 1.1 }),
+    // an actress in an evening dress, with a heavy book in her arm
+    ...standing('npc-library.glb', 46, -178.9, 270, PERSON_SCALE, PERSON),
+    // Flat against her chest, under the left arm the asset script bends up to hold it.
+    wears: [{ kind: 'book', bone: 'Chest', position: [0, -0.05, 0.12], rotationDeg: [-8, 0, 0] }],
     lines: [
       '(무거워.....) 어? 안녕! 난 박배우야. 여기는 천문학에 대한 정보를 볼 수 있는 도서관이야.',
       '관심 있는 별이나 행성 등 관련된 책을 선택해 정보를 볼 수 있어.',
@@ -146,8 +154,10 @@ export const NPCS: readonly NpcDef[] = [
     name: '윤쿼카',
     place: '인공위성 박물관',
     route: '/museum',
-    // round, brown and whiskered: the nearest thing to a quokka
-    ...standing('npc-museum.glb', -33.5, -67.4, 45, 2.9, { height: 1.97, radius: 0.9 }),
+    // a woman in a quokka's browns, with a quokka's round ears
+    ...standing('npc-museum.glb', -33.5, -67.4, 45, PERSON_SCALE, { ...PERSON, height: 1.93 }),
+    // On the crown of her head, standing out of her hair.
+    wears: [{ kind: 'round-ears', bone: 'Head', position: [0, 0.22, 0] }],
     lines: [
       '안녕! 나는 윤쿼카야! 여기는 인공위성과 성운 사진을 볼 수 있는 박물관이야.',
       '1층에선 전시된 인공위성을 볼 수 있고 인공위성을 클릭하면 그에 대한 정보를 볼 수 있어! 그리고 2층엔 멋진 성운 이미지가 있으니 꼭 가보길 바라!',
@@ -159,7 +169,7 @@ export const NPCS: readonly NpcDef[] = [
     name: '이빙빙',
     place: '우주선',
     route: '/spaceship',
-    // a frog in a space suit
+    // an astronaut with the helmet on
     ...standing('npc-spaceship.glb', -43.3, -198.7, 60, PILOT_SCALE, PILOT_SIZE),
     lines: [
       '안녕. 난 이빙빙이야! 이건 다른 행성으로 떠날 수 있는 우주선이야.',
