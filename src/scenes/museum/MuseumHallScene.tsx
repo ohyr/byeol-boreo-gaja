@@ -6,7 +6,6 @@ import { TELESCOPE_BY_ID } from '@/data/telescopes'
 import { ClickTarget } from '@/scenes/shared/ClickTarget'
 import { Label } from '@/scenes/shared/Label'
 import type { LabelOptions } from '@/scenes/shared/label-texture'
-import type { Placement } from '@/scenes/shared/placement'
 import { Player } from '@/scenes/shared/Player'
 import type { ProximityPoint } from '@/scenes/shared/proximity'
 import { ProximityWatcher } from '@/scenes/shared/ProximityWatcher'
@@ -16,6 +15,7 @@ import { StaticModel } from '@/scenes/shared/StaticModel'
 import { usePlacedModel } from '@/scenes/shared/usePlacedModel'
 import { museumPaused, useMuseumStore, type MuseumTarget } from '@/store/museum'
 import { Elevator } from './Elevator'
+import { Fence } from './Fence'
 import {
   EXHIBITS,
   EXIT_SIGN,
@@ -92,20 +92,6 @@ function TelescopeExhibit({ exhibit }: { exhibit: Exhibit }) {
       <ClickTarget position={exhibit.plate.position} onActivate={open}>
         <boxGeometry args={[exhibit.plate.width, 1, 0.3]} />
       </ClickTarget>
-    </>
-  )
-}
-
-/** A rope barrier. Solid, so exhibits cannot be walked through. */
-function Fence({ placement }: { placement: Placement }) {
-  const { object, center, size } = usePlacedModel(placement)
-
-  return (
-    <>
-      <primitive object={object} />
-      <RigidBody type="fixed" colliders={false} position={[center.x, center.y, center.z]}>
-        <CuboidCollider args={[size.x / 2, size.y / 2, size.z / 2]} />
-      </RigidBody>
     </>
   )
 }
@@ -192,10 +178,10 @@ export function MuseumHallScene({ fromLift }: { fromLift: boolean }) {
           {EXHIBITS.map((exhibit) => (
             <TelescopeExhibit key={exhibit.id} exhibit={exhibit} />
           ))}
-          {FENCES.map((fence) => (
-            <Fence key={fence.position.join(',')} placement={fence} />
+          {FENCES.map((position) => (
+            <Fence key={position.join()} position={position} />
           ))}
-          <Elevator placement={HALL_ELEVATOR} />
+          <Elevator spot={HALL_ELEVATOR} />
           <Player
             spawn={fromLift ? HALL_LIFT_SPAWN : HALL_SPAWN}
             yaw={fromLift ? HALL_LIFT_YAW : 0}

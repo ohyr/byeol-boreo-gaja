@@ -1,8 +1,8 @@
-import { Stars, useAnimations, useGLTF } from '@react-three/drei'
+import { Stars, useAnimations, useGLTF, useTexture } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { CapsuleCollider, CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
-import { Box3, Raycaster, Vector3, type Group, type Mesh } from 'three'
+import { Raycaster, Vector3, type Group, type Mesh } from 'three'
 import { exposeDebug } from '@/lib/debug'
 import type { Flag } from '@/lib/flags'
 import { ClickTarget } from '@/scenes/shared/ClickTarget'
@@ -17,9 +17,10 @@ import { StaticModel } from '@/scenes/shared/StaticModel'
 import { usePlacedModel } from '@/scenes/shared/usePlacedModel'
 import { moonPaused, useMoonStore, type MoonTarget } from '@/store/moon'
 import { Earth } from './Earth'
+import { FlagPole } from './FlagPole'
 import {
-  FLAG_SCALE,
-  FLAG_URL,
+  FLAG_CLOTH_IMAGE,
+  FLAG_HEIGHT,
   flagSlot,
   MAX_FLAGS_SHOWN,
   MOON_GRAVITY,
@@ -113,48 +114,19 @@ function nameTag(nickname: string): LabelOptions {
   }
 }
 
-/**
- * The flag model is a pole about 490 units long with the cloth at the top, and its origin sits near
- * the cloth. The 2022 scene sank it into the ground until some 60 units stuck out; the same is done
- * here, measured from the terrain under each flag instead of from a fixed height.
- */
-const FLAG_ORIGIN_BELOW_GROUND = 6
-
-interface FlagShape {
-  /** How far the flag reaches above its origin, once scaled. */
-  rise: number
-}
-
-function useFlagShape(): FlagShape {
-  const { scene } = useGLTF(FLAG_URL)
-  return useMemo(() => {
-    const probe = scene.clone(true)
-    probe.scale.set(...FLAG_SCALE)
-    probe.updateMatrixWorld(true)
-    return { rise: new Box3().setFromObject(probe).max.y }
-  }, [scene])
-}
-
-function PlantedFlag({ flag, index, ground, rise }: { flag: Flag; index: number; ground: number; rise: number }) {
-  const { scene } = useGLTF(FLAG_URL)
+/** One visitor's flag, standing on the terrain under its spot, with their name over it. */
+function PlantedFlag({ flag, index, ground }: { flag: Flag; index: number; ground: number }) {
   const activate = useMoonStore((state) => state.activate)
   const { x, z } = flagSlot(index)
-  const top = ground - FLAG_ORIGIN_BELOW_GROUND + rise
-
-  const object = useMemo(() => {
-    const clone = scene.clone(true)
-    clone.scale.set(...FLAG_SCALE)
-    clone.position.set(x, ground - FLAG_ORIGIN_BELOW_GROUND, z)
-    return clone
-  }, [scene, x, z, ground])
+  const top = ground + FLAG_HEIGHT
   const tag = useMemo(() => nameTag(flag.nickname), [flag.nickname])
 
   return (
     <>
-      <primitive object={object} />
+      <FlagPole position={[x, ground, z]} />
       <Label position={[x + 4, top + 4, z]} size={[16, 4]} label={tag} transparent doubleSided />
-      <ClickTarget position={[x + 3, (ground + top) / 2, z]} onActivate={() => activate(`flag:${flag.id}`)}>
-        <boxGeometry args={[14, top - ground, 6]} />
+      <ClickTarget position={[x + 3.5, (ground + top) / 2, z]} onActivate={() => activate(`flag:${flag.id}`)}>
+        <boxGeometry args={[15, top - ground, 6]} />
       </ClickTarget>
     </>
   )
@@ -183,7 +155,6 @@ function NewestMarker({ top }: { top: number }) {
 function Flags() {
   const flags = useMoonStore((state) => state.flags)
   const heightAt = useTerrainHeight()
-  const { rise } = useFlagShape()
   const shown = flags.slice(0, MAX_FLAGS_SHOWN)
   const newest = flagSlot(0)
 
@@ -191,9 +162,9 @@ function Flags() {
     <>
       {shown.map((flag, index) => {
         const { x, z } = flagSlot(index)
-        return <PlantedFlag key={flag.id} flag={flag} index={index} ground={heightAt(x, z)} rise={rise} />
+        return <PlantedFlag key={flag.id} flag={flag} index={index} ground={heightAt(x, z)} />
       })}
-      {shown.length > 0 && <NewestMarker top={heightAt(newest.x, newest.z) - FLAG_ORIGIN_BELOW_GROUND + rise} />}
+      {shown.length > 0 && <NewestMarker top={heightAt(newest.x, newest.z) + FLAG_HEIGHT} />}
     </>
   )
 }
@@ -244,3 +215,4 @@ export function MoonScene() {
 }
 
 for (const url of MOON_MODEL_URLS) useGLTF.preload(url)
+useTexture.preload(FLAG_CLOTH_IMAGE)

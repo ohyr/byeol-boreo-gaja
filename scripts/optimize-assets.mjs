@@ -56,7 +56,6 @@ const MODELS = [
   { from: 'model/world/mdl-npc-3.glb', to: 'models/world/npc-museum.glb' },
   { from: 'model/world/mdl-npc-4.glb', to: 'models/world/npc-spaceship.glb' },
   { from: 'model/world/mdl-npc-5.glb', to: 'models/world/npc-horoscope.glb' },
-  { from: 'model/world/mdl-exclamation-mark.glb', to: 'models/world/exclamation-mark.glb' },
 
   // Museum, first floor: six space telescopes and the furniture around them.
   { from: 'model/museum/mdl-hubble.glb', to: 'models/museum/hubble.glb' },
@@ -65,8 +64,6 @@ const MODELS = [
   { from: 'model/museum/mdl-spitzer.glb', to: 'models/museum/spitzer.glb' },
   { from: 'model/museum/mdl-fermi.glb', to: 'models/museum/fermi.glb' },
   { from: 'model/museum/mdl-kepler.glb', to: 'models/museum/kepler.glb' },
-  { from: 'model/museum/mdl-fence.glb', to: 'models/museum/fence.glb' },
-  { from: 'model/museum/mdl-elevator.glb', to: 'models/museum/elevator.glb' },
   { from: 'model/museum/mdl-exit.glb', to: 'models/museum/exit-sign.glb' },
   // Second floor. The hall's lighting is baked into one big texture, so it keeps more pixels.
   { from: 'model/museum/mdl-gallery.glb', to: 'models/museum/gallery.glb', textureSize: 2048 },
@@ -78,7 +75,6 @@ const MODELS = [
   { from: 'model/moon/mdl-moon-ground.glb', to: 'models/moon/ground.glb', simplify: false, textureSize: 2048 },
   // The rabbit is rigged and plays a looping clip: its skeleton and animation must survive.
   { from: 'model/moon/mdl-rabbit.glb', to: 'models/moon/rabbit.glb', simplify: false, animated: true },
-  { from: 'model/moon/mdl-flag.glb', to: 'models/moon/flag.glb' },
 ]
 
 /** @type {{ from: string, to: string, width: number, height?: number, quality: number, trim?: boolean }[]} */

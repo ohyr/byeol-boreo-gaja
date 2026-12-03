@@ -19,8 +19,11 @@ export interface NpcDef {
   /** Where "입장하기" leads, or null while the inside of the place is not built yet. */
   route: string | null
   model: Placement
-  /** Exclamation mark floating above the NPC's head; its x/z is also where the NPC stands. */
-  mark: { position: Vec3; rotationDeg: Vec3 }
+  /**
+   * Exclamation mark floating over the NPC; its x/z is also where the NPC stands. The height is the
+   * top of the NPC's model plus 1.3, so the mark clears the head (in 2022 one sat inside a pair of ears).
+   */
+  mark: { position: Vec3 }
   lines: readonly string[]
 }
 
@@ -47,9 +50,6 @@ export const BUILDINGS: readonly Placement[] = [
 export const SATELLITE: Placement = { url: model('satellite.glb'), position: [-69.931, 45.263, -98.965], scale: 100 }
 export const SATELLITE_SECONDS_PER_TURN = 24
 
-export const EXCLAMATION_MARK_URL = model('exclamation-mark.glb')
-export const EXCLAMATION_MARK_SCALE = 3
-
 export const NPCS: readonly NpcDef[] = [
   {
     id: 'observatory',
@@ -57,7 +57,7 @@ export const NPCS: readonly NpcDef[] = [
     place: '천문대',
     route: '/observatory',
     model: { url: model('npc-observatory.glb'), position: [44, 2, -60], rotationDeg: [0, 270, 0], scale: 14 },
-    mark: { position: [40.691, 6, -59.7], rotationDeg: [0, 90, 0] },
+    mark: { position: [40.691, 6.9, -59.7] },
     lines: [
       '안녕! 오늘의 포켓모ㄴ 아니... 여기는 별자리를 관측할 수 있는 천문대야!',
       '오로라와 별을 360° view로 보거나 스텔라리움을 통해 별자리 관측을 할 수 있어! 원하는 지역을 선택해 그 지역의 밤하늘도 볼 수 있어!',
@@ -70,7 +70,7 @@ export const NPCS: readonly NpcDef[] = [
     place: '도서관',
     route: '/library',
     model: { url: model('npc-library.glb'), position: [49, 1.8, -179], rotationDeg: [0, 270, 0], scale: 12 },
-    mark: { position: [45.986, 5.901, -178.886], rotationDeg: [0, 90, 0] },
+    mark: { position: [45.986, 6.2, -178.886] },
     lines: [
       '(무거워.....) 어? 안녕! 난 박배우야. 여기는 천문학에 대한 정보를 볼 수 있는 도서관이야.',
       '관심 있는 별이나 행성 등 관련된 책을 선택해 정보를 볼 수 있어.',
@@ -83,7 +83,7 @@ export const NPCS: readonly NpcDef[] = [
     place: '인공위성 박물관',
     route: '/museum',
     model: { url: model('npc-museum.glb'), position: [-35, 2.4, -70], rotationDeg: [0, 30, 0], scale: 15 },
-    mark: { position: [-33.5, 7, -67.4], rotationDeg: [0, 30, 0] },
+    mark: { position: [-33.5, 7.5, -67.4] },
     lines: [
       '안녕! 나는 윤쿼카야! 여기는 인공위성과 성운 사진을 볼 수 있는 박물관이야.',
       '1층에선 전시된 인공위성을 볼 수 있고 인공위성을 클릭하면 그에 대한 정보를 볼 수 있어! 그리고 2층엔 멋진 성운 이미지가 있으니 꼭 가보길 바라!',
@@ -96,7 +96,7 @@ export const NPCS: readonly NpcDef[] = [
     place: '우주선',
     route: '/spaceship',
     model: { url: model('npc-spaceship.glb'), position: [-45, 2.5, -200], rotationDeg: [0, 60, 0], scale: 15 },
-    mark: { position: [-43.33, 7.5, -198.7], rotationDeg: [0, 70, 0] },
+    mark: { position: [-43.33, 7.6, -198.7] },
     lines: [
       '안녕. 난 이빙빙이야! 이건 다른 행성으로 떠날 수 있는 우주선이야.',
       '우주여행 목적지를 선택하면 떠날 수 있어! 행성에 대한 정보를 볼 수 있고 나만의 깃발을 꽂을 수도 있어.',
@@ -109,7 +109,7 @@ export const NPCS: readonly NpcDef[] = [
     place: '별자리 운세',
     route: '/horoscope',
     model: { url: model('npc-horoscope.glb'), position: [-45, 2.5, -156], rotationDeg: [0, 100, 0], scale: 15 },
-    mark: { position: [-41.555, 5, -156.6], rotationDeg: [0, 100, 0] },
+    mark: { position: [-41.555, 7.6, -156.6] },
     lines: [
       '어이 거기. 오늘 운세가 심상치 않아... 운세 한번 확인하고 가!',
       '여기에선 12가지 별자리의 운세를 확인 할 수 있어. 너의 생일에 맞는 별자리를 선택해봐!',
@@ -166,6 +166,5 @@ export const WORLD_MODEL_URLS: readonly string[] = [
   GROUND.url,
   ...BUILDINGS.map((building) => building.url),
   SATELLITE.url,
-  EXCLAMATION_MARK_URL,
   ...NPCS.map((npc) => npc.model.url),
 ]

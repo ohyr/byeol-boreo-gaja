@@ -1,13 +1,17 @@
 import { existsSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { flagSlot, MAX_FLAGS_SHOWN, MOON_MODEL_URLS } from './layout'
+import { FLAG_CLOTH_IMAGE, flagSlot, MAX_FLAGS_SHOWN, MOON_MODEL_URLS } from './layout'
 
 const publicDir = resolve(import.meta.dirname, '../../../public')
 
 describe('moon assets', () => {
   it.each(MOON_MODEL_URLS)('%s has been built into public/ (run `pnpm assets` if not)', (url) => {
     expect(existsSync(resolve(publicDir, `.${url}`))).toBe(true)
+  })
+
+  it('has the picture printed on the flags', () => {
+    expect(existsSync(resolve(publicDir, `.${FLAG_CLOTH_IMAGE}`))).toBe(true)
   })
 })
 

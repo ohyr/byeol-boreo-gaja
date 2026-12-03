@@ -2,13 +2,13 @@
 
 저장소를 공개하기 전에 아래 표의 "교체 대상"을 모두 없애야 합니다.
 
-원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진 한 장입니다(2026-12-03, 첫 배포 전). 나머지를 무엇으로 바꿀지는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
+원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진(2026-12-03, 첫 배포 전)과, 코드로 다시 만든 소품 네 가지(느낌표, 울타리, 엘리베이터, 달 깃대. 2026-12-03)입니다. 나머지를 무엇으로 바꿀지는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
 
 유료 에셋은 보통 구매한 사람이 자기 결과물에 넣어 쓰는 것만 허용하고, 파일 자체를 다시 배포하는 것은 금지합니다. 그런 파일이 섞여 있으므로, 교체를 마친 뒤에도 이 저장소를 그대로 공개하지 않습니다. 예전 파일이 커밋 기록에 남기 때문에, 기록을 정리하거나 새 저장소로 옮긴 뒤에 공개합니다.
 
 출처가 확인되어 계속 쓸 수 있는 것은 앱의 크레딧 화면(`/credits`, 데이터는 `src/data/credits.ts`)에 표기합니다. 표기가 필요한 에셋을 새로 쓰면 그 파일에도 추가하세요. 망원경 모델과 갤러리 사진은 설명 대화상자에도 표기합니다(`src/data/telescopes.ts`의 `modelCredit`, `src/data/gallery.ts`의 `credit`).
 
-`public/`의 파일은 물고기 머리 성운 사진을 빼면 모두 2022년 원본 저장소의 에셋을 `pnpm assets`로 변환한 것입니다. 원본 파일 경로는 원본 저장소의 `frontend/src/assets/` 기준입니다.
+`public/`의 파일은 물고기 머리 성운 사진을 빼면 모두 2022년 원본 저장소의 에셋을 `pnpm assets`로 변환한 것입니다. 코드로 다시 만든 것은 파일이 없고, 대신하게 된 2022년 파일은 `public/`에서 지웠습니다(예전 커밋 기록에는 남아 있습니다). 원본 파일 경로는 원본 저장소의 `frontend/src/assets/` 기준입니다.
 
 ## 지금 쓰는 것
 
@@ -22,7 +22,7 @@
 | `models/world/satellite.glb` | `model/world/mdl-satellite.glb` | 같은 3D 라이브러리의 인공위성(면 34,981개 일치). 조건은 우주선과 같음 | 교체 대상 |
 | `models/world/observatory.glb` | `model/world/mdl-observatory.glb` | 출처를 찾지 못함. 우주선·위성과 같은 도구(Microsoft glTF 내보내기)로 저장한 파일이라 3D 라이브러리에서 왔을 가능성이 큼 | 교체 대상 |
 | `models/world/npc-*.glb` (5개) | `model/world/mdl-npc-1…5.glb` | 출처를 찾지 못함. 같은 도구로 저장한 파일이고 생김새도 3D 라이브러리의 캐릭터와 비슷함 | 교체 대상 |
-| `models/world/exclamation-mark.glb` | `model/world/mdl-exclamation-mark.glb` | 출처를 찾지 못함. 같은 도구로 저장한 파일 | 교체 대상 |
+| 주민 머리 위의 느낌표 | 없음 | 코드로 만든 도형 (`src/scenes/world/Npc.tsx`). 출처를 찾지 못한 2022년 모델을 대신함 | 문제 없음 |
 | `textures/sky-world.webp` | `img/world/bg-world.jpg` | 출처를 찾지 못함 | 교체 대상 |
 | `images/logo.webp` | `img/common/logo-rmbg.png` | 원작 팀 로고. 팀원이 직접 그린 그림(2026-12-03 확인). 크레딧 화면의 원작 항목에 표기 | 문제 없음 |
 | `textures/pano-aurora.webp`, `images/pano-aurora-thumb.webp` | `img/observatory/img-aurora360-1.jpg` | [Unsplash 사진](https://unsplash.com/photos/IuyhXAia8EA) · Bryan Goff · Unsplash 라이선스(원본 코드 주석에 주소가 남아 있음). 표기 의무는 없지만 크레딧 화면에 표기 | 문제 없음 |
@@ -35,13 +35,13 @@
 | `models/museum/galaxy.glb` | `model/museum/mdl-rubin.glb` | [Need some space?](https://sketchfab.com/3d-models/need-some-space-d6521362b37b48e3a82bce4911409303) · Loïc Norgeot · CC BY 4.0. 장면과 크레딧 화면에 표기. 파일은 원본 그대로(거의 흰색인 점 5만 개)이고, 장면이 별의 위치만 읽어 색·밝기·크기를 새로 입힘(변경 사실도 함께 표기) | 문제 없음 |
 | `models/museum/lodos.glb` | `model/museum/mdl-spaceship.glb` | [Lodos](https://sketchfab.com/3d-models/lodos-ff4b129e2c9f4dac9a910362894646cb) · WKFO · CC BY-SA 4.0. 장면과 크레딧 화면에 표기. 변환한 이 파일도 CC BY-SA 4.0 | 문제 없음 |
 | `models/museum/gallery.glb` | `model/museum/mdl-gallery.glb` | Sketchfab 스토어의 유료 모델 [ART Gallery VR](https://sketchfab.com/3d-models/26458a69ea1a428783ae67381f8e5029)(vslite, US$14)로 보임. 양쪽 창, 바닥의 햇빛 자국, 칸막이까지 생김새가 같고 면 개수가 비슷함(4,856 / 5,008). 유료 모델은 파일을 다시 배포할 수 없음 | 교체 대상 |
-| `models/museum/fence.glb`, `elevator.glb` | `model/museum/mdl-*.glb` | 출처를 찾지 못함. 엘리베이터는 3ds Max에서 만든 모델(재질 이름이 러시아어) | 교체 대상 |
+| 박물관의 울타리와 엘리베이터 | 없음 | 코드로 만든 도형 (`src/scenes/museum/Fence.tsx`, `Elevator.tsx`). 출처를 찾지 못한 2022년 모델을 대신함 | 문제 없음 |
 | `images/gallery/*.webp` 중 8장 | `img/museum/img-*.{png,jpg}` | 허블 우주망원경 사진. 사진별 출처와 표기는 [갤러리 사진](#갤러리-사진) 표. 설명 대화상자와 크레딧 화면에 표기 | 문제 없음 |
 | `images/gallery/horsehead-nebula.webp` | `img/museum/img-Horsehead nebula.jpg` | 허블 사진이 아니라 Ken Crawford의 사진 · CC BY-SA 3.0. 표기했고, 줄이고 형식을 바꾼 이 파일도 CC BY-SA 3.0 | 문제 없음 |
 | `images/gallery/fishhead-nebula.webp` | 없음 (새로 받은 사진) | Wikimedia Commons의 [Astrophoto Andy 사진](https://commons.wikimedia.org/wiki/File:Fish_Head_Nebula_IC1795_-_Flickr_-_astrophotography_andy.jpg) · CC0. 성운이 가운데 오도록 자르고 줄임. 설명 대화상자와 크레딧 화면에 표기. 원작의 사진을 대신함([갤러리 사진](#갤러리-사진) 표 아래) | 문제 없음 |
 | `models/moon/rabbit.glb` | `model/moon/mdl-rabbit.glb` | [Rabbit Squat](https://sketchfab.com/3d-models/rabbit-squat-08d4bf632019457bbfb87c3a9b3b9803) · hanjum · CC BY 4.0. 달토끼 대화상자에 표기 | 문제 없음 |
 | `models/moon/ground.glb` | `model/moon/mdl-moon-ground.glb` | 출처를 찾지 못함. Blender로 내보낸 파일(텍스처 이름 "Space Demo 2") | 교체 대상 |
-| `models/moon/flag.glb` | `model/moon/mdl-flag.glb` | 깃대 모델의 출처를 찾지 못함. 깃발 천의 그림은 원작 팀 로고(팀원이 그림)라 그대로 쓸 수 있음 | 교체 대상 (모델만) |
+| 달의 깃발 | 없음 | 깃대와 천은 코드로 만든 도형 (`src/scenes/moon/FlagPole.tsx`), 천의 그림은 원작 팀 로고(`images/logo.webp`). 출처를 찾지 못한 2022년 깃대 모델을 대신함 | 문제 없음 |
 | 달 하늘의 지구 | 없음 | 코드로 그린 그림 (`src/scenes/moon/Earth.tsx`) | 문제 없음 |
 | 플레이어 캐릭터 | 없음 | 원작 팀 로고의 마스코트(팀원이 그림)를 코드로 만든 도형 (`src/scenes/avatar/`) | 문제 없음 |
 | 배경음 | 없음 | 브라우저에서 합성 (`src/audio/ambient.ts`) | 문제 없음 |
@@ -92,15 +92,11 @@
 | 관측소 | Quaternius [House Cylinder](https://poly.pizza/m/VQF43DYGQO) + 코드로 만든 돔과 틈 | CC0 | Inditrion Dradnon [Futuristic Observatory with Large Telescope](https://sketchfab.com/3d-models/futuristic-observatory-with-large-telescope-95cdd1bfbcae44d087a17ac8abbd8dd7) (CC BY 4.0) |
 | 우주선 | NASA [Space Shuttle (C)](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Space%20Shuttle%20(C)). 흰색뿐이라 색은 코드로 | NASA, 표기 | Zoe XR [Space Shuttle Orbiter](https://poly.pizza/m/bIAMfx1bHVY) (CC BY 3.0) |
 | 위성 | NASA [Satellite Kit](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Satellite%20Kit) | NASA, 표기 | Poly by Google [Satellite](https://poly.pizza/m/fmYHY1leH_P) (CC BY 3.0). 지금 모델과 닮음 |
-| 느낌표 | 코드로 (끝이 가는 원기둥 + 공) | 없음 | |
 | 마을 땅 | Kenney [City Kit (Roads)](https://kenney.nl/assets/city-kit-roads) + City Kit (Suburban)의 나무 | CC0 | KayKit [City Builder Bits](https://kaylousberg.itch.io/city-builder-bits) (CC0) |
 | 마을 하늘 | Poly Haven의 하늘 사진: [밤](https://polyhaven.com/a/kloppenheim_02_puresky), [해 질 녘](https://polyhaven.com/a/qwantani_dusk_2_puresky), [낮](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | CC0 | NASA [Deep Star Maps](https://svs.gsfc.nasa.gov/4851) |
 | 찬드라, 스피처 | NASA 3D Resources의 [Chandra](https://science.nasa.gov/3d-resources/chandra-x-ray-observatory/), [Spitzer](https://science.nasa.gov/3d-resources/spitzer-space-telescope/). Draco로 압축된 파일이라 변환할 때 풀어야 함 | NASA, 표기 | |
 | 갤러리 방 | 코드로 (긴 방, 양쪽 창, 칸막이). 사진을 거는 위치가 이미 코드에 있음 | 없음 | |
-| 울타리 | 코드로 (기둥 두 개 + 늘어진 줄) | 없음 | JeffK [Velvet Rope Low Poly Barrier](https://sketchfab.com/3d-models/velvet-rope-low-poly-barrier-cd909e07eca342d3a730db751372ef1a) (CC BY 4.0) |
-| 엘리베이터 | 코드로 (문 두 짝 + 버튼 판) | 없음 | |
 | 달 땅 | 코드로 만든 지형에 Poly Haven의 [달 표면 재질](https://polyhaven.com/a/moon_meteor_01)과 [바위](https://polyhaven.com/a/moon_rock_01) | CC0 | SebastianSosnowski의 Moon - Giordano Bruno Crater (Sketchfab, CC BY 4.0) |
-| 달 깃발 | 코드로 (깃대 + 팀 로고를 입힌 천) | 없음 | |
 
 받을 때 주의할 점:
 

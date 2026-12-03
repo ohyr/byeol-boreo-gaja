@@ -41,28 +41,32 @@ export const EXHIBITS: readonly Exhibit[] = [
   { id: 'kepler', model: { url: model('kepler.glb'), position: [-25, 5, 10] }, plate: { position: [-20, 1, 12], width: 3 } },
 ]
 
-const FENCE_POSITIONS: readonly Vec3[] = [
-  [65, -1.3, -10],
-  [40, -1.3, -30],
-  [20, -1.3, -30],
-  [-5, -1.3, -10],
-  [65, -1.3, 10],
-  [40, -1.3, 20],
-  [20, -1.3, 20],
-  [-5, -1.3, 10],
-  [45, -1.3, -10],
-  [15, -1.3, -10],
-  [45, -1.3, 10],
-  [15, -1.3, 10],
+/**
+ * Rope barriers, one on each side of every telescope, where the 2022 ones stood. Each runs front
+ * to back (along z); the position is its middle, on the floor.
+ */
+export const FENCES: readonly Vec3[] = [
+  [35.14, 0, -10],
+  [15.14, 0, -10],
+  [10.14, 0, -30],
+  [-9.86, 0, -30],
+  [-14.86, 0, -10],
+  [-34.86, 0, -10],
+  [35.14, 0, 10],
+  [15.14, 0, 10],
+  [10.14, 0, 20],
+  [-9.86, 0, 20],
+  [-14.86, 0, 10],
+  [-34.86, 0, 10],
 ]
 
-export const FENCES: readonly Placement[] = FENCE_POSITIONS.map((position) => ({
-  url: model('fence.glb'),
-  position,
-  rotationDeg: [0, 90, 0],
-}))
+/** Where a lift stands (the middle of its floor) and which way its doors face: 0 is toward +z. */
+export interface LiftSpot {
+  position: Vec3
+  facingDeg: number
+}
 
-export const HALL_ELEVATOR: Placement = { url: model('elevator.glb'), position: [-35, -0.1, 35], rotationDeg: [0, 140, 0], scale: 3 }
+export const HALL_ELEVATOR: LiftSpot = { position: [-35, 0, 35], facingDeg: 140 }
 
 /** The way out, on the rim of the platform. */
 export const HALL_DOOR: Vec3 = [0, 0, 50]
@@ -82,9 +86,9 @@ export const GALLERY_HALL: Placement = { url: model('gallery.glb'), position: [0
  * visitor who came up by lift stood at the other end of the hall with no lift in sight. The first is
  * the one they step out of; either takes them back down.
  */
-export const GALLERY_ELEVATORS: readonly Placement[] = [
-  { url: model('elevator.glb'), position: [0, 0, 55.4], rotationDeg: [0, 180, 0], scale: 3 },
-  { url: model('elevator.glb'), position: [0, 0, -55.4], scale: 3 },
+export const GALLERY_ELEVATORS: readonly LiftSpot[] = [
+  { position: [0, 0, 55.4], facingDeg: 180 },
+  { position: [0, 0, -55.4], facingDeg: 0 },
 ]
 
 /** Just out of the first lift, facing the pictures, far enough from it that the camera fits in between. */
@@ -122,5 +126,5 @@ export const GALAXY_URL = model('galaxy.glb')
 export const SPACE_SHIP_URL = model('lodos.glb')
 
 export const MUSEUM_MODEL_URLS: readonly string[] = [
-  ...new Set([...EXHIBITS.map((exhibit) => exhibit.model.url), FENCES[0]?.url ?? '', HALL_ELEVATOR.url, EXIT_SIGN.url, GALLERY_HALL.url]),
-].filter(Boolean)
+  ...new Set([...EXHIBITS.map((exhibit) => exhibit.model.url), EXIT_SIGN.url, GALLERY_HALL.url]),
+]

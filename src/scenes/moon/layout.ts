@@ -17,8 +17,10 @@ export const PILOT_SPOT: Vec3 = [94.2, 1, 9.8]
 
 export const MOON_SPAWN: Vec3 = [0, 2, 0]
 
-export const FLAG_URL = '/models/moon/flag.glb'
-export const FLAG_SCALE: Vec3 = [5, 8, 5]
+/** The team's logo, printed on every flag. */
+export const FLAG_CLOTH_IMAGE = '/images/logo.webp'
+/** How far the top of a flagpole is above the ground it stands on. */
+export const FLAG_HEIGHT = 40
 /** Three rows of ten behind the rabbit. */
 export const MAX_FLAGS_SHOWN = 30
 
@@ -27,4 +29,4 @@ export function flagSlot(index: number): { x: number; z: number } {
   return { x: 15 * (index % 10) - 75, z: -37 - 10 * Math.floor(index / 10) }
 }
 
-export const MOON_MODEL_URLS: readonly string[] = [MOON_GROUND.url, RABBIT.url, SHIP.url, PILOT.url, FLAG_URL]
+export const MOON_MODEL_URLS: readonly string[] = [MOON_GROUND.url, RABBIT.url, SHIP.url, PILOT.url]

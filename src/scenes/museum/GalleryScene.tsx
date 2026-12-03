@@ -130,8 +130,8 @@ export function GalleryScene({ fromPortal }: { fromPortal: boolean }) {
           <RigidBody type="fixed" colliders={false}>
             <CuboidCollider args={[80, 1, 80]} position={[0, -1.6, 0]} />
           </RigidBody>
-          {GALLERY_ELEVATORS.map((placement) => (
-            <Elevator key={placement.position.join()} placement={placement} />
+          {GALLERY_ELEVATORS.map((spot) => (
+            <Elevator key={spot.position.join()} spot={spot} />
           ))}
           {HUNG.map((entry) => (
             <FramedPicture key={entry.hanging.id} {...entry} />

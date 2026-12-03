@@ -1,30 +1,38 @@
-import { useCursor, useGLTF } from '@react-three/drei'
+import { useCursor } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { CapsuleCollider, RigidBody } from '@react-three/rapier'
-import { useMemo, useRef, useState } from 'react'
-import type { Group } from 'three'
+import { useRef, useState } from 'react'
+import { LatheGeometry, SphereGeometry, Vector2, type Group } from 'three'
 import { useUiStore } from '@/store/ui'
 import { playerPosition } from './player-state'
 import { StaticModel } from '@/scenes/shared/StaticModel'
-import { legacyRotation } from '@/scenes/shared/transforms'
-import {
-  EXCLAMATION_MARK_URL,
-  EXCLAMATION_MARK_SCALE,
-  PAVEMENT_Y,
-  nearestNpc,
-  type NpcDef,
-  type Vec3,
-} from './world-data'
+import { PAVEMENT_Y, nearestNpc, type NpcDef, type Vec3 } from './world-data'
 
 /** A drag that ends on an NPC is a camera move, not a click. */
 const CLICK_SLOP_PX = 6
 const BODY_HEIGHT = 8
 const BODY_RADIUS = 2.4
 
-function ExclamationMark({ position, rotationDeg }: { position: Vec3; rotationDeg: Vec3 }) {
-  const { scene } = useGLTF(EXCLAMATION_MARK_URL)
-  const object = useMemo(() => scene.clone(true), [scene])
-  const rotation = useMemo(() => legacyRotation(rotationDeg), [rotationDeg])
+/** The stroke of the "!": a bar with a rounded top that narrows toward the dot. About 1 tall. */
+const MARK_BAR = new LatheGeometry(
+  (
+    [
+      [0, -0.24],
+      [0.1, -0.24],
+      [0.13, -0.2],
+      [0.24, 0.58],
+      [0.22, 0.7],
+      [0.14, 0.76],
+      [0, 0.78],
+    ] as const
+  ).map(([radius, y]) => new Vector2(radius, y)),
+  20,
+)
+const MARK_DOT = new SphereGeometry(0.2, 20, 14)
+const MARK_COLOR = '#c81e1e'
+
+/** A red "!" bobbing over an NPC's head, the same size as the 2022 one. */
+function ExclamationMark({ position }: { position: Vec3 }) {
   const group = useRef<Group>(null)
   const time = useRef(0)
 
@@ -36,7 +44,12 @@ function ExclamationMark({ position, rotationDeg }: { position: Vec3; rotationDe
 
   return (
     <group ref={group} position={position}>
-      <primitive object={object} rotation={rotation} scale={EXCLAMATION_MARK_SCALE} />
+      <mesh geometry={MARK_BAR}>
+        <meshStandardMaterial color={MARK_COLOR} roughness={0.3} />
+      </mesh>
+      <mesh geometry={MARK_DOT} position={[0, -0.58, 0]}>
+        <meshStandardMaterial color={MARK_COLOR} roughness={0.3} />
+      </mesh>
     </group>
   )
 }
@@ -71,7 +84,7 @@ export function Npc({ npc }: { npc: NpcDef }) {
         <cylinderGeometry args={[BODY_RADIUS, BODY_RADIUS, BODY_HEIGHT, 12]} />
         <meshBasicMaterial transparent opacity={0} depthWrite={false} />
       </mesh>
-      <ExclamationMark position={npc.mark.position} rotationDeg={npc.mark.rotationDeg} />
+      <ExclamationMark position={npc.mark.position} />
     </group>
   )
 }
