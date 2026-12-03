@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { canContinue } from '@/lib/entry'
 import { isValidNickname, NICKNAME_MAX_LENGTH, randomNickname } from '@/lib/nickname'
 import { useSessionStore } from '@/store/session'
+import { useCoarsePointer } from '@/hooks/useCoarsePointer'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 const ORIGINAL_REPOSITORY = 'https://github.com/ohyr/byeolboleogaja'
@@ -15,6 +16,7 @@ const ORIGINAL_REPOSITORY = 'https://github.com/ohyr/byeolboleogaja'
 function NicknameForm({ initial, onSubmit, onCancel }: { initial: string; onSubmit: (nickname: string) => void; onCancel: () => void }) {
   const [value, setValue] = useState(initial)
   const valid = isValidNickname(value)
+  const coarse = useCoarsePointer()
 
   return (
     <form
@@ -32,8 +34,10 @@ function NicknameForm({ initial, onSubmit, onCancel }: { initial: string; onSubm
         <Label htmlFor="nickname">닉네임</Label>
         <Input
           id="nickname"
-          autoFocus
+          // On a phone the keyboard would come up at once and hide the buttons, though most people keep the suggestion.
+          autoFocus={!coarse}
           autoComplete="off"
+          enterKeyHint="go"
           value={value}
           maxLength={NICKNAME_MAX_LENGTH}
           aria-invalid={!valid}
@@ -67,6 +71,7 @@ export default function LandingPage() {
   // The suggested nickname; the dialog is open while there is one.
   const [suggestion, setSuggestion] = useState<string | null>(null)
   const returning = canContinue({ nickname, scarf })
+  const coarse = useCoarsePointer()
 
   return (
     <main className="relative flex h-full flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_120%,oklch(0.3_0.09_275),transparent_60%)]">
@@ -110,7 +115,15 @@ export default function LandingPage() {
       </footer>
 
       <Dialog open={suggestion !== null} onOpenChange={(open) => !open && setSuggestion(null)}>
-        <DialogContent className="sm:max-w-sm">
+        <DialogContent
+          className="sm:max-w-sm"
+          onOpenAutoFocus={(event) => {
+            // The dialog would otherwise focus the text box itself; on a phone, hold the dialog instead.
+            if (!coarse) return
+            event.preventDefault()
+            if (event.currentTarget instanceof HTMLElement) event.currentTarget.focus()
+          }}
+        >
           {suggestion !== null && (
             <NicknameForm
               key={suggestion}

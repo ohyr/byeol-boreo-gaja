@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { angleDelta, combineIntent, intentToWorld, isRunning, moveIntent, STICK_DEAD_ZONE, stickIntent, wantsRun } from './controls'
+import { angleDelta, combineIntent, intentToWorld, isRunning, moveIntent, pinchDistance, STICK_DEAD_ZONE, stickIntent, wantsRun } from './controls'
 
 const keys = (...codes: string[]) => new Set(codes)
 
@@ -93,6 +93,19 @@ describe('stickIntent', () => {
 
   it('is safe with a stick of no size', () => {
     expect(stickIntent(10, 10, 0)).toEqual({ x: 0, z: 0 })
+  })
+})
+
+describe('pinchDistance', () => {
+  it('brings the camera closer as the fingers spread, and back as they close', () => {
+    expect(pinchDistance(20, 100, 200)).toBe(10)
+    expect(pinchDistance(20, 100, 50)).toBe(40)
+    expect(pinchDistance(20, 100, 100)).toBe(20)
+  })
+
+  it('ignores a pinch with no gap to measure', () => {
+    expect(pinchDistance(20, 0, 100)).toBe(20)
+    expect(pinchDistance(20, 100, 0)).toBe(20)
   })
 })
 

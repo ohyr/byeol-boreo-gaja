@@ -11,6 +11,7 @@ import {
   combineIntent,
   intentToWorld,
   moveIntent,
+  pinchDistance,
   useKeyboard,
   wantsRun,
   type MoveIntent,
@@ -98,21 +99,47 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
     exposeDebug('place', (x: number, y: number, z: number) => body.current?.setTranslation({ x, y, z }, true))
   }, [])
 
-  // Drag (mouse or touch) orbits the camera, the wheel zooms.
+  // Drag (mouse or one finger) orbits the camera; the wheel, or two fingers pinching, zoom. Fingers
+  // on the stick or the buttons never reach the canvas, so walking and looking around can go together.
   useEffect(() => {
     const element = gl.domElement
+    /** Fingers on the canvas, where each one is now. */
+    const fingers = new Map<number, { x: number; y: number }>()
     let pointerId: number | null = null
     let lastX = 0
     let lastY = 0
+    let pinch: { gap: number; distance: number } | null = null
+
+    const fingerGap = () => {
+      const [a, b] = [...fingers.values()]
+      return a && b ? Math.hypot(a.x - b.x, a.y - b.y) : 0
+    }
+    const zoomTo = (wanted: number) => {
+      state.current.distance = MathUtils.clamp(wanted, (CAMERA.minDistance + 3) * scale, CAMERA.maxDistance * scale)
+    }
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return
+      element.setPointerCapture(event.pointerId)
+      if (event.pointerType === 'touch') {
+        fingers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+        if (fingers.size >= 2) {
+          // A second finger turns the drag into a pinch.
+          if (!pinch) pinch = { gap: fingerGap(), distance: state.current.distance }
+          pointerId = null
+          return
+        }
+      }
       pointerId = event.pointerId
       lastX = event.clientX
       lastY = event.clientY
-      element.setPointerCapture(event.pointerId)
     }
     const onPointerMove = (event: PointerEvent) => {
+      if (fingers.has(event.pointerId)) fingers.set(event.pointerId, { x: event.clientX, y: event.clientY })
+      if (pinch) {
+        zoomTo(pinchDistance(pinch.distance, pinch.gap, fingerGap()))
+        return
+      }
       if (event.pointerId !== pointerId) return
       const view = state.current
       view.yaw -= (event.clientX - lastX) * DRAG_YAW
@@ -121,14 +148,28 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
       lastY = event.clientY
     }
     const onPointerUp = (event: PointerEvent) => {
-      if (event.pointerId !== pointerId) return
-      pointerId = null
+      fingers.delete(event.pointerId)
       if (element.hasPointerCapture(event.pointerId)) element.releasePointerCapture(event.pointerId)
+      if (pinch) {
+        if (fingers.size >= 2) return
+        pinch = null
+        // The finger still down goes back to turning the camera, from where it is now so the view does not jump.
+        const [rest] = [...fingers.entries()]
+        pointerId = rest ? rest[0] : null
+        if (rest) {
+          lastX = rest[1].x
+          lastY = rest[1].y
+        }
+        return
+      }
+      if (event.pointerId === pointerId) pointerId = null
     }
-    const onWheel = (event: WheelEvent) => {
-      const view = state.current
-      const wanted = view.distance + event.deltaY * 0.02 * scale
-      view.distance = MathUtils.clamp(wanted, (CAMERA.minDistance + 3) * scale, CAMERA.maxDistance * scale)
+    const onWheel = (event: WheelEvent) => zoomTo(state.current.distance + event.deltaY * 0.02 * scale)
+    // `touch-action: none` is not enough for Safari on iPhone: a pinch the page does not zoom by
+    // still opens its tab overview, unless WebKit's own gesture events are cancelled too.
+    const keepGesture = (event: Event) => event.preventDefault()
+    const keepPinch = (event: TouchEvent) => {
+      if (event.touches.length > 1) event.preventDefault()
     }
 
     element.addEventListener('pointerdown', onPointerDown)
@@ -136,12 +177,18 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
     element.addEventListener('pointerup', onPointerUp)
     element.addEventListener('pointercancel', onPointerUp)
     element.addEventListener('wheel', onWheel, { passive: true })
+    element.addEventListener('gesturestart', keepGesture)
+    element.addEventListener('gesturechange', keepGesture)
+    element.addEventListener('touchmove', keepPinch, { passive: false })
     return () => {
       element.removeEventListener('pointerdown', onPointerDown)
       element.removeEventListener('pointermove', onPointerMove)
       element.removeEventListener('pointerup', onPointerUp)
       element.removeEventListener('pointercancel', onPointerUp)
       element.removeEventListener('wheel', onWheel)
+      element.removeEventListener('gesturestart', keepGesture)
+      element.removeEventListener('gesturechange', keepGesture)
+      element.removeEventListener('touchmove', keepPinch)
     }
   }, [gl, scale])
 

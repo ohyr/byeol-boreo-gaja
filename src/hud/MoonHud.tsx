@@ -207,6 +207,7 @@ function QuizRound({ questions, flags, onRetry, onClose }: { questions: readonly
             id="flag-message"
             autoFocus
             autoComplete="off"
+            enterKeyHint="done"
             value={message}
             maxLength={FLAG_MESSAGE_MAX_LENGTH}
             aria-invalid={!valid}

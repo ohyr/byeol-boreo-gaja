@@ -62,6 +62,15 @@ export function wantsRun(pressed: ReadonlySet<string>, stick: MoveIntent): boole
   return isRunning(pressed) || Math.hypot(stick.x, stick.z) > STICK_RUN_THRESHOLD
 }
 
+/**
+ * Camera distance after a two-finger pinch: fingers spread to twice their starting gap bring the
+ * camera to half the distance, as if the scene were stretched under them. A gap of zero changes nothing.
+ */
+export function pinchDistance(startDistance: number, startGap: number, gap: number): number {
+  if (startGap <= 0 || gap <= 0) return startDistance
+  return startDistance * (startGap / gap)
+}
+
 /** The stick wins while it is in use; otherwise the keyboard decides. */
 export function combineIntent(keys: MoveIntent, stick: MoveIntent): MoveIntent {
   return stick.x !== 0 || stick.z !== 0 ? stick : keys

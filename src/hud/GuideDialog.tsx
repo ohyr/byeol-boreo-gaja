@@ -1,14 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { useCoarsePointer } from '@/hooks/useCoarsePointer'
 import { cn } from '@/lib/utils'
 import { useSessionStore } from '@/store/session'
 import { useUiStore } from '@/store/ui'
 
+type GuideKeys = readonly { keys: readonly string[]; label: string }[]
+
 interface GuidePage {
   title: string
   body: string
-  keys?: readonly { keys: readonly string[]; label: string }[]
+  keys?: GuideKeys
+  /** What the page says instead on a touch screen, where there are no keys, wheel or clicks. */
+  touch?: { body: string; keys?: GuideKeys }
 }
 
 const PAGES: readonly GuidePage[] = [
@@ -20,6 +25,13 @@ const PAGES: readonly GuidePage[] = [
       { keys: ['Shift'], label: '달리기' },
       { keys: ['Space'], label: '점프' },
     ],
+    touch: {
+      body: '왼쪽 아래 조이스틱으로 월드를 걸어 다닐 수 있어요. 끝까지 밀면 달리고, 오른쪽 아래 화살표 버튼을 누르면 점프해요. 건물과 주민은 통과할 수 없고, 연석과 계단은 그냥 걸어 올라가면 돼요.',
+      keys: [
+        { keys: ['조이스틱'], label: '이동 · 달리기' },
+        { keys: ['↑'], label: '점프' },
+      ],
+    },
   },
   {
     title: '둘러보기',
@@ -28,11 +40,22 @@ const PAGES: readonly GuidePage[] = [
       { keys: ['드래그'], label: '시점 회전' },
       { keys: ['휠'], label: '확대 · 축소' },
     ],
+    touch: {
+      body: '화면을 손가락으로 끌면 시점이 돌아가고, 두 손가락을 벌리거나 오므리면 가까이 또는 멀리서 볼 수 있어요. 캐릭터는 보고 있는 방향을 기준으로 움직여요.',
+      keys: [
+        { keys: ['끌기'], label: '시점 회전' },
+        { keys: ['두 손가락'], label: '확대 · 축소' },
+      ],
+    },
   },
   {
     title: '주민에게 말 걸기',
     body: '머리 위에 느낌표가 떠 있는 주민을 클릭하거나, 가까이 가서 E 키를 누르면 그 장소를 소개해 줘요.',
     keys: [{ keys: ['E'], label: '말 걸기' }],
+    touch: {
+      body: '머리 위에 느낌표가 떠 있는 주민을 탭하거나, 가까이 가서 화면 아래에 뜨는 버튼을 누르면 그 장소를 소개해 줘요.',
+      keys: [{ keys: ['탭'], label: '말 걸기' }],
+    },
   },
   {
     title: '가 볼 곳',
@@ -46,19 +69,21 @@ const PAGES: readonly GuidePage[] = [
 
 function GuideBody({ onClose }: { onClose: () => void }) {
   const [index, setIndex] = useState(0)
+  const coarse = useCoarsePointer()
   const page = PAGES[index] ?? PAGES[0]
   const last = index === PAGES.length - 1
   if (!page) return null
+  const { body, keys } = (coarse && page.touch) || page
 
   return (
     <DialogContent className="sm:max-w-lg">
       <DialogHeader>
         <DialogTitle className="text-xl">{page.title}</DialogTitle>
-        <DialogDescription className="min-h-24 text-base leading-relaxed text-foreground">{page.body}</DialogDescription>
+        <DialogDescription className="min-h-24 text-base leading-relaxed text-foreground">{body}</DialogDescription>
       </DialogHeader>
-      {page.keys && (
+      {keys && (
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          {page.keys.map((entry) => (
+          {keys.map((entry) => (
             <li key={entry.label} className="flex items-center gap-2">
               <span className="flex gap-1">
                 {entry.keys.map((key) => (

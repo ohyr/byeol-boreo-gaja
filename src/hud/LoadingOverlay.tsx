@@ -22,7 +22,10 @@ export function LoadingOverlay() {
       <div className="h-1.5 w-56 overflow-hidden rounded-full bg-secondary">
         <div className="h-full rounded-full bg-primary transition-[width] duration-200" style={{ width: `${progress}%` }} />
       </div>
-      <p className="text-sm text-muted-foreground">불러오는 중… {Math.round(progress)}%</p>
+      <p className="text-sm text-muted-foreground">
+        {/* Files can all be in while the physics engine is still starting; "100%" would look stuck. */}
+        {progress < 100 ? `불러오는 중… ${Math.round(progress)}%` : '거의 다 됐어요…'}
+      </p>
       <p className="max-w-sm px-6 text-center text-sm text-foreground/80">
         <span className="mr-1.5 font-semibold text-primary">알고 있나요?</span>
         {FACT_OF_THE_VISIT}
