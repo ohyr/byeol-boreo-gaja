@@ -1,0 +1,4 @@
+# Read by Cloudflare when the site is deployed; applies to every static file and page.
+# For crawlers that fetch a page or a picture without reading robots.txt first.
+/*
+  X-Robots-Tag: noindex, nofollow

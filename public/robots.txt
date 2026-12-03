@@ -1,0 +1,4 @@
+# The site is open to anyone who has the address, but it is not meant to be found by search yet:
+# some of the 2022 models are still waiting to be replaced (see ASSETS.md in the repository).
+User-agent: *
+Disallow: /
