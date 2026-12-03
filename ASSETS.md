@@ -1,6 +1,6 @@
 # 에셋 출처
 
-저장소를 공개하기 전에 아래 표의 "교체 대상"과 "팀원에게 확인"을 모두 없애야 합니다.
+저장소를 공개하기 전에 아래 표의 "교체 대상"을 모두 없애야 합니다.
 
 원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 교체는 아직 하지 않았습니다. 무엇으로 바꿀지는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
 
@@ -17,7 +17,7 @@
 | `models/world/ground.glb` | `model/world/mdl-ground.glb` | 출처를 찾지 못함. 3ds Max(V-Ray) 장면을 Blender로 내보낸 파일 | 교체 대상 |
 | `models/world/library.glb` | `model/world/mdl-library.glb` | 출처를 찾지 못함. Blender로 내보낸 파일(노드 이름 `Library_Large_003`) | 교체 대상 |
 | `models/world/museum.glb` | `model/world/mdl-museum.glb` | 출처를 찾지 못함. Blender로 내보낸 파일(노드 이름 `CornerHouse`, `Columns`) | 교체 대상 |
-| `models/world/witch-house.glb` | `model/world/mdl-witchhouse.glb` | 출처를 찾지 못함. 원기둥·반구 같은 기본 도형을 이어 붙인 구조라, 팀원이 웹 3D 도구로 직접 만들었을 수 있음. 그렇다면 문제 없음 | 팀원에게 확인 |
+| `models/world/witch-house.glb` | `model/world/mdl-witchhouse.glb` | 출처를 찾지 못함. 원기둥·반구 같은 기본 도형을 이어 붙인 구조라 팀원이 직접 만들었을 수도 있지만, 팀원도 기억하지 못함(2026-12-03 확인) | 교체 대상 |
 | `models/world/spaceship.glb` | `model/world/mdl-spaceship.glb` | Windows의 "3D 라이브러리"(그림판 3D와 3D 뷰어에 딸린 모델 모음)에 있던 우주왕복선. 면 13,079개가 똑같은 모델이 Sketchfab에 "Paint 3D 모델"이라는 설명으로 여러 번 올라와 있음. Microsoft가 이 모델을 웹사이트에 싣거나 파일로 다시 배포해도 된다고 허락한 조항은 찾지 못함 | 교체 대상 |
 | `models/world/satellite.glb` | `model/world/mdl-satellite.glb` | 같은 3D 라이브러리의 인공위성(면 34,981개 일치). 조건은 우주선과 같음 | 교체 대상 |
 | `models/world/observatory.glb` | `model/world/mdl-observatory.glb` | 출처를 찾지 못함. 우주선·위성과 같은 도구(Microsoft glTF 내보내기)로 저장한 파일이라 3D 라이브러리에서 왔을 가능성이 큼 | 교체 대상 |
@@ -86,7 +86,7 @@
 | 주민 5명 | Quaternius [Ultimate Monsters](https://quaternius.com/packs/ultimatemonsters.html)의 토끼·마법사·고양이·외계인과 [Ultimate Space Kit의 우주비행사](https://poly.pizza/m/0D54W8yfrA). 움직임이 들어 있음 | CC0 | Kenney [Animated Characters](https://kenney.nl/assets/animated-characters-protagonists) (CC0, 사람 5명) |
 | 도서관 | Quaternius [Town House](https://poly.pizza/m/imVkxz7oZD) | CC0 | Poly by Google [Palace](https://poly.pizza/m/f5wb0x6Qk3j) (CC BY 3.0). 지금 건물과 가장 닮음 |
 | 박물관 | 코드로 만든 둥근 몸체에 Quaternius [Geodesic Dome](https://poly.pizza/m/T7Ge6maWq4)([Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html)) | CC0 | Kenney [Space Kit](https://kenney.nl/assets/space-kit)의 격납고 (CC0) |
-| 마녀의 집 (팀원이 만든 것이 아닐 때) | Isa Lousberg [House](https://poly.pizza/m/jFBoxLuAXY) + Quaternius [버섯](https://poly.pizza/m/db1tjMhmiA) + 코드로 만든 고깔 지붕 | CC0 | Pedram Ashoori [Mushroom House](https://sketchfab.com/3d-models/mushroom-house-c9acbc987a314e0cb869247b27866035) (CC BY 4.0) |
+| 마녀의 집 | 코드로 (둥근 몸체, 고깔 지붕, 굴뚝). 지금 모델의 배치를 본뜨지 않고 같은 분위기로 새로 디자인 | 없음 | Isa Lousberg [House](https://poly.pizza/m/jFBoxLuAXY) + Quaternius [버섯](https://poly.pizza/m/db1tjMhmiA) (CC0), Pedram Ashoori [Mushroom House](https://sketchfab.com/3d-models/mushroom-house-c9acbc987a314e0cb869247b27866035) (CC BY 4.0) |
 | 관측소 | Quaternius [House Cylinder](https://poly.pizza/m/VQF43DYGQO) + 코드로 만든 돔과 틈 | CC0 | Inditrion Dradnon [Futuristic Observatory with Large Telescope](https://sketchfab.com/3d-models/futuristic-observatory-with-large-telescope-95cdd1bfbcae44d087a17ac8abbd8dd7) (CC BY 4.0) |
 | 우주선 | NASA [Space Shuttle (C)](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Space%20Shuttle%20(C)). 흰색뿐이라 색은 코드로 | NASA, 표기 | Zoe XR [Space Shuttle Orbiter](https://poly.pizza/m/bIAMfx1bHVY) (CC BY 3.0) |
 | 위성 | NASA [Satellite Kit](https://github.com/nasa/NASA-3D-Resources/tree/master/3D%20Models/Satellite%20Kit) | NASA, 표기 | Poly by Google [Satellite](https://poly.pizza/m/fmYHY1leH_P) (CC BY 3.0). 지금 모델과 닮음 |
