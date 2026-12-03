@@ -14,6 +14,17 @@ export type { Placement, Vec3 }
 
 export type BuildingId = 'observatory' | 'library' | 'museum' | 'spaceship' | 'horoscope'
 
+/** Something an NPC has on. `wearables.ts` builds each kind; where it sits is measured from a bone. */
+export interface WornThing {
+  kind: 'top-hat'
+  /** The bone it is fastened to, as named in the model file. */
+  bone: string
+  /** Where it sits, measured from the bone along the bone's own axes, in the model's units. */
+  position: Vec3
+  rotationDeg?: Vec3
+  scale?: number
+}
+
 export interface NpcDef {
   id: BuildingId
   /** NPC's name, shown as the dialog title. */
@@ -28,6 +39,8 @@ export interface NpcDef {
   radius: number
   /** Exclamation mark floating over the NPC: right above it, clear of its head. */
   mark: { position: Vec3 }
+  /** What it has on, if anything. */
+  wears?: readonly WornThing[]
   lines: readonly string[]
 }
 
@@ -159,8 +172,11 @@ export const NPCS: readonly NpcDef[] = [
     name: '권토끼',
     place: '별자리 운세',
     route: '/horoscope',
-    // a rabbit, carrot in hand
+    // a rabbit, carrot in hand, in a magician's top hat as in 2022
     ...standing('npc-horoscope.glb', -41.6, -156.6, 90, 2.2, { height: 3.45, radius: 0.9 }),
+    // On the crown of its head, between the ears. The head bone leans forward: the hat is set
+    // upright again and then tipped a little to one side.
+    wears: [{ kind: 'top-hat', bone: 'Head', position: [0.03, 0.6, -0.04], rotationDeg: [-18, 0, -9] }],
     lines: [
       '어이 거기. 오늘 운세가 심상치 않아... 운세 한번 확인하고 가!',
       '여기에선 12가지 별자리의 운세를 확인 할 수 있어. 너의 생일에 맞는 별자리를 선택해봐!',

@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { PILOT_URL } from '@/scenes/shared/pilot'
@@ -34,7 +34,25 @@ describe('world assets', () => {
   })
 })
 
+/** The names of the nodes (bones among them) in a .glb file, read from its JSON part. */
+function nodeNames(path: string): string[] {
+  const file = readFileSync(path)
+  const json = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12)).toString('utf8')) as { nodes: { name?: string }[] }
+  return json.nodes.map((node) => node.name ?? '')
+}
+
 describe('NPCs', () => {
+  it('fastens whatever an NPC has on to a bone that its model has', () => {
+    for (const npc of NPCS) {
+      const bones = nodeNames(resolve(publicDir, `.${npc.model.url}`))
+      for (const thing of npc.wears ?? []) expect(bones, `${npc.name}: ${thing.kind}`).toContain(thing.bone)
+    }
+  })
+
+  it('puts a top hat on the rabbit, as in 2022', () => {
+    expect(NPC_BY_ID.horoscope.wears?.map((thing) => thing.kind)).toEqual(['top-hat'])
+  })
+
   it('has one per place, each with something to say', () => {
     expect(new Set(NPCS.map((npc) => npc.id)).size).toBe(NPCS.length)
     expect(Object.keys(NPC_BY_ID)).toHaveLength(5)

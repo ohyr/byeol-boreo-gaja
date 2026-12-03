@@ -6,6 +6,7 @@ import { LatheGeometry, SphereGeometry, Vector2, type Group } from 'three'
 import { useUiStore } from '@/store/ui'
 import { Character } from '@/scenes/shared/Character'
 import { playerPosition } from './player-state'
+import { wearablesOf } from './wearables'
 import { nearestNpc, type NpcDef, type Vec3 } from './world-data'
 
 /** A drag that ends on an NPC is a camera move, not a click. */
@@ -62,7 +63,7 @@ export function Npc({ npc }: { npc: NpcDef }) {
 
   return (
     <group>
-      <Character spot={npc.model} castShadow />
+      <Character spot={npc.model} castShadow wears={wearablesOf(npc)} />
       <RigidBody type="fixed" colliders={false} position={center}>
         <CapsuleCollider args={[Math.max(0.1, npc.height / 2 - npc.radius), npc.radius]} />
       </RigidBody>
