@@ -7,6 +7,7 @@ import {
   NPC_TALK_RADIUS,
   SKY_TEXTURE,
   SPAWN_SCATTER,
+  WITCH_HOUSE,
   WORLD_MODEL_URLS,
   WORLD_SPAWN,
   nearestNpc,
@@ -48,6 +49,19 @@ describe('NPCs', () => {
       const dz = npc.mark.position[2] - npc.model.position[2]
       expect(Math.hypot(dx, dz)).toBeLessThan(5)
     }
+  })
+})
+
+describe('the fortune teller\'s house', () => {
+  it('has its keeper out front, beside the doorstep rather than on it', () => {
+    const [x, , z] = NPC_BY_ID.horoscope.mark.position
+    const [houseX, , houseZ] = WITCH_HOUSE.position
+    // The door faces +x. The doorstep reaches 16 from the middle of the house and is 5 wide each way.
+    expect(WITCH_HOUSE.facingDeg).toBe(90)
+    expect(x - houseX).toBeGreaterThan(16)
+    expect(x - houseX).toBeLessThan(25)
+    expect(Math.abs(z - houseZ)).toBeGreaterThan(2)
+    expect(Math.abs(z - houseZ)).toBeLessThan(8)
   })
 })
 

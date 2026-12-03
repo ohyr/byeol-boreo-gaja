@@ -50,7 +50,6 @@ const MODELS = [
   { from: 'model/world/mdl-spaceship.glb', to: 'models/world/spaceship.glb' },
   { from: 'model/world/mdl-museum.glb', to: 'models/world/museum.glb' },
   { from: 'model/world/mdl-satellite.glb', to: 'models/world/satellite.glb' },
-  { from: 'model/world/mdl-witchhouse.glb', to: 'models/world/witch-house.glb' },
   { from: 'model/world/mdl-npc-1.glb', to: 'models/world/npc-observatory.glb' },
   { from: 'model/world/mdl-npc-2.glb', to: 'models/world/npc-library.glb' },
   { from: 'model/world/mdl-npc-3.glb', to: 'models/world/npc-museum.glb' },

@@ -43,8 +43,13 @@ export const BUILDINGS: readonly Placement[] = [
   { url: model('observatory.glb'), position: [41.511, 29, -56.011], rotationDeg: [0, 90, 0], scale: 120 },
   { url: model('spaceship.glb'), position: [-85, -2, -200], rotationDeg: [0, 140, 0], scale: 100 },
   { url: model('museum.glb'), position: [-54.671, -1.3, -86.823], scale: 2.3 },
-  { url: model('witch-house.glb'), position: [-60, 15.925, -140], rotationDeg: [180.947, 90, -179.957], scale: 0.3 },
 ]
+
+/**
+ * The fortune teller's house is built in code (`WitchHouse.tsx`), not loaded. It stands where the
+ * 2022 one stood: the middle of its floor is here, and its door faces the road (90 degrees is +x).
+ */
+export const WITCH_HOUSE: { position: Vec3; facingDeg: number } = { position: [-60, PAVEMENT_Y, -160.5], facingDeg: 90 }
 
 /** Hubble-like satellite circling above the museum. */
 export const SATELLITE: Placement = { url: model('satellite.glb'), position: [-69.931, 45.263, -98.965], scale: 100 }

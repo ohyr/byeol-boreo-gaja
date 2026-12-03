@@ -13,6 +13,7 @@ import { Npc, NpcProximity } from './Npc'
 import { MoveReporter, Peers } from './Peers'
 import { playerPosition, trackPlayerMotion } from './player-state'
 import { Sky } from './Sky'
+import { WitchHouse } from './WitchHouse'
 import {
   BUILDINGS,
   GROUND,
@@ -73,6 +74,7 @@ export function WorldScene() {
           {BUILDINGS.map((building) => (
             <StaticModel key={building.url} placement={building} solid castShadow receiveShadow />
           ))}
+          <WitchHouse />
           <Satellite />
           {NPCS.map((npc) => (
             <Npc key={npc.id} npc={npc} />
