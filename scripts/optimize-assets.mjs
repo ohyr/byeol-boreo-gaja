@@ -107,7 +107,6 @@ const MODELS = [
   { from: 'model/museum/mdl-spaceship.glb', to: 'models/museum/lodos.glb' },
 
   // The moon. The terrain is one big textured mesh seen up close, so it keeps a larger texture.
-  { from: 'model/moon/mdl-moon-ground.glb', to: 'models/moon/ground.glb', simplify: false, textureSize: 2048 },
   // The rabbit is rigged and plays a looping clip: its skeleton and animation must survive.
   { from: 'model/moon/mdl-rabbit.glb', to: 'models/moon/rabbit.glb', simplify: false, animated: true },
 
@@ -197,10 +196,31 @@ const MODELS = [
     longest: 96,
     anchor: [0.5, 0, 0.5],
   },
+
+  // --- From Poly Haven (CC0), read from assets-src/.
+
+  // A boulder for the moon, scanned from a real stone: one unit across, standing on its origin. The
+  // scene scatters over a hundred copies of it at many sizes. The file holds the stone four times,
+  // from fine to coarse; the coarsest is plenty for that.
+  {
+    dir: SOURCES,
+    from: 'polyhaven/moon_rock_01/moon_rock_01_1k.gltf',
+    to: 'models/moon/rock.glb',
+    dropNodes: /_LOD[012]$/,
+    simplify: false,
+    textureSize: 512,
+    longest: 1,
+    anchor: [0.5, 0, 0.5],
+  },
 ]
 
-/** @type {{ from: string, to: string, width: number, height?: number, quality: number, trim?: boolean }[]} */
+/** @type {{ from: string, to: string, dir?: string, width: number, height?: number, quality: number, trim?: boolean }[]} */
 const IMAGES = [
+  // The dust of the moon, from Poly Haven's "Moon Meteor 01" (CC0): its colour, and the small
+  // dents and grains of its surface. Both are tiled over the terrain, which is built in code.
+  { dir: SOURCES, from: 'polyhaven/moon_meteor_01/moon_meteor_01_diff_2k.jpg', to: 'textures/moon/dust-color.webp', width: 1024, quality: 80 },
+  { dir: SOURCES, from: 'polyhaven/moon_meteor_01/moon_meteor_01_nor_gl_2k.jpg', to: 'textures/moon/dust-normal.webp', width: 1024, quality: 90 },
+
   // 8000x4000 equirectangular night sky, 25 MB as shipped in 2022.
   { from: 'img/world/bg-world.jpg', to: 'textures/sky-world.webp', width: 4096, height: 2048, quality: 80 },
   // The team's logo, background already removed.
@@ -463,8 +483,8 @@ async function optimizeModel(io, options) {
   )
 }
 
-async function optimizeImage({ from, to, width, height, quality, trim = false }) {
-  const input = joinPath(LEGACY, from)
+async function optimizeImage({ from, to, dir = LEGACY, width, height, quality, trim = false }) {
+  const input = joinPath(dir, from)
   const output = joinPath(ROOT, 'public', to)
   mkdirSync(dirname(output), { recursive: true })
   // Without a height the aspect ratio is kept; with both, the image is cropped to fit (sharp's default).

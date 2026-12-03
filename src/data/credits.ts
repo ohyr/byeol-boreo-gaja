@@ -138,6 +138,20 @@ export const CREDITS: readonly CreditGroup[] = [
         url: 'https://quaternius.com/packs/buildings.html',
         note: '도서관 건물',
       },
+      {
+        name: 'Moon Rock 01',
+        by: 'Poly Haven (Greg Zaal, Rico Cilliers, Jenelle van Heerden, Dario Barresi)',
+        license: 'CC0',
+        url: 'https://polyhaven.com/a/moon_rock_01',
+        note: '달의 바위',
+      },
+      {
+        name: 'Moon Meteor 01',
+        by: 'Poly Haven (Greg Zaal, Rico Cilliers, Jenelle van Heerden)',
+        license: 'CC0',
+        url: 'https://polyhaven.com/a/moon_meteor_01',
+        note: '달 표면의 흙. 지형은 코드로 만듦',
+      },
     ],
   },
   {

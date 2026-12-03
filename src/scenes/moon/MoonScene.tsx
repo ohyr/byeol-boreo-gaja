@@ -2,7 +2,7 @@ import { Stars, useAnimations, useGLTF, useTexture } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { CapsuleCollider, CuboidCollider, Physics, RigidBody } from '@react-three/rapier'
 import { Suspense, useEffect, useMemo, useRef } from 'react'
-import { Raycaster, Vector3, type Group, type Mesh } from 'three'
+import { Vector3, type Group, type Mesh } from 'three'
 import { exposeDebug } from '@/lib/debug'
 import type { Flag } from '@/lib/flags'
 import { Character } from '@/scenes/shared/Character'
@@ -16,18 +16,16 @@ import { ProximityWatcher } from '@/scenes/shared/ProximityWatcher'
 import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
 import { Shuttle } from '@/scenes/shared/Shuttle'
-import { StaticModel } from '@/scenes/shared/StaticModel'
-import { usePlacedModel } from '@/scenes/shared/usePlacedModel'
 import { moonPaused, useMoonStore, type MoonTarget } from '@/store/moon'
 import { Earth } from './Earth'
 import { FlagPole } from './FlagPole'
 import {
+  DUST_TEXTURES,
   FLAG_CLOTH_IMAGE,
   FLAG_HEIGHT,
   flagSlot,
   MAX_FLAGS_SHOWN,
   MOON_GRAVITY,
-  MOON_GROUND,
   MOON_MODEL_URLS,
   MOON_PLAYER_SCALE,
   MOON_SPAWN,
@@ -35,26 +33,15 @@ import {
   RABBIT,
   SHIP,
 } from './layout'
+import { MoonGround } from './MoonGround'
+import { MoonRocks } from './MoonRocks'
+import { groundAt } from './terrain'
 
 /** The player's position on the moon. */
 const position = new Vector3()
 exposeDebug('moonPosition', position)
 
 const setNear = (id: string | null) => useMoonStore.getState().setNear(id as MoonTarget | null)
-
-/** Height of the terrain under any point, by casting a ray straight down at the ground model. */
-function useTerrainHeight(): (x: number, z: number) => number {
-  const { object } = usePlacedModel(MOON_GROUND)
-  return useMemo(() => {
-    const raycaster = new Raycaster()
-    const from = new Vector3()
-    const down = new Vector3(0, -1, 0)
-    return (x: number, z: number) => {
-      raycaster.set(from.set(x, 500, z), down)
-      return raycaster.intersectObject(object, true)[0]?.point.y ?? RABBIT.position[1]
-    }
-  }, [object])
-}
 
 /** The moon rabbit: quizmaster and keeper of the flags. */
 function Rabbit() {
@@ -158,7 +145,6 @@ function NewestMarker({ top }: { top: number }) {
 
 function Flags() {
   const flags = useMoonStore((state) => state.flags)
-  const heightAt = useTerrainHeight()
   const shown = flags.slice(0, MAX_FLAGS_SHOWN)
   const newest = flagSlot(0)
 
@@ -166,9 +152,9 @@ function Flags() {
     <>
       {shown.map((flag, index) => {
         const { x, z } = flagSlot(index)
-        return <PlantedFlag key={flag.id} flag={flag} index={index} ground={heightAt(x, z)} />
+        return <PlantedFlag key={flag.id} flag={flag} index={index} ground={groundAt(x, z)} />
       })}
-      {shown.length > 0 && <NewestMarker top={heightAt(newest.x, newest.z) + FLAG_HEIGHT} />}
+      {shown.length > 0 && <NewestMarker top={groundAt(newest.x, newest.z) + FLAG_HEIGHT} />}
     </>
   )
 }
@@ -200,8 +186,9 @@ export function MoonScene() {
       <Earth position={[520, 330, -760]} radius={230} />
       <Suspense fallback={null}>
         <Physics timeStep="vary">
-          <StaticModel placement={MOON_GROUND} solid />
-          {/* far below the lowest valley: anyone who gets under the terrain is put back at the start */}
+          <MoonGround />
+          <MoonRocks />
+          {/* far below the lowest valley: anyone who walks off the edge of the ground is put back at the start */}
           <RigidBody type="fixed" colliders={false}>
             <CuboidCollider args={[1500, 1, 1500]} position={[0, -140, 0]} />
           </RigidBody>
@@ -220,3 +207,4 @@ export function MoonScene() {
 
 for (const url of MOON_MODEL_URLS) useGLTF.preload(url)
 useTexture.preload(FLAG_CLOTH_IMAGE)
+useTexture.preload([DUST_TEXTURES.color, DUST_TEXTURES.normal])

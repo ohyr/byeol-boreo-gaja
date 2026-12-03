@@ -1,25 +1,34 @@
-// Where things stand on the moon. Positions, rotations and scales are those of the 2022 scene.
+// Where things stand on the moon. The places are those of the 2022 scene; the ground under them
+// is new (`terrain.ts`), so every height is asked of it.
 
 import type { CharacterSpot } from '@/scenes/shared/Character'
 import { PILOT_SCALE, PILOT_URL } from '@/scenes/shared/pilot'
 import type { Placement, Vec3 } from '@/scenes/shared/placement'
 import { SHUTTLE_URL, type ShuttleSpot } from '@/scenes/shared/shuttle-spot'
+import { groundAt, RABBIT_SPOT, SHIP_PAD } from './terrain'
 
 /** The moon scene is built about 1.5 times larger than the town, so the player is too. */
 export const MOON_PLAYER_SCALE = 1.5
 /** Lunar gravity is a sixth of Earth's; a little more than that keeps jumps playable. */
 export const MOON_GRAVITY = 0.3
 
-export const MOON_GROUND: Placement = { url: '/models/moon/ground.glb', position: [0, -5, 0], rotationDeg: [0, -2, 0] }
-export const RABBIT: Placement = { url: '/models/moon/rabbit.glb', position: [0, -7, -25] }
+/** The dust of the ground: its colour, and the grain of its surface. */
+export const DUST_TEXTURES = { color: '/textures/moon/dust-color.webp', normal: '/textures/moon/dust-normal.webp' } as const
+/** The one boulder that all the rocks are copies of. */
+export const ROCK_URL = '/models/moon/rock.glb'
+
+/** Something standing on the ground at a point. */
+const on = (x: number, z: number): Vec3 => [x, groundAt(x, z), z]
+
+export const RABBIT: Placement = { url: '/models/moon/rabbit.glb', position: on(RABBIT_SPOT.x, RABBIT_SPOT.z) }
 /**
  * The ship that brought the player, and its pilot waiting to fly back. Both are the town's models.
- * The ship stands where the 2022 one stood, as long (101 units) and pointing the same way; the
- * ground under its wheels is at this height, give or take a tenth.
+ * The ship stands where the 2022 one stood, as long (101 units) and pointing the same way, on a
+ * pad of level ground.
  */
-export const SHIP: ShuttleSpot = { position: [117.74, -5.35, 18.17], facingDeg: 140, scale: 2.73 }
+export const SHIP: ShuttleSpot = { position: on(SHIP_PAD.x, SHIP_PAD.z), facingDeg: 140, scale: 2.73 }
 /** The pilot stands on the ground beside the ship, looking toward where the player lands. */
-export const PILOT: CharacterSpot = { url: PILOT_URL, position: [94.2, -5.42, 9.8], facingDeg: 260, scale: PILOT_SCALE * MOON_PLAYER_SCALE }
+export const PILOT: CharacterSpot = { url: PILOT_URL, position: on(94.2, 9.8), facingDeg: 260, scale: PILOT_SCALE * MOON_PLAYER_SCALE }
 
 export const MOON_SPAWN: Vec3 = [0, 2, 0]
 
@@ -35,4 +44,4 @@ export function flagSlot(index: number): { x: number; z: number } {
   return { x: 15 * (index % 10) - 75, z: -37 - 10 * Math.floor(index / 10) }
 }
 
-export const MOON_MODEL_URLS: readonly string[] = [MOON_GROUND.url, RABBIT.url, SHUTTLE_URL, PILOT.url]
+export const MOON_MODEL_URLS: readonly string[] = [RABBIT.url, ROCK_URL, SHUTTLE_URL, PILOT.url]

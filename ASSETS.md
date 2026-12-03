@@ -2,17 +2,19 @@
 
 저장소를 공개하기 전에 아래 표의 "교체 대상"을 모두 없애야 합니다.
 
-원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진(2026-12-03, 첫 배포 전), 코드로 다시 만든 아홉 가지(느낌표, 울타리, 엘리베이터, 달 깃대, 박물관 2층 갤러리 방, 마녀의 집, 박물관, 천문대, 마을 땅. 2026-12-03), NASA가 공개한 모델로 바꾼 네 가지(찬드라, 스피처, 우주선, 위성. 2026-12-03), Quaternius의 CC0 모델로 바꾼 여섯 가지(주민 5명, 도서관. 2026-12-03)입니다. 나머지를 무엇으로 바꿀지는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
+원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진(2026-12-03, 첫 배포 전), 코드로 다시 만든 열 가지(느낌표, 울타리, 엘리베이터, 달 깃대, 박물관 2층 갤러리 방, 마녀의 집, 박물관, 천문대, 마을 땅, 달 땅. 2026-12-03), NASA가 공개한 모델로 바꾼 네 가지(찬드라, 스피처, 우주선, 위성. 2026-12-03), Quaternius의 CC0 모델로 바꾼 여섯 가지(주민 5명, 도서관. 2026-12-03), Poly Haven의 CC0 재질과 바위를 입힌 달 땅(2026-12-03)입니다. 나머지를 무엇으로 바꿀지는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
 
 유료 에셋은 보통 구매한 사람이 자기 결과물에 넣어 쓰는 것만 허용하고, 파일 자체를 다시 배포하는 것은 금지합니다. 그런 파일이 섞여 있으므로, 교체를 마친 뒤에도 이 저장소를 그대로 공개하지 않습니다. 예전 파일이 커밋 기록에 남기 때문에, 기록을 정리하거나 새 저장소로 옮긴 뒤에 공개합니다.
 
 출처가 확인되어 계속 쓸 수 있는 것은 앱의 크레딧 화면(`/credits`, 데이터는 `src/data/credits.ts`)에 표기합니다. 표기가 필요한 에셋을 새로 쓰면 그 파일에도 추가하세요. 망원경 모델과 갤러리 사진은 설명 대화상자에도 표기합니다(`src/data/telescopes.ts`의 `modelCredit`, `src/data/gallery.ts`의 `credit`).
 
-`public/`의 파일은 물고기 머리 성운 사진, NASA 모델 네 개, Quaternius 모델 일곱 개를 빼면 모두 2022년 원본 저장소의 에셋을 `pnpm assets`로 변환한 것입니다. 코드로 다시 만든 것은 파일이 없고, 대신하게 된 2022년 파일은 `public/`에서 지웠습니다(예전 커밋 기록에는 남아 있습니다). 원본 파일 경로는 `assets-src/`로 시작하면 이 저장소, 아니면 원본 저장소의 `frontend/src/assets/` 기준입니다.
+`public/`의 파일은 물고기 머리 성운 사진, NASA 모델 네 개, Quaternius 모델 일곱 개, Poly Haven의 바위 하나와 달 표면 텍스처 둘을 빼면 모두 2022년 원본 저장소의 에셋을 `pnpm assets`로 변환한 것입니다. 코드로 다시 만든 것은 파일이 없고, 대신하게 된 2022년 파일은 `public/`에서 지웠습니다(예전 커밋 기록에는 남아 있습니다). 원본 파일 경로는 `assets-src/`로 시작하면 이 저장소, 아니면 원본 저장소의 `frontend/src/assets/` 기준입니다.
 
 NASA 모델은 2026-12-03에 [NASA-3D-Resources 저장소](https://github.com/nasa/NASA-3D-Resources)에서 받았고, 받은 파일을 손대지 않은 채 `assets-src/nasa/`에 넣어 두었습니다. `pnpm assets`가 이 파일도 함께 변환합니다(Draco 압축을 풀고, 필요한 부분만 남기고, 색을 입히는 일까지 `scripts/optimize-assets.mjs`에 적혀 있습니다).
 
 Quaternius 모델은 2026-12-03에 [quaternius.com](https://quaternius.com/)의 묶음 페이지에 걸린 내려받기 링크(제작자의 Google Drive 폴더)에서 필요한 파일만 받았고, 받은 파일을 손대지 않은 채 묶음마다 들어 있는 `License.txt`(CC0 1.0)와 함께 `assets-src/quaternius/`에 넣어 두었습니다. 묶음은 셋입니다: [Ultimate Monsters](https://quaternius.com/packs/ultimatemonsters.html), [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html), [Buildings Pack](https://quaternius.com/packs/buildings.html). Buildings Pack에는 glTF 파일이 없어서 `pnpm assets`가 OBJ와 MTL을 직접 읽습니다.
+
+Poly Haven의 파일은 2026-12-03에 [polyhaven.com](https://polyhaven.com/)의 자산 페이지가 가리키는 주소(`dl.polyhaven.org`)에서 필요한 것만 받았고, 받은 파일을 손대지 않은 채 `assets-src/polyhaven/`에 넣어 두었습니다. Poly Haven의 자산은 모두 CC0입니다([라이선스 안내](https://polyhaven.com/license)). 받은 것은 둘입니다: [Moon Meteor 01](https://polyhaven.com/a/moon_meteor_01)의 색과 노멀 텍스처(2k), [Moon Rock 01](https://polyhaven.com/a/moon_rock_01)의 모델(1k).
 
 ## 지금 쓰는 것
 
@@ -27,7 +29,7 @@ Quaternius 모델은 2026-12-03에 [quaternius.com](https://quaternius.com/)의 
 | 천문대 | 없음 | 코드로 만든 도형 (`src/scenes/world/Observatory.tsx`): 창에 불이 켜진 둥근 탑, 틈이 열린 돔, 그 틈으로 하늘을 보는 망원경. 출처를 찾지 못한 2022년 모델(우주선·위성과 같은 도구로 저장한 파일이라 3D 라이브러리에서 왔을 가능성이 컸음)을 대신함. 그 모델의 생김새를 본뜨지 않고 새로 디자인 | 문제 없음 |
 | `models/world/npc-*.glb` (5개) | `assets-src/quaternius/ultimate-monsters/Wizard.gltf`, `Alien.gltf`, `Cat.gltf`, `Bunny.gltf`, `ultimate-space-kit/Astronaut_FinnTheFrog.gltf` | Quaternius [Ultimate Monsters](https://quaternius.com/packs/ultimatemonsters.html)와 [Ultimate Space Kit](https://quaternius.com/packs/ultimatespacekit.html) · CC0. 천문대의 오박사는 마법사, 도서관의 박배우는 외계인, 박물관의 윤쿼카는 고양이, 별자리 운세의 권토끼는 토끼, 우주선의 이빙빙은 개구리 우주비행사(마을과 달 양쪽). 들어 있던 여러 동작 가운데 가만히 선 동작(`Idle`)만 남겼고, 우주비행사가 들고 있던 총은 뺌. 크레딧 화면에 표기. 출처를 찾지 못한 2022년 모델(우주선·위성과 같은 도구로 저장한 파일이고 생김새도 3D 라이브러리의 캐릭터와 비슷했음)을 대신함 | 문제 없음 |
 | 주민 머리 위의 느낌표 | 없음 | 코드로 만든 도형 (`src/scenes/world/Npc.tsx`). 출처를 찾지 못한 2022년 모델을 대신함 | 문제 없음 |
-| `textures/sky-world.webp` | `img/world/bg-world.jpg` | 출처를 찾지 못함 | 교체 대상 |
+| `textures/sky-world.webp` | `img/world/bg-world.jpg` | 원본 파일 속 정보(XMP)에 제목 "Green Coast by night 360", 제작자 "Gianni Lisci"가 적혀 있음. 그 이름으로 웹 검색, Flickr, Wikimedia Commons, Adobe Stock을 찾아봤지만 올려 둔 페이지와 라이선스를 찾지 못함(2026-12-03). 페이지를 찾아 자유 라이선스임이 확인되면 그대로 둘 수 있음 | 교체 대상 |
 | `images/logo.webp` | `img/common/logo-rmbg.png` | 원작 팀 로고. 팀원이 직접 그린 그림(2026-12-03 확인). 크레딧 화면의 원작 항목에 표기 | 문제 없음 |
 | `textures/pano-aurora.webp`, `images/pano-aurora-thumb.webp` | `img/observatory/img-aurora360-1.jpg` | [Unsplash 사진](https://unsplash.com/photos/IuyhXAia8EA) · Bryan Goff · Unsplash 라이선스(원본 코드 주석에 주소가 남아 있음). 표기 의무는 없지만 크레딧 화면에 표기 | 문제 없음 |
 | `models/museum/jwst.glb` | `model/museum/mdl-james.glb` | [The James Webb Space Telescope](https://sketchfab.com/3d-models/the-james-webb-space-telescope-dcb95b3193be49e7a60192055df2315d) · Ignazio Pillitteri · CC BY 4.0. 설명 대화상자에 표기 | 문제 없음 |
@@ -44,7 +46,7 @@ Quaternius 모델은 2026-12-03에 [quaternius.com](https://quaternius.com/)의 
 | `images/gallery/horsehead-nebula.webp` | `img/museum/img-Horsehead nebula.jpg` | 허블 사진이 아니라 Ken Crawford의 사진 · CC BY-SA 3.0. 표기했고, 줄이고 형식을 바꾼 이 파일도 CC BY-SA 3.0 | 문제 없음 |
 | `images/gallery/fishhead-nebula.webp` | 없음 (새로 받은 사진) | Wikimedia Commons의 [Astrophoto Andy 사진](https://commons.wikimedia.org/wiki/File:Fish_Head_Nebula_IC1795_-_Flickr_-_astrophotography_andy.jpg) · CC0. 성운이 가운데 오도록 자르고 줄임. 설명 대화상자와 크레딧 화면에 표기. 원작의 사진을 대신함([갤러리 사진](#갤러리-사진) 표 아래) | 문제 없음 |
 | `models/moon/rabbit.glb` | `model/moon/mdl-rabbit.glb` | [Rabbit Squat](https://sketchfab.com/3d-models/rabbit-squat-08d4bf632019457bbfb87c3a9b3b9803) · hanjum · CC BY 4.0. 달토끼 대화상자에 표기 | 문제 없음 |
-| `models/moon/ground.glb` | `model/moon/mdl-moon-ground.glb` | 출처를 찾지 못함. Blender로 내보낸 파일(텍스처 이름 "Space Demo 2") | 교체 대상 |
+| 달 땅 | 지형은 없음. 표면: `assets-src/polyhaven/moon_meteor_01/` → `textures/moon/dust-color.webp`, `dust-normal.webp`. 바위: `assets-src/polyhaven/moon_rock_01/` → `models/moon/rock.glb` | 지형은 코드로 만든 도형 (`src/scenes/moon/terrain.ts`가 높이를 정하는 식, `MoonGround.tsx`가 그 땅): 가운데 평지, 크레이터 26개, 바깥의 언덕과 능선. 표면의 흙은 Poly Haven [Moon Meteor 01](https://polyhaven.com/a/moon_meteor_01), 바위는 [Moon Rock 01](https://polyhaven.com/a/moon_rock_01)(정밀도별 네 벌 가운데 가장 가벼운 것) · 둘 다 CC0. 크레딧 화면에 표기. 출처를 찾지 못한 2022년 모델(Blender로 내보낸 파일, 텍스처 이름 "Space Demo 2")을 대신함. 그 모델의 모양은 따르지 않았고, 토끼·깃발·우주선이 선 자리만 그대로 둠 | 문제 없음 |
 | 달의 깃발 | 없음 | 깃대와 천은 코드로 만든 도형 (`src/scenes/moon/FlagPole.tsx`), 천의 그림은 원작 팀 로고(`images/logo.webp`). 출처를 찾지 못한 2022년 깃대 모델을 대신함 | 문제 없음 |
 | 달 하늘의 지구 | 없음 | 코드로 그린 그림 (`src/scenes/moon/Earth.tsx`) | 문제 없음 |
 | 플레이어 캐릭터 | 없음 | 원작 팀 로고의 마스코트(팀원이 그림)를 코드로 만든 도형 (`src/scenes/avatar/`) | 문제 없음 |
@@ -89,8 +91,8 @@ Quaternius 모델은 2026-12-03에 [quaternius.com](https://quaternius.com/)의 
 
 | 대상 | 첫째 후보 | 라이선스 | 다른 후보 |
 |---|---|---|---|
-| 마을 하늘 | Poly Haven의 하늘 사진: [밤](https://polyhaven.com/a/kloppenheim_02_puresky), [해 질 녘](https://polyhaven.com/a/qwantani_dusk_2_puresky), [낮](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) | CC0 | NASA [Deep Star Maps](https://svs.gsfc.nasa.gov/4851) |
-| 달 땅 | 코드로 만든 지형에 Poly Haven의 [달 표면 재질](https://polyhaven.com/a/moon_meteor_01)과 [바위](https://polyhaven.com/a/moon_rock_01) | CC0 | SebastianSosnowski의 Moon - Giordano Bruno Crater (Sketchfab, CC BY 4.0) |
+| 마을 하늘 | Poly Haven의 [Lakeside Night](https://polyhaven.com/a/lakeside_night) (사진 Greg Zaal, 보정 Jarod Guest). Poly Haven의 밤하늘 사진 가운데 지금 하늘과 가장 닮음: 물가, 지평선의 주황빛, 별과 은하수. 지금 하늘처럼 짙은 파란빛이 되도록 색을 손봐야 할 수 있음 | CC0 | Poly Haven의 [Rogland Clear Night](https://polyhaven.com/a/rogland_clear_night) (은하수가 더 또렷하지만 노을빛이 없음), NASA [Deep Star Maps](https://svs.gsfc.nasa.gov/4851) |
+| 주민 5명 (라이선스 문제는 없음. 이름과 어울리도록 다시 고르는 것) | Quaternius [Ultimate Modular Men](https://quaternius.com/packs/ultimatemodularcharacters.html)의 `Suit`(오박사: 흰 가운으로 다시 칠함), `Spacesuit`(이빙빙: 헬멧을 쓴 우주비행사)와 [Ultimate Modular Women](https://quaternius.com/packs/ultimatemodularwomen.html)의 `Formal`(박배우: 손에 책), `Casual`(윤쿼카: 쿼카 귀). 권토끼는 지금의 토끼에 마술모자를 씌움. 책, 귀, 모자는 코드로 만듦 | CC0 | 이빙빙은 Ultimate Space Kit의 레서판다 우주비행사 |
 
 받을 때 주의할 점:
 
