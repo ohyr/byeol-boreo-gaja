@@ -96,6 +96,7 @@ function PictureDialog() {
             <dd>{picture.distance}</dd>
           </dl>
           <p className="text-base leading-relaxed break-keep">{picture.note}</p>
+          {picture.credit && <p className="text-xs text-muted-foreground">{picture.credit}</p>}
           <DialogFooter className="sm:justify-center">
             <Button variant={picture.portal ? 'outline' : 'default'} size="lg" className="px-8" onClick={close}>
               닫기

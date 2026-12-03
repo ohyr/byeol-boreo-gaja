@@ -26,6 +26,7 @@ export const TELESCOPES: readonly Telescope[] = [
       '지구 대기 밖, 약 540km 상공을 도는 지름 2.4m의 반사 망원경이에요. 대기의 방해를 받지 않아서 지상 망원경보다 훨씬 또렷한 사진을 찍을 수 있어요.',
       '우주왕복선을 탄 우주비행사들이 다섯 번이나 찾아가 고치고 부품을 바꿔 준 덕분에 30년 넘게 관측을 이어 오고 있어요. 우주의 나이와 팽창 속도를 재는 데 큰 역할을 했어요.',
     ],
+    modelCredit: '3D 모델: NASA "Hubble Space Telescope (A)" (NASA 3D Resources)',
   },
   {
     id: 'jwst',
@@ -71,6 +72,7 @@ export const TELESCOPES: readonly Telescope[] = [
       '빛 가운데 에너지가 가장 높은 감마선으로 하늘 전체를 살피는 망원경이에요. 약 3시간마다 온 하늘을 한 번씩 훑어봐요.',
       '블랙홀이 내뿜는 제트, 펄서, 감마선 폭발처럼 우주에서 가장 격렬한 현상을 관측해요. 발사된 뒤에 물리학자 엔리코 페르미의 이름을 따서 새 이름을 얻었어요.',
     ],
+    modelCredit: '3D 모델: NASA "Fermi Gamma-ray Large Area Space Telescope" (NASA 3D Resources)',
   },
   {
     id: 'kepler',
@@ -82,6 +84,7 @@ export const TELESCOPES: readonly Telescope[] = [
       '행성이 별 앞을 지나갈 때 별빛이 아주 조금 어두워지는 것을 포착해서 외계 행성을 찾은 망원경이에요.',
       '한쪽 하늘의 별 15만여 개를 몇 년 동안 지켜본 끝에 2,600개가 넘는 외계 행성을 찾아냈어요. 연료가 다해 2018년에 임무를 마쳤어요.',
     ],
+    modelCredit: '3D 모델: NASA "Kepler (A)" (NASA 3D Resources)',
   },
 ]
 

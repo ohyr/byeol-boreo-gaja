@@ -18,6 +18,9 @@ export interface CreditGroup {
 }
 
 const sketchfab = (slug: string) => `https://sketchfab.com/3d-models/${slug}`
+const nasaModel = (slug: string) => `https://science.nasa.gov/3d-resources/${slug}/`
+const hubbleImage = (id: string) => `https://esahubble.org/images/${id}/`
+const nasaImage = (slug: string) => `https://science.nasa.gov/asset/hubble/${slug}/`
 
 export const CREDITS: readonly CreditGroup[] = [
   {
@@ -70,6 +73,82 @@ export const CREDITS: readonly CreditGroup[] = [
         url: sketchfab('lodos-ff4b129e2c9f4dac9a910362894646cb'),
         note: '갤러리 너머의 우주선. 변환한 파일도 같은 라이선스로 제공합니다',
       },
+      {
+        name: 'Hubble Space Telescope (A)',
+        by: 'NASA',
+        url: nasaModel('hubble-space-telescope-a'),
+        note: '박물관 1층. NASA 3D Resources',
+      },
+      {
+        name: 'Kepler (A)',
+        by: 'NASA',
+        url: nasaModel('kepler-a'),
+        note: '박물관 1층. NASA 3D Resources',
+      },
+      {
+        name: 'Fermi Gamma-ray Large Area Space Telescope',
+        by: 'NASA',
+        url: nasaModel('fermi-gamma-ray-large-area-space-telescope'),
+        note: '박물관 1층. NASA 3D Resources',
+      },
+    ],
+  },
+  {
+    title: '갤러리의 천체 사진',
+    about: '박물관 2층에 걸린 사진입니다. 2022년 원작에 쓰인 판을 웹에 맞게 줄이고 형식을 바꿨습니다.',
+    items: [
+      {
+        name: '창조의 기둥 (독수리 성운, M16)',
+        by: 'NASA, ESA/Hubble and the Hubble Heritage Team',
+        license: 'CC BY 4.0',
+        url: hubbleImage('heic1501a'),
+      },
+      {
+        name: 'SDSS J1531+3414 은하단',
+        by: 'NASA, ESA/Hubble and Grant Tremblay (European Southern Observatory)',
+        license: 'CC BY 4.0',
+        url: hubbleImage('heic1414a'),
+      },
+      {
+        name: '장미 은하 (Arp 273)',
+        by: 'NASA, ESA and the Hubble Heritage Team (STScI/AURA)',
+        license: 'CC BY 4.0',
+        url: hubbleImage('heic1107a'),
+      },
+      {
+        name: '고리 성운 (M57)',
+        by: "NASA, ESA, and C. Robert O'Dell (Vanderbilt University)",
+        license: 'CC BY 4.0',
+        url: hubbleImage('heic1310a'),
+      },
+      {
+        name: '루빈 은하 (UGC 2885)',
+        by: 'NASA, ESA, and B. Holwerda (University of Louisville)',
+        license: 'CC BY 4.0',
+        url: hubbleImage('heic2002a'),
+      },
+      {
+        name: '거품 성운 (NGC 7635)',
+        by: 'NASA, ESA, and the Hubble Heritage Team (STScI/AURA)',
+        url: nasaImage('bubble-nebula-ngc-7635'),
+      },
+      {
+        name: '시가 은하 (M82)',
+        by: 'NASA, ESA, A. Goobar (Stockholm University), and the Hubble Heritage Team (STScI/AURA)',
+        url: nasaImage('m82-hubble-mosaic-with-2014-supernova'),
+      },
+      {
+        name: '외뿔소자리 V838의 빛의 메아리',
+        by: 'NASA, ESA and H.E. Bond (STScI)',
+        url: nasaImage('light-echo-from-star-v838-monocerotis-october-28-2002'),
+      },
+      {
+        name: '말머리 성운 (Barnard 33)',
+        by: 'Ken Crawford',
+        license: 'CC BY-SA 3.0',
+        url: 'https://commons.wikimedia.org/wiki/File:Barnard_33.jpg',
+        note: '줄이고 형식을 바꾼 이 파일도 같은 라이선스로 제공합니다',
+      },
     ],
   },
   {
@@ -77,6 +156,7 @@ export const CREDITS: readonly CreditGroup[] = [
     items: [
       {
         name: '오로라 360° 사진 (Talkeetna, Alaska)',
+        by: 'Bryan Goff',
         license: 'Unsplash License',
         url: 'https://unsplash.com/photos/IuyhXAia8EA',
         note: '천문대의 360° Star View',

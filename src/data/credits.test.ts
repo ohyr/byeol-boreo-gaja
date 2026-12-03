@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CREDITS } from './credits'
+import { PICTURES } from './gallery'
 
 const items = CREDITS.flatMap((group) => group.items)
 
@@ -18,6 +19,19 @@ describe('credits', () => {
     for (const item of creativeCommons) {
       expect(item.by, item.name).toBeTruthy()
       expect(item.url, item.name).toBeTruthy()
+    }
+  })
+
+  it('lists every gallery picture that carries a credit', () => {
+    const gallery = CREDITS.find((group) => group.title === '갤러리의 천체 사진')
+    const credited = PICTURES.filter((picture) => picture.credit)
+    expect(gallery?.items.length).toBe(credited.length)
+    // The author named under the picture is the one named on the credits page.
+    for (const picture of credited) {
+      expect(
+        gallery?.items.some((item) => item.by !== undefined && picture.credit?.includes(item.by)),
+        picture.id,
+      ).toBe(true)
     }
   })
 

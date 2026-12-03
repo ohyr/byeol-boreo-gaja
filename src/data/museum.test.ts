@@ -36,4 +36,8 @@ describe('gallery', () => {
   it.each(PICTURES.map((picture) => picture.src))('%s has been built into public/', (src) => {
     expect(built(src)).toBe(true)
   })
+
+  it('credits every picture except the one waiting to be replaced (see ASSETS.md)', () => {
+    expect(PICTURES.filter((picture) => !picture.credit).map((picture) => picture.id)).toEqual(['fishhead-nebula'])
+  })
 })
