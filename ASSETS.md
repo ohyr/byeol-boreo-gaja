@@ -2,6 +2,10 @@
 
 저장소를 공개하기 전에 이 표의 "확인 필요"를 모두 없애야 합니다. 확인되지 않는 것은 라이선스가 분명한 에셋(CC0 등)으로 교체합니다.
 
+원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, Unity 에셋 스토어에서 가져온 것도 있을 수 있습니다. 4년이 지나 누가 어디서 받았는지 되짚기 어려우므로, 파일 안에 기록이 없는 "확인 필요" 항목은 대부분 확인이 아니라 교체로 풀어야 합니다. 예외는 원본을 찾아 대조할 수 있는 것들입니다(갤러리의 천체 사진, 우주 망원경 모델).
+
+유료 에셋은 보통 구매한 사람이 자기 결과물에 넣어 쓰는 것만 허용하고, 파일 자체를 다시 배포하는 것은 금지합니다. 그런 파일이 섞여 있을 수 있으므로, 교체를 마친 뒤에도 이 저장소를 그대로 공개하지 않습니다. 예전 파일이 커밋 기록에 남기 때문에, 기록을 정리하거나 새 저장소로 옮긴 뒤에 공개합니다.
+
 출처가 확인된 것은 앱의 크레딧 화면(`/credits`, 데이터는 `src/data/credits.ts`)에 표기합니다. 표기가 필요한 에셋을 새로 쓰면 그 파일에도 추가하세요.
 
 `public/`의 파일은 2022년 원본 저장소의 에셋을 `pnpm assets`로 변환한 것입니다. 원본 파일 경로는 원본 저장소의 `frontend/src/assets/` 기준입니다.
@@ -20,7 +24,7 @@
 | `models/world/npc-*.glb` (5개) | `model/world/mdl-npc-1…5.glb` | 파일에 정보 없음 (Microsoft glTF 내보내기) | 확인 필요 |
 | `models/world/exclamation-mark.glb` | `model/world/mdl-exclamation-mark.glb` | 파일에 정보 없음 (Microsoft glTF 내보내기) | 확인 필요 |
 | `textures/sky-world.webp` | `img/world/bg-world.jpg` | 정보 없음 | 확인 필요 |
-| `images/logo.webp` | `img/common/logo-rmbg.png` | 원작 팀 로고. 그린 사람 확인 필요 | 확인 필요 |
+| `images/logo.webp` | `img/common/logo-rmbg.png` | 원작 팀 로고. 팀원이 직접 그린 그림(2026-12-03 확인). 크레딧 화면의 원작 항목에 표기 | 문제 없음 |
 | `textures/pano-aurora.webp`, `images/pano-aurora-thumb.webp` | `img/observatory/img-aurora360-1.jpg` | [Unsplash 사진](https://unsplash.com/photos/IuyhXAia8EA) (원본 코드 주석에 기록). Unsplash 라이선스 | 촬영자 이름 확인 후 표기 |
 | `models/museum/jwst.glb` | `model/museum/mdl-james.glb` | [The James Webb Space Telescope](https://sketchfab.com/3d-models/the-james-webb-space-telescope-dcb95b3193be49e7a60192055df2315d) · Ignazio Pillitteri · CC BY 4.0. 설명 대화상자에 표기 | 문제 없음 |
 | `models/museum/exit-sign.glb` | `model/museum/mdl-exit.glb` | [Low poly emergency exit sign](https://sketchfab.com/3d-models/low-poly-emergency-exit-sign-c722867b5bf5457daf598bb3bc68dd24) · Mckai · CC BY 4.0. 크레딧 화면에 표기 | 문제 없음 |
@@ -31,7 +35,7 @@
 | `images/gallery/*.webp` (10장) | `img/museum/img-*.{png,jpg}` | 허블 우주망원경 등의 천체 사진으로 보임. 사진마다 출처와 크레딧 확인 필요 | 확인 필요 |
 | `models/moon/rabbit.glb` | `model/moon/mdl-rabbit.glb` | [Rabbit Squat](https://sketchfab.com/3d-models/rabbit-squat-08d4bf632019457bbfb87c3a9b3b9803) · hanjum · CC BY 4.0. 달토끼 대화상자에 표기 | 문제 없음 |
 | `models/moon/ground.glb` | `model/moon/mdl-moon-ground.glb` | 파일에 정보 없음 (Blender 내보내기) | 확인 필요 |
-| `models/moon/flag.glb` | `model/moon/mdl-flag.glb` | 파일에 정보 없음. 깃발 천의 그림은 원작 팀 로고 | 확인 필요 |
+| `models/moon/flag.glb` | `model/moon/mdl-flag.glb` | 모델은 파일에 정보 없음. 깃발 천의 그림은 원작 팀 로고(팀원이 그림) | 확인 필요 |
 | 달 하늘의 지구 | 없음 | 코드로 그린 그림 (`src/scenes/moon/Earth.tsx`) | 문제 없음 |
 | 플레이어 캐릭터 | 없음 | 코드로 만든 도형 (`src/scenes/avatar/Avatar.tsx`) | 문제 없음 |
 | 배경음 | 없음 | 브라우저에서 합성 (`src/audio/ambient.ts`) | 문제 없음 |
