@@ -237,7 +237,7 @@ export const CREDITS: readonly CreditGroup[] = [
   },
   {
     title: '외부 서비스',
-    items: [{ name: 'Stellarium Web', url: 'https://stellarium-web.org/', note: '천문대의 플라네타리움' }],
+    items: [{ name: 'Stellarium Web', url: 'https://stellarium.com/sky/', note: '천문대의 플라네타리움' }],
   },
   {
     title: '만드는 데 쓴 도구',

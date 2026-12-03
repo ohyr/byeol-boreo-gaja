@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
-const STELLARIUM_URL = 'https://stellarium-web.org/'
+// stellarium-web.org now forwards here (checked 2026-12-04); embedding is still allowed.
+const STELLARIUM_URL = 'https://stellarium.com/sky/'
 
 // The tips of the 2022 guide, without its screenshots.
 const TIPS: readonly { title: string; body: string }[] = [
@@ -43,7 +44,7 @@ export default function StellariumPage() {
         referrerPolicy="no-referrer"
       />
       <p className="bg-card px-4 py-1.5 text-center text-xs text-muted-foreground">
-        Stellarium Web(stellarium-web.org)은 외부 서비스예요. 화면이 보이지 않으면 새 창에서 열어 주세요.
+        Stellarium Web(stellarium.com/sky)은 외부 서비스예요. 화면이 보이지 않으면 새 창에서 열어 주세요.
       </p>
 
       <Dialog open={tipsOpen} onOpenChange={setTipsOpen}>

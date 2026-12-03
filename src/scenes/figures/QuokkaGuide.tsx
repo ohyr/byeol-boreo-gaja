@@ -7,11 +7,15 @@ import { eyeOpen } from '@/scenes/avatar/pose'
 import { SHINE_MATERIAL } from './figure-parts'
 import { QUOKKA, QUOKKA_HEAD_Y, SNOUT } from './villager-parts'
 
-/** A quokka's grey-brown, lighter on the snout, the cheeks and the belly, darker on the paws. */
-const FUR = ['#ad8f74', '#76604e'] as const
-const PALE_FUR = ['#c8ab90', '#917560'] as const
-const LIGHT_FUR = ['#eedcc6', '#c9ad8e'] as const
+/**
+ * A quokka's coat: grizzled grey-brown, not a teddy bear's warm brown. Paler under the mouth and on
+ * the belly, pinkish inside the ears, darker on the paws.
+ */
+const FUR = ['#a39282', '#6b5d52'] as const
+const PALE_FUR = ['#dccbb9', '#a99683'] as const
+const LIGHT_FUR = ['#eadccb', '#c2ae98'] as const
 const DARK_FUR = ['#5e4636', '#3a2a20'] as const
+const EAR_INSIDE = ['#d9b3a6', '#a8847a'] as const
 const TEAL = ['#2fb3a6', '#1a7a72'] as const
 const PETAL = ['#ff9fc2', '#e0648f'] as const
 const POLE = [BODY, '#a9b6d8'] as const
@@ -25,8 +29,10 @@ const FLICK_EVERY = 3.3
 const FLICK_LASTS = 0.25
 
 /**
- * 윤쿼카, who guides visitors round the satellite museum: a round brown quokka with the famous
- * quokka grin, a teal neckerchief, a staff badge and a flower by one ear. She holds a guide's flag
+ * 윤쿼카, who guides visitors round the satellite museum: a round grey-brown quokka with the famous
+ * quokka grin, a teal neckerchief, a staff badge and a flower by one ear. What keeps her from
+ * reading as a teddy bear: small ears set high, a big nose with no ringed muzzle round it, long
+ * hind feet, heavy haunches and a thin tail. She holds a guide's flag
  * high and waves it in time with a little bounce, the way guides gather a group. Origin at the feet,
  * facing +z; `phase` shifts her moves.
  */
@@ -46,7 +52,8 @@ export function QuokkaGuide({ phase = 0 }: { phase?: number }) {
   const look = useMemo(
     () => ({
       fur: toonMaterial(...FUR),
-      snout: toonMaterial(...PALE_FUR),
+      chin: toonMaterial(...PALE_FUR),
+      earInside: toonMaterial(...EAR_INSIDE),
       light: toonMaterial(...LIGHT_FUR),
       dark: toonMaterial(...DARK_FUR),
       teal: toonMaterial(...TEAL),
@@ -72,8 +79,8 @@ export function QuokkaGuide({ phase = 0 }: { phase?: number }) {
     // The free paw is held up in front of the chest, the way quokkas and kangaroos hold theirs.
     if (otherArm.current) otherArm.current.rotation.set(-1.05 + Math.sin(t * BEAT + 1) * 0.08, 0, 0.3)
     if (head.current) head.current.rotation.set(0.04, Math.sin(t * 0.6) * 0.12, Math.sin(t * 1.2) * 0.08)
-    // Swept to one side, so that it shows from the front too.
-    if (tail.current) tail.current.rotation.set(-0.45, 0.55 + Math.sin(t * 3) * 0.2, 0)
+    // Drooping to the ground and swept to one side, so that it shows from the front too.
+    if (tail.current) tail.current.rotation.set(-0.5, 0.55 + Math.sin(t * 3) * 0.15, 0)
     const cycle = ((t % FLICK_EVERY) + FLICK_EVERY) % FLICK_EVERY
     const flick = cycle < FLICK_LASTS ? Math.sin((cycle / FLICK_LASTS) * Math.PI) * 0.35 : 0
     ears.current.forEach((ear, i) => {
@@ -81,7 +88,7 @@ export function QuokkaGuide({ phase = 0 }: { phase?: number }) {
       const side = i === 0 ? 1 : -1
       // The ears take turns.
       const flicking = Math.floor(t / FLICK_EVERY) % 2 === i ? flick : 0
-      ear.rotation.set(-0.1 - flicking, 0, -side * (0.6 + flicking))
+      ear.rotation.set(-0.1 - flicking, 0, -side * (0.3 + flicking))
     })
     if (leftEye.current && rightEye.current) {
       const open = Math.max(0.1, eyeOpen(t))
@@ -97,10 +104,11 @@ export function QuokkaGuide({ phase = 0 }: { phase?: number }) {
         {[1, -1].map((side) => (
           <group key={side}>
             <Part shape={QUOKKA.leg} material={look.fur} position={[side * 0.42, 0.82, 0]} />
-            <Part shape={QUOKKA.foot} material={look.dark} position={[side * 0.42, 0.16, 0.2]} />
+            <Part shape={QUOKKA.haunch} material={look.fur} position={[side * 0.52, 0.85, -0.05]} />
+            <Part shape={QUOKKA.foot} material={look.dark} position={[side * 0.4, 0.15, 0.35]} />
           </group>
         ))}
-        <group ref={tail} position={[0, 0.85, -0.7]}>
+        <group ref={tail} position={[0, 0.75, -0.7]}>
           <Part shape={QUOKKA.tail} material={look.fur} />
         </group>
 
@@ -137,17 +145,19 @@ export function QuokkaGuide({ phase = 0 }: { phase?: number }) {
               ref={(ear) => {
                 ears.current[i] = ear
               }}
-              position={[side * 0.86, 0.45, -0.1]}
+              position={[side * 0.6, 0.74, -0.12]}
             >
               <Part shape={QUOKKA.ear} material={look.fur} />
-              <mesh geometry={QUOKKA.earInside} material={look.dark} position={[0, 0, 0.09]} />
+              <mesh geometry={QUOKKA.earInside} material={look.earInside} position={[0, 0, 0.07]} />
             </group>
           ))}
           {[1, -1].map((side) => (
             <Part key={side} shape={QUOKKA.cheek} material={look.fur} position={[side * 0.5, -0.38, 0.28]} />
           ))}
-          <Part shape={QUOKKA.snout} material={look.snout} position={[0, SNOUT.y, SNOUT.z]} />
-          <mesh geometry={QUOKKA.nose} material={INK_MATERIAL} position={[0, -0.15, 1.08]} />
+          {/* No ink line round the snout: a ringed muzzle is what makes a teddy bear's face. */}
+          <mesh geometry={QUOKKA.snout.fill} material={look.fur} position={[0, SNOUT.y, SNOUT.z]} />
+          <mesh geometry={QUOKKA.chin} material={look.chin} position={[0, -0.5, 0.92]} />
+          <mesh geometry={QUOKKA.nose} material={INK_MATERIAL} position={[0, -0.14, 1.09]} />
           <mesh geometry={QUOKKA.philtrum} material={INK_MATERIAL} />
           <mesh geometry={QUOKKA.grin} material={INK_MATERIAL} />
           <mesh ref={leftEye} geometry={QUOKKA.eye} material={INK_MATERIAL} position={[0.42, 0.12, 0.9]} rotation={[0, 0.42, 0]}>

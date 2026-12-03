@@ -209,22 +209,42 @@ const GRIN = Array.from({ length: 11 }, (_, i) => {
   return onSnout(x, -0.4 + 0.1 * Math.abs(x / 0.21) ** 2.2)
 })
 
+/** The tail, root to tip: a thin, nearly bare one that tapers to a point, as a quokka's does. */
+const QUOKKA_TAIL: Profile = smoothed(
+  [
+    [0, -1.55],
+    [0.05, -1.42],
+    [0.09, -1.05],
+    [0.14, -0.55],
+    [0.19, -0.12],
+    [0.17, 0.04],
+    [0, 0.1],
+  ],
+  24,
+)
+
 export const QUOKKA = {
-  foot: rounded(ellipsoid(0.3, 0.17, 0.5), 0.06),
+  /** Long hind feet, as a quokka has: it is a small kangaroo, not a bear. */
+  foot: rounded(ellipsoid(0.24, 0.15, 0.72), 0.06),
   leg: rounded(limb(0.3, 0.25, 1.15), 0.06),
+  /** Big haunches either side of a bottom-heavy body, the way kangaroos sit on theirs. */
+  haunch: rounded(ellipsoid(0.42, 0.55, 0.62), 0.06),
   torso: rounded(egg(1.0, 1.1, 0.92, 0.88)),
   belly: rounded(ellipsoid(0.62, 0.8, 0.28), 0.04),
-  /** A thick tail tapering back from its root. */
-  tail: rounded(ellipsoid(0.28, 0.25, 0.85).translate(0, 0, -0.7), 0.05),
+  /** Pointing back from its root and drooping to the ground. */
+  tail: rounded(lathe(QUOKKA_TAIL, 16).rotateX(Math.PI / 2), 0.045),
   arm: rounded(limb(0.21, 0.46), 0.06),
   paw: rounded(ellipsoid(0.19, 0.17, 0.19), 0.05),
   /** A head narrower at the top, and round full cheeks that push the eyes up into a smile. */
   head: rounded(egg(1.08, 0.86, 1.02, 1.0)),
   cheek: rounded(ellipsoid(0.6, 0.48, 0.55), 0.06),
-  ear: rounded(ellipsoid(0.22, 0.24, 0.12), 0.05),
-  earInside: ellipsoid(0.12, 0.14, 0.04),
+  /** Small round ears set high on the head, a little taller than wide. */
+  ear: rounded(ellipsoid(0.19, 0.24, 0.1), 0.05),
+  earInside: ellipsoid(0.1, 0.15, 0.04),
   snout: rounded(ellipsoid(SNOUT.rx, SNOUT.ry, SNOUT.rz), 0.04),
-  nose: ellipsoid(0.13, 0.09, 0.08),
+  /** A paler patch under the mouth: the only pale part of the face. */
+  chin: ellipsoid(0.2, 0.11, 0.16),
+  nose: ellipsoid(0.16, 0.11, 0.09),
   philtrum: line([onSnout(0, -0.22), onSnout(0, -0.31), onSnout(0, -0.4)], 0.02),
   grin: line(GRIN, 0.022),
   eye: ellipsoid(0.1, 0.14, 0.07),
