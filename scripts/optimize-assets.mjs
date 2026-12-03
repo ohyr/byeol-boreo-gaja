@@ -214,15 +214,42 @@ const MODELS = [
   },
 ]
 
-/** @type {{ from: string, to: string, dir?: string, width: number, height?: number, quality: number, trim?: boolean }[]} */
+/**
+ * Where the open sky of the "Lakeside Night" photo ends, as [u, v] pairs going round it: u is the
+ * way round (0 to 1), v the way down (0 is straight up, 0.5 the horizon). Below this line stand
+ * the trees, banks and hills of the lakeside. Measured from the photo, with room to spare.
+ */
+const LAKESIDE_SKYLINE = [
+  [0, 0.255], [0.03, 0.3], [0.09, 0.32], [0.14, 0.36], [0.18, 0.42], [0.205, 0.465], [0.33, 0.47],
+  [0.345, 0.488], [0.515, 0.488], [0.53, 0.44], [0.565, 0.44], [0.58, 0.39], [0.63, 0.39],
+  [0.645, 0.455], [0.735, 0.455], [0.75, 0.3], [0.795, 0.3], [0.805, 0.245], [0.86, 0.245],
+  [0.875, 0.255], [1, 0.255],
+] // prettier-ignore
+
+/** @type {{ from: string, to: string, dir?: string, width: number, height?: number, quality: number, trim?: boolean, night?: { glow: number, turn: number, skyline: number[][] }, optional?: boolean }[]} */
 const IMAGES = [
   // The dust of the moon, from Poly Haven's "Moon Meteor 01" (CC0): its colour, and the small
   // dents and grains of its surface. Both are tiled over the terrain, which is built in code.
   { dir: SOURCES, from: 'polyhaven/moon_meteor_01/moon_meteor_01_diff_2k.jpg', to: 'textures/moon/dust-color.webp', width: 1024, quality: 80 },
   { dir: SOURCES, from: 'polyhaven/moon_meteor_01/moon_meteor_01_nor_gl_2k.jpg', to: 'textures/moon/dust-normal.webp', width: 1024, quality: 90 },
 
-  // 8000x4000 equirectangular night sky, 25 MB as shipped in 2022.
-  { from: 'img/world/bg-world.jpg', to: 'textures/sky-world.webp', width: 4096, height: 2048, quality: 80 },
+  // The town's sky, from Poly Haven's "Lakeside Night" (CC0): a lake under the stars with the last
+  // light on the horizon, 8192x4096. The original is 38 MB and is not kept in the repository, so
+  // this is skipped when it is missing. To build it again, save
+  // https://dl.polyhaven.org/file/ph-assets/HDRIs/extra/Tonemapped%20JPG/lakeside_night.jpg
+  // (md5 930c5c7556cb1a83c855eae35d4e9718) where `from` says.
+  // Only the photo's sky is used: its stars, its Milky Way and the glow. See `nightSky`.
+  {
+    dir: SOURCES,
+    from: 'polyhaven/lakeside_night/lakeside_night.jpg',
+    to: 'textures/sky-world.webp',
+    width: 4096,
+    height: 2048,
+    quality: 90,
+    optional: true,
+    // The glow is at 0.39 of the way round the photo, and is turned to where it lay in the 2022 sky.
+    night: { glow: 0.39, turn: 0.36, skyline: LAKESIDE_SKYLINE },
+  },
   // The team's logo, background already removed.
   { from: 'img/common/logo-rmbg.png', to: 'images/logo.webp', width: 480, quality: 90 },
   // 360° aurora over Talkeetna, Alaska (https://unsplash.com/photos/IuyhXAia8EA), 6000x3000 as shipped.
@@ -483,16 +510,181 @@ async function optimizeModel(io, options) {
   )
 }
 
-async function optimizeImage({ from, to, dir = LEGACY, width, height, quality, trim = false }) {
+/**
+ * Makes the town's night sky from a 360° photo taken at a lakeside with a long exposure, which is
+ * as bright as dusk and has trees and banks standing all round.
+ *
+ * - The photo is deepened into a night: dark and middling tones go down and toward blue, bright
+ *   ones (the stars, the glow on the horizon) keep their light and their warmth.
+ * - Everything below `skyline` is painted over with the sky beside it, so the horizon is open.
+ * - Away from the glow, the lower sky is a plain night of the photo's own colours with stars
+ *   drawn in, so the glow lies in one direction only.
+ * - Below the horizon is dark land with low hills.
+ * - The whole is turned by `turn` of a full circle.
+ *
+ * @param {Buffer} photo RGB, one byte per channel
+ * @param {Buffer} soft the same picture blurred, so that its stars are gone
+ * @param {{ glow: number, turn: number, skyline: number[][] }} options `glow` is where the glow is, as part of the way round
+ */
+async function nightSky(photo, soft, width, height, { glow, turn, skyline }) {
+  const smooth = (from, to, value) => {
+    const t = Math.min(1, Math.max(0, (value - from) / (to - from)))
+    return t * t * (3 - 2 * t)
+  }
+  const lerp = (a, b, t) => a + (b - a) * t
+  const horizon = height / 2
+
+  // The row where the open sky ends, for every column.
+  const line = new Float32Array(width)
+  for (let x = 0; x < width; x++) {
+    const u = x / width
+    let k = 0
+    while (k + 2 < skyline.length && skyline[k + 1][0] <= u) k++
+    const [u0, v0] = skyline[k]
+    const [u1, v1] = skyline[k + 1]
+    line[x] = lerp(v0, v1, (u - u0) / (u1 - u0)) * height
+  }
+
+  // The photo with everything below the skyline painted over: along each row, the colour of the
+  // open sky at one side is carried across to the colour at the other.
+  const filled = Buffer.from(soft)
+  for (let y = Math.floor(Math.min(...line)); y < horizon; y++) {
+    const blocked = (x) => y >= line[((x % width) + width) % width]
+    let start = 0
+    while (start < width && blocked(start)) start++
+    if (start === width) {
+      filled.copy(filled, y * width * 3, (y - 1) * width * 3, y * width * 3)
+      continue
+    }
+    for (let x = start; x < start + width; x++) {
+      if (!blocked(x)) continue
+      let end = x
+      while (blocked(end)) end++
+      const before = (y * width + ((x - 20 + width) % width)) * 3
+      const after = (y * width + ((end + 20) % width)) * 3
+      for (let at = x; at < end; at++) {
+        const to = (y * width + (at % width)) * 3
+        for (let c = 0; c < 3; c++) filled[to + c] = lerp(soft[before + c], soft[after + c], (at - x + 0.5) / (end - x))
+      }
+      x = end
+    }
+  }
+  const paint = await sharp(filled, { raw: { width, height, channels: 3 } }).blur(10).raw().toBuffer()
+
+  /** A colour of the photo (0 to 1) as it is at night. */
+  const atNight = (r, g, b) => {
+    const light = 0.2126 * r + 0.7152 * g + 0.0722 * b
+    const gain = Math.min(1, 1.6 * light ** 2.8) / Math.max(light, 1e-4)
+    const warm = smooth(0.45, 0.8, light)
+    return [Math.min(1, r * gain * (0.55 + 0.55 * warm)), Math.min(1, g * gain * (0.8 + 0.2 * warm)), Math.min(1, b * gain * (1.6 - 0.7 * warm))]
+  }
+
+  // The plain night, row by row: the colour of the photo's own upper sky, carried on down to a
+  // paler blue at the horizon.
+  const join = Math.round(0.22 * height)
+  const plain = new Float32Array((horizon + 1) * 3)
+  for (let y = 0; y <= horizon; y++) {
+    if (y <= join) {
+      const sum = [0, 0, 0]
+      for (let x = 0; x < width; x += 4) {
+        const from = (y * width + x) * 3
+        const colour = atNight(soft[from] / 255, soft[from + 1] / 255, soft[from + 2] / 255)
+        for (let c = 0; c < 3; c++) sum[c] += colour[c]
+      }
+      for (let c = 0; c < 3; c++) plain[y * 3 + c] = sum[c] / (width / 4)
+    } else {
+      const low = [0.12, 0.19, 0.42]
+      for (let c = 0; c < 3; c++) plain[y * 3 + c] = lerp(plain[join * 3 + c], low[c], ((y - join) / (horizon - join)) ** 1.5)
+    }
+  }
+
+  // Stars for the plain night: many faint ones and a few bright, always the same ones.
+  let state = 20220520
+  const random = () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let t = state
+    t = Math.imul(t ^ (t >>> 15), t | 1)
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61)
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+  const stars = new Float32Array(width * horizon)
+  for (let n = 0; n < 11000; n++) {
+    const x = random() * width
+    const y = (0.12 + random() * 0.38) * height
+    const bright = 0.05 + 0.95 * random() ** 10
+    const size = 0.45 + bright * 0.6
+    for (let dy = -3; dy <= 3; dy++) {
+      for (let dx = -3; dx <= 3; dx++) {
+        const px = Math.round(x) + dx
+        const py = Math.round(y) + dy
+        if (py < 0 || py >= horizon) continue
+        stars[py * width + ((px + width) % width)] += bright * Math.exp(-((px - x) ** 2 + (py - y) ** 2) / (2 * size * size))
+      }
+    }
+  }
+
+  /** How high the dark hills stand above the horizon, as part of the picture's height. */
+  const hills = (u) => {
+    const wave = (times, shift) => Math.sin(2 * Math.PI * (times * u + shift))
+    return 0.0075 + 0.0035 * wave(3, 0.1) + 0.0025 * wave(7, 0.6) + 0.0015 * wave(13, 0.3) + 0.001 * wave(29, 0.8)
+  }
+
+  const out = Buffer.alloc(photo.length)
+  const shift = Math.round(turn * width)
+  for (let y = 0; y < height; y++) {
+    const v = y / height
+    for (let x = 0; x < width; x++) {
+      const u = x / width
+      const to = (y * width + ((x + shift) % width)) * 3
+      if (v >= 0.5 - hills(u)) {
+        const deep = smooth(0.5, 0.75, v)
+        out[to] = lerp(7, 3, deep)
+        out[to + 1] = lerp(10, 5, deep)
+        out[to + 2] = lerp(22, 12, deep)
+        continue
+      }
+      const from = (y * width + x) * 3
+      // the photo, fading into the painted-over sky a little above the skyline
+      const painted = smooth(line[x] - 110, line[x], y)
+      const seen = atNight(
+        lerp(photo[from], paint[from], painted) / 255,
+        lerp(photo[from + 1], paint[from + 1], painted) / 255,
+        lerp(photo[from + 2], paint[from + 2], painted) / 255,
+      )
+      const away = Math.min(Math.abs(u - glow), 1 - Math.abs(u - glow))
+      const plainness = smooth(0.06, 0.4, away) * smooth(0.08, 0.34, v)
+      // stars dim toward the horizon
+      const star = stars[y * width + x] * smooth(0.5, 0.4, v)
+      for (let c = 0; c < 3; c++) {
+        const night = plain[y * 3 + c] + star * (c === 2 ? 1 : 0.92)
+        out[to + c] = Math.min(255, lerp(seen[c], night, plainness) * 255)
+      }
+    }
+  }
+  return out
+}
+
+async function optimizeImage({ from, to, dir = LEGACY, width, height, quality, trim = false, night, optional = false }) {
   const input = joinPath(dir, from)
   const output = joinPath(ROOT, 'public', to)
+  if (optional && !existsSync(input)) {
+    console.log(`skipped: ${from} is not downloaded      ${to}`)
+    return
+  }
   mkdirSync(dirname(output), { recursive: true })
   // Without a height the aspect ratio is kept; with both, the image is cropped to fit (sharp's default).
   // Small originals are never scaled up.
   let image = sharp(input)
   // Removes the uniform border, judged by the colour of the top-left pixel.
   if (trim) image = image.trim({ threshold: 12 })
-  await image.resize(width, height, { withoutEnlargement: true }).webp({ quality }).toFile(output)
+  image = image.resize(width, height, { withoutEnlargement: true })
+  if (night) {
+    const sized = image.removeAlpha()
+    const { data, info } = await sized.clone().raw().toBuffer({ resolveWithObject: true })
+    const soft = await sized.clone().blur(8).raw().toBuffer()
+    image = sharp(await nightSky(data, soft, info.width, info.height, night), { raw: { width: info.width, height: info.height, channels: 3 } })
+  }
+  await image.webp({ quality }).toFile(output)
   console.log(`${mb(statSync(input).size)} MB -> ${mb(statSync(output).size)} MB                 ${to}`)
 }
 

@@ -152,6 +152,13 @@ export const CREDITS: readonly CreditGroup[] = [
         url: 'https://polyhaven.com/a/moon_meteor_01',
         note: '달 표면의 흙. 지형은 코드로 만듦',
       },
+      {
+        name: 'Lakeside Night',
+        by: 'Poly Haven (Greg Zaal, Jarod Guest)',
+        license: 'CC0',
+        url: 'https://polyhaven.com/a/lakeside_night',
+        note: '마을의 밤하늘. 사진의 별과 은하수, 지평선의 노을만 쓰고 더 어둡게 손봄',
+      },
     ],
   },
   {
