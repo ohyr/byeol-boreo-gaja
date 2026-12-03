@@ -2,7 +2,9 @@
 
 걸어 다니며 즐기는 천문 체험 월드. 2022년 SSAFY 팀 프로젝트 「별보러가자」를 지금의 웹 3D 스택으로 다시 만드는 리뉴얼입니다.
 
-원본은 A-Frame과 Spring Boot·Kafka 서버로 만들었고 서버가 내려가면서 더는 실행되지 않습니다. 이 저장소는 그 기획과 에셋을 이어받아 처음부터 새로 작성합니다.
+**바로 들어가 보기: <https://byeol-boreo-gaja.byeol-boreo-gaja.workers.dev>** (로그인 없이 닉네임만 정하면 됩니다)
+
+원본은 A-Frame과 Spring Boot·Kafka 서버로 만들었고 서버가 내려가면서 더는 실행되지 않습니다. 이 저장소는 그 기획을 이어받아 처음부터 새로 작성하고, 출처를 찾지 못한 에셋은 출처가 분명한 것으로 바꿨습니다.
 
 ## 지금 되는 것
 
@@ -62,7 +64,7 @@ pnpm check:room   # 방 서버 동작 확인 (아래 참고)
 
 ## 에셋
 
-`public/`의 모델과 텍스처는 2022년 원본 에셋과, 그 일부를 대신한 NASA·Quaternius 모델(`assets-src/`에 받은 그대로 들어 있음)을 변환한 결과물이고 저장소에 포함되어 있습니다. 다시 만들 일이 있을 때만 아래를 실행합니다.
+`public/`의 모델과 텍스처는 출처가 확인된 2022년 원본 에셋과, 나머지를 대신한 NASA·Quaternius·Poly Haven 자료(`assets-src/`에 받은 그대로 들어 있음. 용량이 큰 밤하늘 사진만 빠져 있고 받는 곳은 ASSETS.md에 있음)를 변환한 결과물이고 저장소에 포함되어 있습니다. 다시 만들 일이 있을 때만 아래를 실행합니다.
 
 ```bash
 # 원본 저장소가 ../byeolboleogaja 에 있을 때
@@ -92,7 +94,7 @@ pnpm assets spaceship
 
 ## 배포
 
-Cloudflare Workers 하나로 올라갑니다. 정적 파일은 에셋으로, `/api/*`만 Worker로 갑니다. 설정은 `wrangler.jsonc`에 있습니다. 2026-12-03에 처음 배포했고 주소는 <https://byeol-boreo-gaja.byeol-boreo-gaja.workers.dev>입니다.
+Cloudflare Workers 하나로 올라갑니다. 정적 파일은 에셋으로, `/api/*`만 Worker로 갑니다. 설정은 `wrangler.jsonc`에 있습니다. 2026-12-03에 처음 배포했고 주소는 <https://byeol-boreo-gaja.byeol-boreo-gaja.workers.dev>입니다. 출처를 찾지 못한 2022년 에셋을 모두 교체한 판은 2026-12-04에 올렸습니다.
 
 ```bash
 pnpm exec wrangler login   # 처음 한 번
