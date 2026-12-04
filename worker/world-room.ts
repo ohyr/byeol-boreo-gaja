@@ -3,10 +3,7 @@ import { maskProfanity } from '../src/realtime/profanity'
 import { HISTORY_SIZE, parseClientMessage, ROOM_CAPACITY, type ChatLine, type PeerState, type ServerMessage } from '../src/realtime/protocol'
 import { CHAT_RATE, fullBucket, MOVE_RATE, takeToken, type Bucket } from '../src/realtime/rate-limit'
 import { uniqueNickname } from '../src/realtime/unique-name'
-
-export interface Env {
-  WORLD_ROOM: DurableObjectNamespace<WorldRoom>
-}
+import type { Env } from './env'
 
 /** Connections that have not introduced themselves yet are let in on top of the room's capacity. */
 const WAITING_SLOTS = 8
@@ -15,7 +12,7 @@ const HELLO_TIMEOUT_MS = 15_000
 /** Browsers send "ping" every 20 seconds (once a minute from a background tab); silence this long means the tab is gone. */
 const SILENCE_TIMEOUT_MS = 150_000
 /** Chat older than this is not shown to people who arrive. */
-const HISTORY_MAX_AGE_MS = 6 * 60 * 60 * 1000
+const HISTORY_MAX_AGE_MS = 24 * 60 * 60 * 1000
 
 /** What the room knows about one connection. Stored on the socket itself so it survives hibernation. */
 interface Seat {

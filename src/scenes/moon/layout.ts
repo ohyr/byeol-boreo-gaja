@@ -32,6 +32,13 @@ export const SHIP: ShuttleSpot = { position: on(SHIP_PAD.x, SHIP_PAD.z), facingD
 export const PILOT: FigureSpot = { figure: PILOT_FIGURE, position: on(94.2, 9.8), facingDeg: 260, scale: PILOT_SCALE * MOON_PLAYER_SCALE }
 
 export const MOON_SPAWN: Vec3 = [0, 2, 0]
+/**
+ * The camera starts looking almost level rather than down, as in the town: the rabbit and the
+ * flags behind it are tall, and from higher up the flags were only poles with their tops cut off.
+ */
+export const MOON_CAMERA_PITCH = 0.1
+/** Pitch the camera swings to when it turns to show a flag: low enough to take in the cloth and the name over it. */
+export const FLAG_VIEW_PITCH = 0.02
 
 /** The team's logo, printed on every flag. */
 export const FLAG_CLOTH_IMAGE = '/images/logo.webp'

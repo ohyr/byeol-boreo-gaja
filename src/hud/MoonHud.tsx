@@ -6,8 +6,10 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { drawQuiz, type QuizQuestion } from '@/data/quiz'
-import { FLAG_MESSAGE_MAX_LENGTH, formatPlantedAt, isValidMessage, type FlagRepository } from '@/lib/flags'
+import { FLAG_MESSAGE_MAX_LENGTH, formatPlantedAt, isValidMessage, PlantError, type FlagRepository } from '@/lib/flags'
 import { cn } from '@/lib/utils'
+import { FLAG_VIEW_PITCH, flagSlot } from '@/scenes/moon/layout'
+import { aimCamera } from '@/scenes/shared/camera-aim'
 import { useMoonStore, type MoonTarget } from '@/store/moon'
 import { useSessionStore } from '@/store/session'
 import { KeyPrompt } from './KeyPrompt'
@@ -72,6 +74,9 @@ function QuizRound({ questions, flags, onRetry, onClose }: { questions: readonly
   const [score, setScore] = useState(0)
   const [message, setMessage] = useState(`${nickname} 다녀감!`)
   const [saving, setSaving] = useState(false)
+  // Whether the flag went up for everyone, or only in this browser because the server was out of reach.
+  const [plantedLocally, setPlantedLocally] = useState(false)
+  const [refusal, setRefusal] = useState<string | null>(null)
   const question = questions[index]
 
   const answer = (value: boolean) => {
@@ -92,10 +97,18 @@ function QuizRound({ questions, flags, onRetry, onClose }: { questions: readonly
   const plant = async () => {
     if (!isValidMessage(message) || saving) return
     setSaving(true)
+    setRefusal(null)
     try {
-      await flags.plant(nickname, message)
+      const flag = await flags.plant(nickname, message)
+      setPlantedLocally(flag.local === true)
       setFlags(await flags.list())
       setPhase('planted')
+    } catch (error) {
+      setRefusal(
+        error instanceof PlantError && error.reason === 'busy'
+          ? '깃발을 너무 많이 꽂았어! 조금 쉬었다가 다시 와줘!'
+          : '앗, 이 글귀는 깃발에 새길 수가 없대. 다른 글귀로 해볼래?',
+      )
     } finally {
       setSaving(false)
     }
@@ -175,9 +188,21 @@ function QuizRound({ questions, flags, onRetry, onClose }: { questions: readonly
             오!! 정말 멋진 글귀인걸?! 내가 바로 정리해서 뒤에 꽂아 뒀어!! 맨 왼쪽, 화살표가 가리키는 깃발을 확인해 봐!
           </DialogDescription>
         </DialogHeader>
-        <p className="text-xs text-muted-foreground">지금은 깃발이 이 브라우저에만 저장돼요. 다른 사람에게는 아직 보이지 않아요.</p>
+        <p className="text-xs text-muted-foreground">
+          {plantedLocally
+            ? '지금은 서버에 닿지 않아서 이 브라우저에만 저장했어요. 다른 사람에게는 보이지 않아요.'
+            : '이제 달에 오는 사람 모두가 이 깃발을 볼 수 있어요.'}
+        </p>
         <DialogFooter className="sm:justify-center">
-          <Button size="lg" className="px-8" onClick={onClose}>
+          <Button
+            size="lg"
+            className="px-8"
+            onClick={() => {
+              // Swing round to the new flag: it stands far to the left, behind the rabbit, out of view.
+              aimCamera({ ...flagSlot(0), pitch: FLAG_VIEW_PITCH })
+              onClose()
+            }}
+          >
             보러 갈게!
           </Button>
         </DialogFooter>
@@ -215,6 +240,11 @@ function QuizRound({ questions, flags, onRetry, onClose }: { questions: readonly
             onFocus={(event) => event.target.select()}
           />
           <p className="text-xs text-muted-foreground">{valid ? `최대 ${FLAG_MESSAGE_MAX_LENGTH}자` : '글귀를 한 글자 이상 적어줘!'}</p>
+          {refusal && (
+            <p role="alert" className="text-sm font-medium text-destructive">
+              {refusal}
+            </p>
+          )}
         </div>
         <DialogFooter className="sm:justify-between">
           <Button type="button" variant="outline" size="lg" onClick={onClose}>
@@ -240,7 +270,10 @@ function FlagDialog() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle className="text-xl">{flag.nickname} 의 깃발</DialogTitle>
-            <DialogDescription>{formatPlantedAt(flag.plantedAt)}</DialogDescription>
+            <DialogDescription>
+              {formatPlantedAt(flag.plantedAt)}
+              {flag.local && ' · 이 브라우저에서만 보여요'}
+            </DialogDescription>
           </DialogHeader>
           <p className="rounded-xl bg-secondary/60 p-5 text-center text-lg leading-relaxed font-semibold break-keep">{flag.message}</p>
           <DialogFooter className="sm:justify-center">

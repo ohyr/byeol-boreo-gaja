@@ -23,7 +23,7 @@ export interface ChatEntry {
 }
 
 /** Lines kept on screen; older ones scroll away for good. */
-export const CHAT_LOG_SIZE = 60
+export const CHAT_LOG_SIZE = 100
 
 interface RoomState {
   /** idle: not in the world. */

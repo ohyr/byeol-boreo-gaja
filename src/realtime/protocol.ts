@@ -10,7 +10,7 @@ import { DEFAULT_SCARF, SCARF_COLORS, type ScarfColorId } from '../lib/scarf'
 export const ROOM_CAPACITY = 20
 export const CHAT_MAX_LENGTH = 120
 /** Chat lines kept for people who arrive later. */
-export const HISTORY_SIZE = 20
+export const HISTORY_SIZE = 50
 /** How often a moving player reports where they are. */
 export const MOVE_INTERVAL_MS = 100
 /** Largest message the server will even try to read. */

@@ -16,8 +16,14 @@
     "run_worker_first": ["/api/*"]
   },
   "durable_objects": {
-    "bindings": [{ "name": "WORLD_ROOM", "class_name": "WorldRoom" }]
+    "bindings": [
+      { "name": "WORLD_ROOM", "class_name": "WorldRoom" },
+      { "name": "FLAG_BOARD", "class_name": "FlagBoard" }
+    ]
   },
   // SQLite-backed, the kind of Durable Object the free plan includes.
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["WorldRoom"] }]
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["WorldRoom"] },
+    { "tag": "v2", "new_sqlite_classes": ["FlagBoard"] }
+  ]
 }

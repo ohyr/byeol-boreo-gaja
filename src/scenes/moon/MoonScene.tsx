@@ -27,6 +27,7 @@ import {
   FLAG_HEIGHT,
   flagSlot,
   MAX_FLAGS_SHOWN,
+  MOON_CAMERA_PITCH,
   MOON_GRAVITY,
   MOON_MODEL_URLS,
   MOON_PLAYER_SCALE,
@@ -195,7 +196,7 @@ export function MoonScene() {
           <Shuttle spot={SHIP} />
           <Pilot />
           <Flags />
-          <Player spawn={MOON_SPAWN} scale={MOON_PLAYER_SCALE} gravityScale={MOON_GRAVITY} tracker={position} isPaused={moonPaused} />
+          <Player spawn={MOON_SPAWN} scale={MOON_PLAYER_SCALE} pitch={MOON_CAMERA_PITCH} gravityScale={MOON_GRAVITY} tracker={position} isPaused={moonPaused} />
           <SceneReady />
         </Physics>
         <Nearby />

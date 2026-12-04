@@ -1,11 +1,13 @@
 // The Worker in front of the static site. Pages, models and images are served by Cloudflare's
 // asset handling without running this at all; only /api/* reaches it (see wrangler.jsonc).
 
-import { WorldRoom, type Env } from './world-room'
+import type { Env } from './env'
+import { FlagBoard } from './flag-board'
+import { WorldRoom } from './world-room'
 
-export { WorldRoom }
+export { FlagBoard, WorldRoom }
 
-/** A WebSocket handshake from a page on another site: someone borrowing the room for their own app. */
+/** A request from a page on another site: someone borrowing the room, or planting flags, from their own app. */
 function isForeign(request: Request, url: URL): boolean {
   const origin = request.headers.get('Origin')
   if (!origin) return false
@@ -24,6 +26,11 @@ export default {
       if (isForeign(request, url)) return new Response('Forbidden', { status: 403 })
       // One room for the whole town. More rooms would be more names here.
       return env.WORLD_ROOM.get(env.WORLD_ROOM.idFromName('world')).fetch(request)
+    }
+    if (url.pathname === '/api/flags') {
+      if (request.method === 'POST' && isForeign(request, url)) return new Response('Forbidden', { status: 403 })
+      // One field of flags, on the one moon.
+      return env.FLAG_BOARD.get(env.FLAG_BOARD.idFromName('moon')).fetch(request)
     }
     return new Response('Not found', { status: 404 })
   },

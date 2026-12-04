@@ -16,6 +16,7 @@ import {
   wantsRun,
   type MoveIntent,
 } from './controls'
+import { takeCameraAim, yawToward } from './camera-aim'
 import { PACE_STRIDE, PLAYER, PLAYER_FEET_OFFSET, type PlayerPace } from './player-config'
 import { touchInput } from './touch-input'
 
@@ -41,6 +42,8 @@ interface PlayerProps {
   scale?: number
   /** Direction the camera looks in at the start; 0 is down -Z. */
   yaw?: number
+  /** How far the camera looks down at the start; scenes with tall things to see start lower. */
+  pitch?: number
   /** How strongly the player is pulled down compared to the town; the moon uses a fraction. */
   gravityScale?: number
   /** Receives the capsule's centre every frame, for anything that follows the player. */
@@ -56,11 +59,13 @@ interface PlayerProps {
  * NPCs are solid), with a third-person camera that orbits on drag and pulls in when a wall is in
  * the way. The original had neither collisions nor a body of its own — the model hung off the camera.
  */
-export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, isPaused, onMotion }: PlayerProps) {
+export function Player({ spawn, scale = 1, yaw = 0, pitch = CAMERA.pitch, gravityScale = 1, tracker, isPaused, onMotion }: PlayerProps) {
   const body = useRef<RapierRigidBody>(null)
   const avatar = useRef<Group>(null)
   const controller = useRef<CharacterController | null>(null)
   const motion = useRef<AvatarMotion>({ speed: 0, grounded: true })
+  /** Where the camera is swinging to after an aimCamera() call; a drag takes over from it. */
+  const turn = useRef<{ yaw: number; pitch: number } | null>(null)
   const focus = useRef(new Vector3(spawn[0], spawn[1] + CAMERA.height * scale, spawn[2]))
   const state = useRef({
     velocityY: 0,
@@ -68,7 +73,7 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
     /** Avatar heading; starts facing away from the camera. */
     facing: yaw + Math.PI,
     yaw,
-    pitch: CAMERA.pitch as number,
+    pitch: pitch as number,
     /** Camera distance the player asked for, and the one in use after wall checks. */
     distance: CAMERA.distance * scale,
     boom: CAMERA.distance * scale,
@@ -120,6 +125,7 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return
+      turn.current = null
       element.setPointerCapture(event.pointerId)
       if (event.pointerType === 'touch') {
         fingers.set(event.pointerId, { x: event.clientX, y: event.clientY })
@@ -247,6 +253,13 @@ export function Player({ spawn, scale = 1, yaw = 0, gravityScale = 1, tracker, i
     onMotion?.(view.facing, pace)
 
     // --- camera
+    const aim = takeCameraAim()
+    if (aim) turn.current = { yaw: view.yaw + angleDelta(view.yaw, yawToward(next, aim)), pitch: MathUtils.clamp(aim.pitch, CAMERA.minPitch, CAMERA.maxPitch) }
+    if (turn.current) {
+      view.yaw = MathUtils.damp(view.yaw, turn.current.yaw, 3, delta)
+      view.pitch = MathUtils.damp(view.pitch, turn.current.pitch, 3, delta)
+      if (Math.abs(view.yaw - turn.current.yaw) + Math.abs(view.pitch - turn.current.pitch) < 0.001) turn.current = null
+    }
     head.set(next.x, next.y + CAMERA.height * scale, next.z)
     focus.current.lerp(head, 1 - Math.exp(-16 * delta))
     const cosPitch = Math.cos(view.pitch)

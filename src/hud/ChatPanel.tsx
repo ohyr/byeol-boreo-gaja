@@ -7,7 +7,13 @@ import { CHAT_MAX_LENGTH } from '@/realtime/protocol'
 import { sendChat } from '@/realtime/room'
 import { useRoomStore, type ChatEntry } from '@/realtime/store'
 import { isTyping } from '@/scenes/shared/controls'
+import { cn } from '@/lib/utils'
 import { isPaused, useUiStore } from '@/store/ui'
+
+/** Lines still on screen while the chat is folded away: enough to follow a conversation. */
+const FOLDED_LINES = 4
+/** Older folded lines fade, so the newest stands out; one class per line, oldest first. */
+const FOLDED_FADE = ['opacity-45', 'opacity-60', 'opacity-80', 'opacity-100'] as const
 
 const PLACEHOLDER = {
   idle: '월드에 들어오는 중…',
@@ -89,15 +95,22 @@ export function ChatPanel() {
   }
 
   if (!open) {
-    const latest = entries.at(-1)
+    // The last few lines stay on screen, so a conversation can be followed without opening the
+    // chat (which on a phone would cover the character). They let touches through to the canvas.
+    const recent = entries.slice(-FOLDED_LINES)
     return (
       <div className="flex max-w-[min(20rem,calc(100vw-7.5rem))] flex-col items-start gap-2">
-        {latest?.kind === 'chat' && unread > 0 && (
-          <p key={latest.key} className="animate-toast max-w-full truncate rounded-lg border bg-card/85 px-3 py-1.5 text-xs shadow backdrop-blur">
-            <span className="font-semibold text-sky-300">{latest.nickname}</span>
-            <span className="text-muted-foreground"> · </span>
-            {latest.text}
-          </p>
+        {recent.length > 0 && (
+          <div aria-hidden className="pointer-events-none flex max-w-full flex-col gap-0.5 rounded-lg bg-card/60 px-2.5 py-1.5 text-xs shadow backdrop-blur-sm">
+            {recent.map((entry, index) => (
+              <div
+                key={entry.key}
+                className={cn('line-clamp-2 break-words', FOLDED_FADE[FOLDED_LINES - recent.length + index], index === recent.length - 1 && 'animate-in fade-in slide-in-from-bottom-1 duration-300')}
+              >
+                <Line entry={entry} mine={entry.id !== undefined && entry.id === selfId} />
+              </div>
+            ))}
+          </div>
         )}
         <button
           type="button"
@@ -128,7 +141,7 @@ export function ChatPanel() {
           <ChevronDown />
         </Button>
       </header>
-      <div ref={log} role="log" aria-live="polite" aria-label="대화 내용" className="flex h-36 flex-col gap-1 overflow-y-auto overscroll-contain px-3 py-2 select-text">
+      <div ref={log} role="log" aria-live="polite" aria-label="대화 내용" className="flex h-40 flex-col sm:h-56 gap-1 overflow-y-auto overscroll-contain px-3 py-2 select-text">
         {entries.length === 0 ? (
           <p className="text-xs text-muted-foreground">아직 대화가 없어요. 먼저 인사해 보세요!</p>
         ) : (
