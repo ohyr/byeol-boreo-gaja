@@ -50,7 +50,7 @@ Poly Haven의 파일은 2026-12-03에 [polyhaven.com](https://polyhaven.com/)의
 | 달의 깃발 | 없음 | 깃대와 천은 코드로 만든 도형 (`src/scenes/moon/FlagPole.tsx`), 천의 그림은 원작 팀 로고(`images/logo.webp`). 출처를 찾지 못한 2022년 깃대 모델을 대신함 | 문제 없음 |
 | 달 하늘의 지구 | 없음 | 코드로 그린 그림 (`src/scenes/moon/Earth.tsx`) | 문제 없음 |
 | 플레이어 캐릭터 | 없음 | 원작 팀 로고의 마스코트(팀원이 그림)를 코드로 만든 도형 (`src/scenes/avatar/`) | 문제 없음 |
-| 배경음 | 없음 | 브라우저에서 합성 (`src/audio/ambient.ts`) | 문제 없음 |
+| 배경음악 | 없음 | 브라우저에서 합성 (`src/audio/`): 장소별 곡은 음을 짓는 규칙(`music.ts`), 악기는 오실레이터와 노이즈(`instruments.ts`). 녹음 파일 없음 | 문제 없음 |
 | 글꼴 Pretendard | npm `pretendard` | SIL Open Font License 1.1 | 문제 없음 |
 
 천문대의 Stellarium 화면은 외부 서비스 [Stellarium Web](https://stellarium.com/sky/)을 그대로 띄우는 것이라 저장소에 포함된 에셋이 없습니다.
@@ -114,7 +114,7 @@ Poly Haven의 파일은 2026-12-03에 [polyhaven.com](https://polyhaven.com/)의
 - **별자리 그림 12장** (`img/horoscope/`): 출처를 알 수 없어 쓰지 않고 별자리 기호로 대신합니다.
 
 - **플레이어 캐릭터 모델 9개** (`model/common/`): 타사 게임 캐릭터라 쓰지 않습니다.
-- **배경음악 9곡** (`audio/`): 출처를 알 수 없어 쓰지 않습니다.
+- **배경음악 9곡** (`audio/`): 출처를 알 수 없어 쓰지 않습니다. 장소마다 어떤 곡이 나왔는지(조성, 빠르기, 비트와 베이스의 세기)만 재어 새 곡의 방향을 잡는 데 참고했고, 소리나 선율은 가져오지 않았습니다.
 
 ## 아직 쓰지 않지만 출처가 파일에 남아 있는 것
 
