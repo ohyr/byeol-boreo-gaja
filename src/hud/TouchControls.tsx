@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useCoarsePointer } from '@/hooks/useCoarsePointer'
 import { jumpPress, stickIntent } from '@/scenes/shared/controls'
 import { releaseTouchInput, touchInput } from '@/scenes/shared/touch-input'
+import { useUiStore } from '@/store/ui'
 import { ControlsHint } from './ControlsHint'
 
 /** How far the knob travels from the centre, in pixels. */
@@ -83,12 +84,20 @@ function JumpButton() {
   )
 }
 
-/** Bottom-left corner of every 3D scene: the key guide with a keyboard, a stick on touch screens. */
+/**
+ * Bottom-left corner of every 3D scene: the key guide with a keyboard, a stick on touch screens.
+ * The stick steps aside while a chat line is being typed, when the phone keyboard covers it anyway.
+ */
 export function MoveControls() {
-  return useCoarsePointer() ? <Joystick /> : <ControlsHint />
+  const coarse = useCoarsePointer()
+  const chatTyping = useUiStore((state) => state.chatTyping)
+  if (!coarse) return <ControlsHint />
+  return chatTyping ? null : <Joystick />
 }
 
 /** Jump button for touch screens; nothing with a keyboard, where the space bar does it. */
 export function TouchJump() {
-  return useCoarsePointer() ? <JumpButton /> : null
+  const coarse = useCoarsePointer()
+  const chatTyping = useUiStore((state) => state.chatTyping)
+  return coarse && !chatTyping ? <JumpButton /> : null
 }

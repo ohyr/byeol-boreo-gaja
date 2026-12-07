@@ -11,6 +11,8 @@ interface UiState {
   nearNpc: BuildingId | null
   guideOpen: boolean
   soundOpen: boolean
+  /** Typing a chat line on a touch screen: the keyboard covers the stick and jump button, so they step aside. */
+  chatTyping: boolean
   /** Where the player stood when they went into a building; they come back out at the same spot. */
   returnPoint: Vec3 | null
   /** The welcome message is shown once, not every time the player walks back out of a building. */
@@ -20,6 +22,7 @@ interface UiState {
   setNearNpc: (id: BuildingId | null) => void
   setGuideOpen: (open: boolean) => void
   setSoundOpen: (open: boolean) => void
+  setChatTyping: (typing: boolean) => void
   setSceneReady: (ready: boolean) => void
   setReturnPoint: (point: Vec3 | null) => void
   setWelcomed: (welcomed: boolean) => void
@@ -27,7 +30,7 @@ interface UiState {
   resetWorld: () => void
 }
 
-const WORLD_DEFAULTS = { sceneReady: false, dialogNpc: null, nearNpc: null, guideOpen: false, soundOpen: false } as const
+const WORLD_DEFAULTS = { sceneReady: false, dialogNpc: null, nearNpc: null, guideOpen: false, soundOpen: false, chatTyping: false } as const
 
 export const useUiStore = create<UiState>((set) => ({
   ...WORLD_DEFAULTS,
@@ -38,6 +41,7 @@ export const useUiStore = create<UiState>((set) => ({
   setNearNpc: (id) => set((state) => (state.nearNpc === id ? state : { nearNpc: id })),
   setGuideOpen: (open) => set({ guideOpen: open }),
   setSoundOpen: (open) => set({ soundOpen: open }),
+  setChatTyping: (typing) => set({ chatTyping: typing }),
   setSceneReady: (ready) => set({ sceneReady: ready }),
   setReturnPoint: (point) => set({ returnPoint: point }),
   setWelcomed: (welcomed) => set({ welcomed }),

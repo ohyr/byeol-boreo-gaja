@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { useKeyboardFit } from '@/hooks/useKeyboardFit'
 import { entryRedirect, type EntryStep } from '@/lib/entry'
 import ExperienceLayout from '@/pages/ExperienceLayout'
 import LandingPage from '@/pages/LandingPage'
@@ -42,6 +43,7 @@ function PageFallback() {
 }
 
 export default function App() {
+  useKeyboardFit()
   return (
     <BrowserRouter>
       <Suspense fallback={<PageFallback />}>

@@ -142,6 +142,14 @@
     /* On phones the address bar comes and goes; dvh is the part of the screen actually visible. */
     height: 100dvh;
   }
+  /* While an on-screen keyboard is up, the app sits over the part of the screen still visible
+     (src/hooks/useKeyboardFit.ts), so the top of the page stays in view. */
+  :root[data-keyboard] #root {
+    position: fixed;
+    inset-inline: 0;
+    top: var(--visible-top);
+    height: var(--visible-height);
+  }
   html {
     @apply font-sans;
   }
@@ -155,6 +163,14 @@
     /* Drags on the scene rotate the camera instead of scrolling or zooming the page. */
     touch-action: none;
   }
+}
+
+/* Dialogs with a text box (nickname, moon flag) move into the visible part too, so their buttons
+   are not left under the keyboard. Outside @layer so it wins over the dialog's own utilities. */
+:root[data-keyboard] [data-slot='dialog-content'] {
+    top: calc(var(--visible-top) + var(--visible-height) / 2);
+    max-height: calc(var(--visible-height) - 1rem);
+    overflow-y: auto;
 }
 
 /* Padding for the layer drawn over a 3D scene: at least 1rem, more where a notch or home bar intrudes. */
