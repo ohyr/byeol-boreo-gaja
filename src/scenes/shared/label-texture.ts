@@ -1,4 +1,5 @@
 import { CanvasTexture, SRGBColorSpace } from 'three'
+import { wrapText } from './wrap-text'
 
 export interface LabelLine {
   text: string
@@ -83,6 +84,65 @@ export function makeTagTexture(text: string, { size = 44, color = '#ffffff', bac
     context.textAlign = 'center'
     context.textBaseline = 'middle'
     context.fillText(text, width / 2, height / 2 + size * 0.04)
+  }
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  texture.anisotropy = 4
+  return { texture, width, height }
+}
+
+/**
+ * What somebody said: a white bubble with an ink outline, like the characters, and a tail pointing
+ * down at the speaker. Long lines wrap; past three lines the rest is cut with an ellipsis.
+ */
+export function makeBubbleTexture(text: string, { size = 38, maxWidth = 520, maxLines = 3 } = {}): TagTexture {
+  const canvas = document.createElement('canvas')
+  const font = `500 ${size}px ${FONT}`
+  const measuring = canvas.getContext('2d')
+  if (measuring) measuring.font = font
+  const measure = (line: string) => measuring?.measureText(line).width ?? size * line.length
+  const lines = wrapText(text, measure, maxWidth, maxLines)
+
+  const border = 4
+  const padX = size * 0.6
+  const padY = size * 0.4
+  const lineHeight = size * 1.35
+  const tail = size * 0.5
+  const width = Math.ceil(Math.max(size, ...lines.map(measure)) + padX * 2 + border)
+  const box = Math.ceil(lines.length * lineHeight + padY * 2 + border)
+  const height = box + Math.ceil(tail)
+  // Resizing a canvas resets its context, so the font is set again below.
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d')
+  if (context) {
+    const half = border / 2
+    const [left, top, right, bottom] = [half, half, width - half, box - half]
+    const radius = Math.min((bottom - top) / 2, size * 0.75)
+    const middle = width / 2
+    const foot = tail * 0.6
+    context.beginPath()
+    context.moveTo(left + radius, top)
+    context.arcTo(right, top, right, bottom, radius)
+    context.arcTo(right, bottom, left, bottom, radius)
+    context.lineTo(middle + foot, bottom)
+    context.lineTo(middle, height - half)
+    context.lineTo(middle - foot, bottom)
+    context.arcTo(left, bottom, left, top, radius)
+    context.arcTo(left, top, right, top, radius)
+    context.closePath()
+    context.fillStyle = '#ffffff'
+    context.fill()
+    context.lineJoin = 'round'
+    context.lineWidth = border
+    context.strokeStyle = '#0b1026'
+    context.stroke()
+
+    context.font = font
+    context.fillStyle = '#111827'
+    context.textAlign = 'center'
+    context.textBaseline = 'middle'
+    lines.forEach((line, index) => context.fillText(line, middle, top + padY + lineHeight * (index + 0.5) + size * 0.04))
   }
   const texture = new CanvasTexture(canvas)
   texture.colorSpace = SRGBColorSpace

@@ -46,6 +46,22 @@ describe('room store', () => {
     expect(room().unread).toBe(0)
   })
 
+  it('keeps the last line each person said live for their bubble, not the history', () => {
+    expect(room().bubbles).toEqual({})
+    room().receive({ t: 'chat', line: line('a', '안녕') })
+    room().receive({ t: 'chat', line: line('me', '반가워요') })
+    const first = room().bubbles.a
+    expect(first?.text).toBe('안녕')
+    expect(room().bubbles.me?.text).toBe('반가워요')
+    // The same words again are a new line, and pop up again.
+    room().receive({ t: 'chat', line: line('a', '안녕') })
+    expect(room().bubbles.a?.key).not.toBe(first?.key)
+    room().receive({ t: 'leave', id: 'a' })
+    expect(Object.keys(room().bubbles)).toEqual(['me'])
+    room().setStatus('offline')
+    expect(room().bubbles).toEqual({})
+  })
+
   it('keeps the log to a fixed length', () => {
     for (let i = 0; i < CHAT_LOG_SIZE + 15; i++) room().receive({ t: 'chat', line: line('a', `${i}`) })
     expect(room().entries).toHaveLength(CHAT_LOG_SIZE)

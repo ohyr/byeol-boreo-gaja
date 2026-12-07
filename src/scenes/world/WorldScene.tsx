@@ -4,11 +4,13 @@ import { Physics } from '@react-three/rapier'
 import { Suspense, useRef, useState } from 'react'
 import type { Group } from 'three'
 import { Player } from '@/scenes/shared/Player'
+import { NAME_TAG } from '@/scenes/shared/player-config'
 import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
 import { Shuttle } from '@/scenes/shared/Shuttle'
 import { StaticModel } from '@/scenes/shared/StaticModel'
 import { isPaused, useUiStore } from '@/store/ui'
+import { SelfBubble } from './ChatBubble'
 import { Lights } from './Lights'
 import { Museum } from './Museum'
 import { Npc, NpcProximity } from './Npc'
@@ -53,7 +55,15 @@ const worldPaused = () => isPaused(useUiStore.getState())
 /** The player in the town. Back from a building, they start where they left; otherwise somewhere around the crossing. */
 function WorldPlayer() {
   const [spawn] = useState(() => useUiStore.getState().returnPoint ?? scatteredSpawn())
-  return <Player spawn={spawn} tracker={playerPosition} isPaused={worldPaused} onMotion={trackPlayerMotion} />
+  return (
+    <Player
+      spawn={spawn}
+      tracker={playerPosition}
+      isPaused={worldPaused}
+      onMotion={trackPlayerMotion}
+      overhead={<SelfBubble bottom={NAME_TAG.height - NAME_TAG.size / 2} />}
+    />
+  )
 }
 
 /** The main town: five places to visit, each with an NPC out front. */

@@ -1,6 +1,6 @@
 import { useFrame, useThree } from '@react-three/fiber'
 import { CapsuleCollider, RigidBody, useRapier, type RapierRigidBody } from '@react-three/rapier'
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, type ReactNode } from 'react'
 import { MathUtils, Vector3, type Group } from 'three'
 import { exposeDebug } from '@/lib/debug'
 import { scarfColor } from '@/lib/scarf'
@@ -10,9 +10,11 @@ import {
   angleDelta,
   combineIntent,
   intentToWorld,
+  jumpPress,
   moveIntent,
   pinchDistance,
   useKeyboard,
+  wantsJump,
   wantsRun,
   type MoveIntent,
 } from './controls'
@@ -52,6 +54,8 @@ interface PlayerProps {
   isPaused: () => boolean
   /** Told every frame which way the avatar faces and how fast it goes, for showing it to other people. */
   onMotion?: (facing: number, pace: PlayerPace) => void
+  /** Things that float over the player's head (a chat bubble); placed from the feet, not turned with the avatar. */
+  overhead?: ReactNode
 }
 
 /**
@@ -59,7 +63,7 @@ interface PlayerProps {
  * NPCs are solid), with a third-person camera that orbits on drag and pulls in when a wall is in
  * the way. The original had neither collisions nor a body of its own — the model hung off the camera.
  */
-export function Player({ spawn, scale = 1, yaw = 0, pitch = CAMERA.pitch, gravityScale = 1, tracker, isPaused, onMotion }: PlayerProps) {
+export function Player({ spawn, scale = 1, yaw = 0, pitch = CAMERA.pitch, gravityScale = 1, tracker, isPaused, onMotion, overhead }: PlayerProps) {
   const body = useRef<RapierRigidBody>(null)
   const avatar = useRef<Group>(null)
   const controller = useRef<CharacterController | null>(null)
@@ -218,11 +222,13 @@ export function Player({ spawn, scale = 1, yaw = 0, pitch = CAMERA.pitch, gravit
     const running = moving && wantsRun(keys, touchInput.move)
     const speed = (running ? PLAYER.runSpeed : PLAYER.walkSpeed) * scale
     const direction = intentToWorld(intent, view.yaw)
-    const jumping = !paused && (keys.has('Space') || touchInput.jump)
+    const jumping = !paused && wantsJump(keys.has('Space') || touchInput.jump, jumpPress.at, performance.now())
 
     if (view.grounded) {
       // A small downward push keeps the capsule glued to slopes and steps.
       view.velocityY = (jumping ? PLAYER.jumpSpeed : -2) * scale
+      // A remembered press is used up by the jump it asked for.
+      if (jumping) jumpPress.at = Number.NEGATIVE_INFINITY
     } else {
       view.velocityY = Math.max(view.velocityY + PLAYER.gravity * gravityScale * scale * delta, -PLAYER.terminalSpeed * scale)
     }
@@ -278,6 +284,11 @@ export function Player({ spawn, scale = 1, yaw = 0, pitch = CAMERA.pitch, gravit
       <group ref={avatar} position={[0, -FEET_OFFSET * scale, 0]} rotation={[0, yaw + Math.PI, 0]} scale={scale}>
         <Avatar motion={motion} scarfColor={scarfColor(scarf).hex} hat={hat} />
       </group>
+      {overhead && (
+        <group position={[0, -FEET_OFFSET * scale, 0]} scale={scale}>
+          {overhead}
+        </group>
+      )}
     </RigidBody>
   )
 }

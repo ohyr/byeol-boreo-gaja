@@ -10,24 +10,21 @@ import { useRoomStore } from '@/realtime/store'
 import { Avatar, type AvatarMotion } from '@/scenes/avatar/Avatar'
 import { angleDelta } from '@/scenes/shared/controls'
 import { makeTagTexture } from '@/scenes/shared/label-texture'
-import { PACE_STRIDE, PLAYER_FEET_OFFSET } from '@/scenes/shared/player-config'
+import { NAME_TAG, PACE_STRIDE, PLAYER_FEET_OFFSET } from '@/scenes/shared/player-config'
+import { ChatBubble } from './ChatBubble'
 import { playerMotion, playerPosition } from './player-state'
 
 /** How quickly an avatar closes the gap to where its owner last said they were, per second. */
 const EASE = 10
 /** A jump this large is a respawn or a late arrival, not a walk: go there at once. */
 const SNAP_DISTANCE = 40
-/** Above the feet: clear of whatever the avatar wears on its head. */
-const NAME_HEIGHT = 6.8
-const NAME_SIZE = 1
-
 function NameTag({ name }: { name: string }) {
   const tag = useMemo(() => makeTagTexture(name), [name])
   useEffect(() => () => tag.texture.dispose(), [tag])
 
   // A sprite always faces the camera, and shrinks with distance like everything else.
   return (
-    <sprite position={[0, NAME_HEIGHT, 0]} scale={[(tag.width / tag.height) * NAME_SIZE, NAME_SIZE, 1]}>
+    <sprite position={[0, NAME_TAG.height, 0]} scale={[(tag.width / tag.height) * NAME_TAG.size, NAME_TAG.size, 1]}>
       <spriteMaterial map={tag.texture} toneMapped={false} transparent depthWrite={false} />
     </sprite>
   )
@@ -73,6 +70,7 @@ function Peer({ id }: { id: string }) {
           <Avatar motion={motion} scarfColor={scarfColor(peer.scarf).hex} hat={peer.hat} />
         </group>
         <NameTag name={peer.nickname} />
+        <ChatBubble id={id} bottom={NAME_TAG.height + NAME_TAG.size / 2 + 0.15} />
       </group>
     </group>
   )

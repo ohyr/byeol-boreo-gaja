@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { angleDelta, combineIntent, intentToWorld, isRunning, moveIntent, pinchDistance, STICK_DEAD_ZONE, stickIntent, wantsRun } from './controls'
+import {
+  angleDelta,
+  combineIntent,
+  intentToWorld,
+  isRunning,
+  JUMP_BUFFER_MS,
+  moveIntent,
+  pinchDistance,
+  STICK_DEAD_ZONE,
+  stickIntent,
+  wantsJump,
+  wantsRun,
+} from './controls'
 
 const keys = (...codes: string[]) => new Set(codes)
 
@@ -131,5 +143,17 @@ describe('wantsRun', () => {
   it('runs when the stick is pushed nearly all the way, walks below that', () => {
     expect(wantsRun(keys(), { x: 0, z: 0.6 })).toBe(false)
     expect(wantsRun(keys(), { x: 0.7, z: 0.7 })).toBe(true)
+  })
+})
+
+describe('wantsJump', () => {
+  it('jumps while jump is held', () => {
+    expect(wantsJump(true, Number.NEGATIVE_INFINITY, 1000)).toBe(true)
+  })
+
+  it('remembers a press for a moment after it is let go', () => {
+    expect(wantsJump(false, 1000, 1000 + JUMP_BUFFER_MS)).toBe(true)
+    expect(wantsJump(false, 1000, 1001 + JUMP_BUFFER_MS)).toBe(false)
+    expect(wantsJump(false, Number.NEGATIVE_INFINITY, 1000)).toBe(false)
   })
 })

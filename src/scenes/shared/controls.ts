@@ -71,6 +71,17 @@ export function pinchDistance(startDistance: number, startGap: number, gap: numb
   return startDistance * (startGap / gap)
 }
 
+/** How long a press of jump is remembered: a tap shorter than a frame, or one just before landing, still jumps. */
+export const JUMP_BUFFER_MS = 150
+
+/** When jump was last pressed (performance.now()), by key or on-screen button. The player clears it on jumping. */
+export const jumpPress = { at: Number.NEGATIVE_INFINITY }
+
+/** Whether a player on the ground jumps now: jump is held, or was pressed a moment ago. */
+export function wantsJump(held: boolean, pressedAt: number, now: number): boolean {
+  return held || now - pressedAt <= JUMP_BUFFER_MS
+}
+
 /** The stick wins while it is in use; otherwise the keyboard decides. */
 export function combineIntent(keys: MoveIntent, stick: MoveIntent): MoveIntent {
   return stick.x !== 0 || stick.z !== 0 ? stick : keys
@@ -104,6 +115,7 @@ export function useKeyboard(): RefObject<Set<string>> {
       // Arrow keys and space would otherwise scroll the page or press the focused button.
       if (event.code.startsWith('Arrow') || event.code === 'Space') event.preventDefault()
       keys.add(event.code)
+      if (event.code === 'Space' && !event.repeat) jumpPress.at = performance.now()
     }
     const onKeyUp = (event: KeyboardEvent) => keys.delete(event.code)
     const release = () => keys.clear()

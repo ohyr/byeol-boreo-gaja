@@ -30,6 +30,16 @@ function Turntable({ color, hat }: { color: string; hat: HatId }) {
   )
 }
 
+/** Tells once that the canvas has drawn: two frames in, so the first one's shader work is done. */
+function Drawn({ onDrawn }: { onDrawn: () => void }) {
+  const frames = useRef(0)
+  useFrame(() => {
+    frames.current += 1
+    if (frames.current === 2) onDrawn()
+  })
+  return null
+}
+
 /** Second step of the way in: pick the colour of the mascot's scarf and what it wears on its head. */
 export default function CharacterPage() {
   usePageTitle('캐릭터 선택')
@@ -42,11 +52,13 @@ export default function CharacterPage() {
   const [selectedHat, setSelectedHat] = useState<HatId>(hatOf(savedHat).id)
   const color = scarfColor(selected)
   const hat = hatOf(selectedHat)
+  const [drawn, setDrawn] = useState(false)
 
-  // Start fetching the world (code and models) while the visitor is choosing.
+  // Start fetching the world (code and models) while the visitor is choosing, once the preview is up:
+  // started earlier, the download and parsing held the preview back on slow phones.
   useEffect(() => {
-    void import('@/pages/WorldPage')
-  }, [])
+    if (drawn) void import('@/pages/WorldPage')
+  }, [drawn])
 
   return (
     <main className="relative flex h-full items-center justify-center overflow-hidden p-4">
@@ -92,13 +104,23 @@ export default function CharacterPage() {
           ))}
         </div>
 
-        <div className="h-72 overflow-hidden rounded-xl bg-linear-to-b from-secondary to-background">
+        <div className="relative h-72 overflow-hidden rounded-xl bg-linear-to-b from-secondary to-background">
           {/* The mascot is drawn without the scene's lights; the lamp is for the stand it turns on. */}
           <Canvas dpr={[1, 2]} camera={{ position: [0, 0.3, 14], fov: 32 }}>
             <ambientLight intensity={1.1} />
             <directionalLight position={[4, 8, 6]} intensity={2.2} />
             <Turntable color={color.hex} hat={hat.id} />
+            <Drawn onDrawn={() => setDrawn(true)} />
           </Canvas>
+          <p
+            aria-hidden={drawn}
+            className={cn(
+              'pointer-events-none absolute inset-0 flex items-center justify-center text-sm text-muted-foreground transition-opacity duration-300',
+              drawn ? 'opacity-0' : 'animate-pulse opacity-100',
+            )}
+          >
+            캐릭터를 불러오는 중…
+          </p>
         </div>
         <p className="mt-3 text-center text-sm font-medium" aria-live="polite">
           {color.label} 목도리 · {hat.label}

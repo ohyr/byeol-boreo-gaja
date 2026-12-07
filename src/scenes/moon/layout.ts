@@ -31,7 +31,8 @@ export const SHIP: ShuttleSpot = { position: on(SHIP_PAD.x, SHIP_PAD.z), facingD
 /** The pilot stands on the ground beside the ship, looking toward where the player lands. */
 export const PILOT: FigureSpot = { figure: PILOT_FIGURE, position: on(94.2, 9.8), facingDeg: 260, scale: PILOT_SCALE * MOON_PLAYER_SCALE }
 
-export const MOON_SPAWN: Vec3 = [0, 2, 0]
+/** Off to the side of the rabbit, so the player does not stand in front of it in the first view. */
+export const MOON_SPAWN: Vec3 = [12, 2, 0]
 /**
  * The camera starts looking almost level rather than down, as in the town: the rabbit and the
  * flags behind it are tall, and from higher up the flags were only poles with their tops cut off.

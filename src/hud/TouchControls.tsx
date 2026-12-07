@@ -1,7 +1,7 @@
 import { ArrowUp } from 'lucide-react'
 import { useEffect, useRef, useState, type PointerEvent } from 'react'
 import { useCoarsePointer } from '@/hooks/useCoarsePointer'
-import { stickIntent } from '@/scenes/shared/controls'
+import { jumpPress, stickIntent } from '@/scenes/shared/controls'
 import { releaseTouchInput, touchInput } from '@/scenes/shared/touch-input'
 import { ControlsHint } from './ControlsHint'
 
@@ -64,6 +64,8 @@ function JumpButton() {
 
   const set = (jump: boolean) => () => {
     touchInput.jump = jump
+    // Remembered for a moment, so a tap quicker than a frame still jumps.
+    if (jump) jumpPress.at = performance.now()
   }
 
   return (

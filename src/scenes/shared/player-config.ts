@@ -27,3 +27,9 @@ export type PlayerPace = 0 | 1 | 2
 
 /** How the avatar's walk cycle is driven for each pace (see AvatarMotion.speed). */
 export const PACE_STRIDE: Record<PlayerPace, number> = { 0: 0, 1: 1, 2: 1.8 }
+
+/**
+ * Over another visitor's head: the centre of their name tag above the feet (clear of any hat),
+ * and its height. A chat bubble sits on top of it; the player's own, which has no tag, just below.
+ */
+export const NAME_TAG = { height: 6.8, size: 1 } as const

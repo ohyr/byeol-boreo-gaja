@@ -27,11 +27,12 @@ export default function StellariumPage() {
       <div className="border-b bg-card px-4 py-3">
         <PlaceHeader title="Stellarium" subtitle="원하는 곳, 원하는 시간의 밤하늘" backTo="/observatory" backLabel="천문대로 돌아가기">
           <Button variant="outline" size="lg" onClick={() => setTipsOpen(true)}>
-            <Lightbulb /> 사용법
+            {/* Icons only on narrow phones, where three labelled buttons do not fit on one line. */}
+            <Lightbulb /> <span className="max-sm:sr-only">사용법</span>
           </Button>
           <Button variant="outline" size="lg" asChild>
             <a href={STELLARIUM_URL} target="_blank" rel="noreferrer">
-              <ExternalLink /> 새 창에서 열기
+              <ExternalLink /> <span className="max-sm:sr-only">새 창에서 열기</span>
             </a>
           </Button>
         </PlaceHeader>
@@ -44,7 +45,8 @@ export default function StellariumPage() {
         referrerPolicy="no-referrer"
       />
       <p className="bg-card px-4 py-1.5 text-center text-xs text-muted-foreground">
-        Stellarium Web(stellarium.com/sky)은 외부 서비스예요. 화면이 보이지 않으면 새 창에서 열어 주세요.
+        Stellarium Web(stellarium.com/sky)은 외부 서비스예요. 위치를 물으면 내 위치의 하늘을 보여 주려는 것이고, 허락하지 않아도 지역을
+        직접 고를 수 있어요. 화면이 보이지 않으면 새 창에서 열어 주세요.
       </p>
 
       <Dialog open={tipsOpen} onOpenChange={setTipsOpen}>
