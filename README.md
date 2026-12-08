@@ -63,6 +63,8 @@ pnpm check:room   # 방 서버 동작 확인 (아래 참고)
 - Cloudflare Workers + Durable Objects: 함께 걷기와 채팅의 방 서버 (`worker/`)
 - Vitest, ESLint
 
+구조와 기술을 고른 이유, 실시간 방이 돌아가는 방식은 [docs/architecture.md](docs/architecture.md)에 정리했습니다.
+
 ## 에셋
 
 `public/`의 모델과 텍스처는 출처가 확인된 2022년 원본 에셋과, 나머지를 대신한 NASA·Quaternius·Poly Haven 자료(`assets-src/`에 받은 그대로 들어 있음. 용량이 큰 밤하늘 사진만 빠져 있고 받는 곳은 ASSETS.md에 있음)를 변환한 결과물이고 저장소에 포함되어 있습니다. 다시 만들 일이 있을 때만 아래를 실행합니다.
