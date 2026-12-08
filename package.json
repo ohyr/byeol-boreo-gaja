@@ -3,7 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "별 보러 가자 — 메타버스 천문 체험 (2022 팀 프로젝트의 리뉴얼)",
+  "description": "별 보러 가자 — 걸어 다니며 즐기는 천문 체험 3D 월드 (2022 팀 프로젝트의 리뉴얼)",
+  "license": "MIT",
   "scripts": {
     "dev": "vite",
     "build": "pnpm typecheck && vite build",
