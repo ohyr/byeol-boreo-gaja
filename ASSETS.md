@@ -1,16 +1,14 @@
 # 에셋 출처
 
-여기 적은 모델, 텍스처, 사진, 글꼴은 저장소의 [MIT 라이선스](LICENSE)에 포함되지 않고, 표에 적은 각자의 라이선스를 따릅니다. MIT는 소스 코드에만 적용됩니다.
+여기 적은 모델, 텍스처, 사진, 글꼴 파일은 저장소의 [MIT 라이선스](LICENSE)에 포함되지 않고, 표에 적은 각자의 라이선스를 따릅니다. 표에서 "코드로 만든" 것은 소스 코드라 MIT를 따르지만, 원작 팀의 마스코트와 주민을 옮긴 부분은 README의 [라이선스](README.md#라이선스)에 적은 대로 디자인과 이름, 대사가 MIT에 포함되지 않습니다. `docs/images/`의 스크린샷에는 이 파일들이 찍혀 있으므로, 찍힌 파일의 라이선스를 함께 따릅니다(예: `galaxy.webp`에는 CC BY-SA 4.0인 우주선 모델이 들어 있습니다).
 
-아래 표에서 "교체 대상"이던 것은 2026-12-03에 모두 교체했습니다.
+원본의 에셋은 2022년에 팀이 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진(2026-12-03, 첫 배포 전), 코드로 다시 만든 열 가지(느낌표, 울타리, 엘리베이터, 달 깃대, 박물관 2층 갤러리 방, 마녀의 집, 박물관, 천문대, 마을 땅, 달 땅. 2026-12-03), NASA가 공개한 모델로 바꾼 네 가지(찬드라, 스피처, 우주선, 위성. 2026-12-03), Quaternius의 CC0 모델로 바꾼 도서관(2026-12-03), 코드로 다시 만든 주민 다섯과 달토끼(2026-12-04), Poly Haven의 CC0 재질과 바위를 입힌 달 땅(2026-12-03), Poly Haven의 CC0 사진으로 바꾼 마을 하늘(2026-12-03)입니다. 교체 대상은 이제 남아 있지 않습니다. 교체하며 고른 것과 고르지 않은 이유는 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
 
-원본의 에셋은 팀원들이 각자 인터넷에서 모은 것입니다. 무료 사이트와 유료 사이트가 섞여 있고, 4년이 지나 누가 어디서 받았는지 기억으로는 되짚기 어렵습니다. 그래서 2026-12-03에 원본 파일을 하나씩 뜯어보고 공개된 원본과 대조해 출처를 찾았습니다. 찾은 것은 표에 근거와 함께 적었고, 찾지 못했거나 찾았지만 그대로 쓸 수 없는 것은 "교체 대상"으로 두었습니다. 지금까지 교체한 것은 물고기 머리 성운 사진(2026-12-03, 첫 배포 전), 코드로 다시 만든 열 가지(느낌표, 울타리, 엘리베이터, 달 깃대, 박물관 2층 갤러리 방, 마녀의 집, 박물관, 천문대, 마을 땅, 달 땅. 2026-12-03), NASA가 공개한 모델로 바꾼 네 가지(찬드라, 스피처, 우주선, 위성. 2026-12-03), Quaternius의 CC0 모델로 바꾼 도서관(2026-12-03), 코드로 다시 만든 주민 다섯과 달토끼(2026-12-04), Poly Haven의 CC0 재질과 바위를 입힌 달 땅(2026-12-03), Poly Haven의 CC0 사진으로 바꾼 마을 하늘(2026-12-03)입니다. 교체 대상은 이제 남아 있지 않습니다. 라이선스와 상관없이 더 어울리는 것으로 바꾸려는 것은 [교체 대상과 대체 후보](#교체-대상과-대체-후보)에 있습니다.
-
-유료 에셋은 보통 구매한 사람이 자기 결과물에 넣어 쓰는 것만 허용하고, 파일 자체를 다시 배포하는 것은 금지합니다. 원본 에셋에는 그런 파일이 섞여 있었으므로, 교체한 예전 파일은 저장소를 공개하기 전(2026-12-09)에 커밋 기록에서도 지웠습니다.
+유료 에셋은 보통 구매한 사람이 자기 결과물에 넣어 쓰는 것만 허용하고, 파일 자체를 다시 배포하는 것은 금지합니다. 원본 에셋에는 그런 파일이 섞여 있었으므로, 교체한 예전 파일은 저장소를 공개하기 전(2026-12-09)에 커밋 기록에서도 지웠습니다. 그래서 그보다 앞선 커밋에는 커밋 메시지가 말하는 모델 파일 일부가 없고, 그 커밋을 받아 실행하면 에셋을 확인하는 테스트 일부가 실패합니다.
 
 출처가 확인되어 계속 쓸 수 있는 것은 앱의 크레딧 화면(`/credits`, 데이터는 `src/data/credits.ts`)에 표기합니다. 표기가 필요한 에셋을 새로 쓰면 그 파일에도 추가합니다. 망원경 모델과 갤러리 사진은 설명 대화상자에도 표기합니다(`src/data/telescopes.ts`의 `modelCredit`, `src/data/gallery.ts`의 `credit`).
 
-`public/`의 파일은 물고기 머리 성운 사진, NASA 모델 네 개, Quaternius 모델 두 개, Poly Haven의 바위 하나와 달 표면 텍스처 둘, 마을 하늘 사진 하나를 빼면 모두 2022년 원본 저장소의 에셋을 `pnpm assets`로 변환한 것입니다. 코드로 다시 만든 것은 파일이 없고, 대신하게 된 2022년 파일은 `public/`에서 지웠습니다(예전 커밋 기록에는 남아 있습니다). 원본 파일 경로는 `assets-src/`로 시작하면 이 저장소, 아니면 원본 저장소의 `frontend/src/assets/` 기준입니다.
+`public/`의 파일은 물고기 머리 성운 사진, NASA 모델 네 개, Quaternius 모델 두 개, Poly Haven의 바위 하나와 달 표면 텍스처 둘, 마을 하늘 사진 하나를 빼면 모두 2022년 원본 저장소의 에셋을 `pnpm assets`로 변환한 것입니다. 코드로 다시 만든 것은 파일이 없고, 대신하게 된 2022년 파일은 `public/`과 커밋 기록에서 모두 지웠습니다. 원본 파일 경로는 `assets-src/`로 시작하면 이 저장소, 아니면 2022년 원작의 `frontend/src/assets/` 기준입니다(원작의 공개 저장소에는 에셋 파일이 없습니다).
 
 NASA 모델은 2026-12-03에 [NASA-3D-Resources 저장소](https://github.com/nasa/NASA-3D-Resources)에서 받았고, 받은 파일을 손대지 않은 채 `assets-src/nasa/`에 넣어 두었습니다. `pnpm assets`가 이 파일도 함께 변환합니다(Draco 압축을 풀고, 필요한 부분만 남기고, 색을 입히는 일까지 `scripts/optimize-assets.mjs`에 적혀 있습니다).
 
@@ -42,7 +40,7 @@ Poly Haven의 파일은 2026-12-03에 [polyhaven.com](https://polyhaven.com/)의
 | `models/museum/exit-sign.glb` | `model/museum/mdl-exit.glb` | [Low poly emergency exit sign](https://sketchfab.com/3d-models/low-poly-emergency-exit-sign-c722867b5bf5457daf598bb3bc68dd24) · Mckai · CC BY 4.0. 크레딧 화면에 표기 | 문제 없음 |
 | `models/museum/galaxy.glb` | `model/museum/mdl-rubin.glb` | [Need some space?](https://sketchfab.com/3d-models/need-some-space-d6521362b37b48e3a82bce4911409303) · Loïc Norgeot · CC BY 4.0. 장면과 크레딧 화면에 표기. 파일은 원본 그대로(거의 흰색인 점 5만 개)이고, 장면이 별의 위치만 읽어 색·밝기·크기를 새로 입힘(변경 사실도 함께 표기) | 문제 없음 |
 | `models/museum/lodos.glb` | `model/museum/mdl-spaceship.glb` | [Lodos](https://sketchfab.com/3d-models/lodos-ff4b129e2c9f4dac9a910362894646cb) · WKFO · CC BY-SA 4.0. 장면과 크레딧 화면에 표기. 변환한 이 파일도 CC BY-SA 4.0 | 문제 없음 |
-| 박물관 2층 갤러리 방 | 없음 | 코드로 만든 도형 (`src/scenes/museum/gallery-room.ts`, `GalleryRoom.tsx`). 2022년 모델을 대신함. 그 모델은 Sketchfab 스토어의 유료 모델 [ART Gallery VR](https://sketchfab.com/3d-models/26458a69ea1a428783ae67381f8e5029)(vslite, US$14)로 보여 다시 배포할 수 없었음. 새 방은 그 모델의 파일이나 텍스처를 쓰지 않고, 2022년 장면 코드에 있던 사진 자리만 그대로 두고 새로 설계함 | 문제 없음 |
+| 박물관 2층 갤러리 방 | 없음 | 코드로 만든 도형 (`src/scenes/museum/gallery-room.ts`, `GalleryRoom.tsx`). 2022년 모델을 대신함. 그 모델은 Sketchfab 스토어의 유료 모델 [ART Gallery VR](https://sketchfab.com/3d-models/26458a69ea1a428783ae67381f8e5029)(vslite, US$14)로 보여 다시 배포할 수 없었음. 새 방은 그 모델의 파일이나 텍스처를 쓰지 않고, 2022년 장면 코드에 있던 사진 자리만 그대로 두고 코드로 새로 지음. 길고 흰 전시실과 양쪽 창이라는 큰 구성은 2022년 방을 따름 | 문제 없음 |
 | 박물관의 울타리와 엘리베이터 | 없음 | 코드로 만든 도형 (`src/scenes/museum/Fence.tsx`, `Elevator.tsx`). 출처를 찾지 못한 2022년 모델을 대신함 | 문제 없음 |
 | `images/gallery/*.webp` 중 8장 | `img/museum/img-*.{png,jpg}` | 허블 우주망원경 사진. 사진별 출처와 표기는 [갤러리 사진](#갤러리-사진) 표. 설명 대화상자와 크레딧 화면에 표기 | 문제 없음 |
 | `images/gallery/horsehead-nebula.webp` | `img/museum/img-Horsehead nebula.jpg` | 허블 사진이 아니라 Ken Crawford의 사진 · CC BY-SA 3.0. 표기했고, 줄이고 형식을 바꾼 이 파일도 CC BY-SA 3.0 | 문제 없음 |
@@ -74,7 +72,7 @@ Poly Haven의 파일은 2026-12-03에 [polyhaven.com](https://polyhaven.com/)의
 | `horsehead-nebula` | 허블 사진이 아님. Ken Crawford 촬영 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Barnard_33.jpg) | Ken Crawford | CC BY-SA 3.0. 표기와 함께 고친 사실을 밝히고, 고친 파일도 같은 라이선스로 제공 |
 | `fishhead-nebula` | 원작의 사진이 아님. Astrophoto Andy가 2022-10-18에 찍은 사진으로 2026-12-03에 교체 | [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Fish_Head_Nebula_IC1795_-_Flickr_-_astrophotography_andy.jpg) | Astrophoto Andy | CC0. 표기할 의무는 없지만 표기함 |
 
-원작에 걸려 있던 물고기 머리 성운 사진(`img/museum/img-TheFishheadNebula.jpg`)은 Alan Pham의 사진으로, 2019-07-31의 ["오늘의 천문 사진"](https://apod.nasa.gov/apod/ap190731.html)에 "Image Credit & Copyright: Alan Pham"으로 실렸고 파일에 워터마크가 들어 있습니다. 저작권이 있는 사진이라 쓰지 않습니다. 변환한 파일은 이 저장소의 예전 커밋 기록에 남아 있습니다.
+원작에 걸려 있던 물고기 머리 성운 사진(`img/museum/img-TheFishheadNebula.jpg`)은 Alan Pham의 사진으로, 2019-07-31의 ["오늘의 천문 사진"](https://apod.nasa.gov/apod/ap190731.html)에 "Image Credit & Copyright: Alan Pham"으로 실렸고 파일에 워터마크가 들어 있습니다. 저작권이 있는 사진이라 쓰지 않고, 변환했던 파일도 공개 전에 이 저장소의 커밋 기록에서 지웠습니다.
 
 이용 조건: [ESA/Hubble](https://esahubble.org/copyright/), [NASA](https://www.nasa.gov/nasa-brand-center/images-and-media/), [STScI](https://www.stsci.edu/copyright). NASA와 ESA의 자료는 두 기관이 이 프로젝트를 보증하는 것처럼 보이게 쓰면 안 되고, NASA 로고는 쓸 수 없습니다.
 
@@ -97,11 +95,11 @@ Poly Haven의 파일은 2026-12-03에 [polyhaven.com](https://polyhaven.com/)의
 - Quaternius의 묶음 가운데 일부는 CC0가 아니라 파일 재배포를 막는 자체 라이선스(QAL)입니다. 지금 쓰는 두 묶음은 묶음 페이지가 모두 CC0이고, 받은 폴더의 `License.txt`도 CC0입니다.
 - NASA 모델에는 CC0 같은 정식 라이선스가 붙어 있지 않습니다. 근거는 NASA의 [이용 안내](https://www.nasa.gov/nasa-brand-center/images-and-media/)입니다.
 
-우주선은 후보로 적어 두었던 Space Shuttle (C) 대신 (A)를 썼습니다. 받아서 열어 보니 (C)는 화물칸 문이 열린 채 재질이 하나뿐인 흰 모델이었고, (A)는 화물칸이 닫혀 있고 재질이 도색대로 나뉘어 있어 색을 입히기에 알맞았습니다.
+우주선은 처음 후보였던 Space Shuttle (C) 대신 (A)를 썼습니다. 받아서 열어 보니 (C)는 화물칸 문이 열린 채 재질이 하나뿐인 흰 모델이었고, (A)는 화물칸이 닫혀 있고 재질이 도색대로 나뉘어 있어 색을 입히기에 알맞았습니다.
 
-천문대는 후보로 적어 두었던 Quaternius의 House Cylinder를 쓰지 않고 전부 코드로 만들었습니다. 받아서 열어 보니 짧은 다리 위에 선 밋밋한 원통(우주 기지의 부품)이라 탑의 몸체로 쓰기에 맞지 않았습니다. 도서관은 Buildings Pack의 건물 아홉 채 가운데 한 채만 넣었습니다.
+천문대는 처음 후보였던 Quaternius의 House Cylinder를 쓰지 않고 전부 코드로 만들었습니다. 받아서 열어 보니 짧은 다리 위에 선 밋밋한 원통(우주 기지의 부품)이라 탑의 몸체로 쓰기에 맞지 않았습니다. 도서관은 Buildings Pack의 건물 아홉 채 가운데 한 채만 넣었습니다.
 
-마을 땅은 후보로 적어 두었던 Kenney의 City Kit을 받지 않고 전부 코드로 만들었습니다. 길이 반듯한 격자라 상자와 원통 몇 가지로 충분했고, 조각을 이어 붙이는 도로 묶음으로는 2022년의 길 자리와 폭을 그대로 지키기 어려웠습니다. 자리가 달라지면 건물과 주민을 모두 다시 놓아야 합니다.
+마을 땅은 처음 후보였던 Kenney의 City Kit을 받지 않고 전부 코드로 만들었습니다. 길이 반듯한 격자라 상자와 원통 몇 가지로 충분했고, 조각을 이어 붙이는 도로 묶음으로는 2022년의 길 자리와 폭을 그대로 지키기 어려웠습니다. 자리가 달라지면 건물과 주민을 모두 다시 놓아야 합니다.
 
 ## 가져오지 않은 것
 

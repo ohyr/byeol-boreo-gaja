@@ -1,5 +1,5 @@
 // Everyone whose work this project stands on. Shown on the credits page; ASSETS.md is the
-// maintainers' version, which also lists what still has to be traced.
+// fuller record of where each file came from and how that was checked.
 
 export interface Credit {
   name: string
