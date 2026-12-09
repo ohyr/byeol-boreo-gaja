@@ -2,7 +2,9 @@
 // models in assets-src/ that have since replaced some of them.
 //
 //   pnpm assets                      # reads ../byeolboleogaja/frontend/src/assets and assets-src/
-//   LEGACY_ASSETS=/path pnpm assets  # or point at another checkout of the 2022 repository
+//   LEGACY_ASSETS=/path pnpm assets  # or point at another checkout of the 2022 files
+//
+// The 2022 files are kept privately; without them only the assets-src/ outputs are rebuilt.
 //
 // The outputs are committed, so this only needs to run when the list below changes.
 // Pipeline per model: spec/gloss -> metal/rough, merge meshes, weld, simplify (lossless-ish),
@@ -672,10 +674,8 @@ async function optimizeImage({ from, to, dir = LEGACY, width, height, quality, t
   console.log(`${mb(statSync(input).size)} MB -> ${mb(statSync(output).size)} MB                 ${to}`)
 }
 
-if (!existsSync(LEGACY)) {
-  console.error(`Legacy assets not found at ${LEGACY}\nClone the 2022 repository next to this one or set LEGACY_ASSETS.`)
-  process.exit(1)
-}
+const hasLegacy = existsSync(LEGACY)
+if (!hasLegacy) console.warn(`2022 assets not found at ${LEGACY}: skipping the outputs made from them.`)
 
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready])
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
@@ -686,5 +686,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 
 // `pnpm assets <word>` builds only the outputs with that word in their path.
 const only = process.argv[2]
-for (const model of MODELS) if (!only || model.to.includes(only)) await optimizeModel(io, model)
-for (const image of IMAGES) if (!only || image.to.includes(only)) await optimizeImage(image)
+/** @param {{ to: string, dir?: string }} item */
+const wanted = (item) => (!only || item.to.includes(only)) && (hasLegacy || item.dir === SOURCES)
+for (const model of MODELS) if (wanted(model)) await optimizeModel(io, model)
+for (const image of IMAGES) if (wanted(image)) await optimizeImage(image)

@@ -34,13 +34,13 @@ GitHub Actions가 `main` 브랜치에 푸시할 때와 풀 리퀘스트마다 `p
 
 ## 에셋 다시 만들기
 
-`public/`의 모델과 텍스처는 변환을 마친 결과물이고 저장소에 들어 있습니다. 변환 전 파일 가운데 NASA, Quaternius, Poly Haven에서 받은 것은 `assets-src/`에 받은 그대로 들어 있고(용량이 큰 밤하늘 사진만 빠져 있고, 받는 곳은 [ASSETS.md](../ASSETS.md)에 있습니다), 2022년 파일은 원작 저장소에서 읽습니다. 다시 만들 일이 있을 때만 실행합니다.
+`public/`의 모델과 텍스처는 변환을 마친 결과물이고 저장소에 들어 있습니다. 변환 전 파일 가운데 NASA, Quaternius, Poly Haven에서 받은 것은 `assets-src/`에 받은 그대로 들어 있고(용량이 큰 밤하늘 사진만 빠져 있고, 받는 곳은 [ASSETS.md](../ASSETS.md)에 있습니다), 2022년 파일은 출처를 모두 확인할 수 없는 것이 섞여 있어 공개하지 않고 따로 보관합니다. 그 파일이 없으면 스크립트는 `assets-src/`에서 만드는 것만 다시 만들고 나머지는 건너뜁니다. 실행과 개발에는 필요 없고, 다시 만들 일이 있을 때만 실행합니다.
 
 ```bash
-# 원작 저장소가 ../byeolboleogaja 에 있을 때
+# 2022년 파일이 ../byeolboleogaja/frontend/src/assets 에 있으면 함께, 없으면 assets-src/ 것만
 pnpm assets
-# 다른 위치라면
-LEGACY_ASSETS=/path/to/byeolboleogaja/frontend/src/assets pnpm assets
+# 2022년 파일이 다른 위치에 있을 때
+LEGACY_ASSETS=/path/to/frontend/src/assets pnpm assets
 # 하나만 다시 만들 때: 결과 경로에 들어 있는 낱말을 붙임
 pnpm assets spaceship
 ```
