@@ -134,4 +134,4 @@ pnpm check   # 타입 검사 + 린트 + 테스트
 이 저장소의 소스 코드는 [MIT 라이선스](LICENSE)를 따릅니다. 다음은 MIT에 포함되지 않습니다.
 
 - **`public/`과 `assets-src/`의 모델, 텍스처, 사진, 그리고 이것들이 찍힌 `docs/images/`의 스크린샷.** 파일마다 원래의 라이선스(CC0, CC BY 4.0, CC BY-SA 3.0·4.0, NASA 공개 자료, Unsplash 라이선스)를 따릅니다. 항목별 내용은 [ASSETS.md](ASSETS.md)에 있습니다.
-- **2022년 원작 팀의 것.** 로고와 로고 속 마스코트의 디자인, 월드 구성, 주민의 이름과 대사, 그리고 원작 팀이 쓴 퀴즈와 로딩 화면 문구는 원작 팀에 권리가 있습니다. 이를 코드로 옮긴 부분(`src/scenes/avatar/`, `src/scenes/figures/`, `src/scenes/world/world-data.ts`, `src/data/`)도 코드는 MIT로 쓸 수 있지만, 그 캐릭터와 이름, 글을 가져다 쓰는 것까지 허락하지는 않습니다.
+- **2022년 원작 팀의 것.** 로고와 로고 속 마스코트의 디자인, 월드 구성, 주민의 이름과 대사, 그리고 원작 팀이 쓴 퀴즈와 로딩 화면 문구는 원작 팀에 권리가 있습니다. 이를 코드로 옮긴 부분(예: `src/scenes/avatar/`, `src/scenes/figures/`, `src/scenes/world/world-data.ts`, `src/hud/MoonHud.tsx`, `src/data/`)도 코드는 MIT로 쓸 수 있지만, 그 디자인과 월드 구성, 이름, 글까지 쓸 수 있게 허락하지는 않습니다.
