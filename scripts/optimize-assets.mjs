@@ -4,7 +4,8 @@
 //   pnpm assets                      # reads ../byeolboleogaja/frontend/src/assets and assets-src/
 //   LEGACY_ASSETS=/path pnpm assets  # or point at another checkout of the 2022 files
 //
-// The 2022 files are kept privately; without them only the assets-src/ outputs are rebuilt.
+// The 2022 files are kept privately; outputs whose 2022 source file is missing are skipped, so
+// without them only the assets-src/ outputs are rebuilt.
 //
 // The outputs are committed, so this only needs to run when the list below changes.
 // Pipeline per model: spec/gloss -> metal/rough, merge meshes, weld, simplify (lossless-ish),
@@ -674,9 +675,6 @@ async function optimizeImage({ from, to, dir = LEGACY, width, height, quality, t
   console.log(`${mb(statSync(input).size)} MB -> ${mb(statSync(output).size)} MB                 ${to}`)
 }
 
-const hasLegacy = existsSync(LEGACY)
-if (!hasLegacy) console.warn(`2022 assets not found at ${LEGACY}: skipping the outputs made from them.`)
-
 await Promise.all([MeshoptDecoder.ready, MeshoptEncoder.ready, MeshoptSimplifier.ready])
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({
   'meshopt.decoder': MeshoptDecoder,
@@ -686,7 +684,15 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 
 // `pnpm assets <word>` builds only the outputs with that word in their path.
 const only = process.argv[2]
-/** @param {{ to: string, dir?: string }} item */
-const wanted = (item) => (!only || item.to.includes(only)) && (hasLegacy || item.dir === SOURCES)
+/** Outputs skipped because their 2022 source file is not there. */
+const skipped = []
+/** @param {{ from: string, to: string, dir?: string }} item */
+const wanted = (item) => {
+  if (only && !item.to.includes(only)) return false
+  if (item.dir === SOURCES || existsSync(joinPath(LEGACY, item.from))) return true
+  skipped.push(item.to)
+  return false
+}
 for (const model of MODELS) if (wanted(model)) await optimizeModel(io, model)
 for (const image of IMAGES) if (wanted(image)) await optimizeImage(image)
+if (skipped.length > 0) console.warn(`Skipped ${skipped.length} outputs whose 2022 source files are not in ${LEGACY}.`)

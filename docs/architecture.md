@@ -69,7 +69,7 @@ src/
   components/   공용 컴포넌트와 shadcn/ui
 worker/         Worker 진입점과 Durable Object 둘
 scripts/        에셋 변환(optimize-assets.mjs), 방 서버 점검(check-room.mjs)
-assets-src/     NASA·Quaternius·Poly Haven에서 받은 그대로의 파일(2022년 에셋은 원본 저장소에서 읽음)
+assets-src/     NASA·Quaternius·Poly Haven에서 받은 그대로의 파일(2022년 에셋은 공개하지 않고 따로 보관하며, 있을 때만 함께 읽음)
 public/         변환한 모델, 텍스처, 이미지
 ```
 
