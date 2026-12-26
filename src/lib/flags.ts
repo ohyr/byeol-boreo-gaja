@@ -68,7 +68,8 @@ interface KeyValueStore {
 }
 
 interface LocalOptions {
-  storage: KeyValueStore
+  /** Asked for anew each time: in a browser that lets sites keep nothing, touching `localStorage` throws. */
+  storage: () => KeyValueStore
   now?: () => Date
   makeId?: () => string
 }
@@ -77,7 +78,7 @@ interface LocalOptions {
 export function createLocalFlagRepository({ storage, now = () => new Date(), makeId = randomId }: LocalOptions): FlagRepository {
   const read = (): Flag[] => {
     try {
-      const parsed: unknown = JSON.parse(storage.getItem(STORAGE_KEY) ?? '[]')
+      const parsed: unknown = JSON.parse(storage().getItem(STORAGE_KEY) ?? '[]')
       return Array.isArray(parsed) ? parsed.filter(isFlag) : []
     } catch {
       // Unreadable data is treated as no flags rather than breaking the moon.
@@ -87,11 +88,11 @@ export function createLocalFlagRepository({ storage, now = () => new Date(), mak
 
   return {
     list: () => Promise.resolve([...read().map(asLocal), ...BUILT_IN_FLAGS]),
-    plant: (nickname, message) => {
-      if (!isValidMessage(message)) return Promise.reject(new Error('The message is empty or too long.'))
+    plant: async (nickname, message) => {
+      if (!isValidMessage(message)) throw new Error('The message is empty or too long.')
       const flag: Flag = { id: makeId(), nickname, message: normalizeMessage(message), plantedAt: now().toISOString() }
-      storage.setItem(STORAGE_KEY, JSON.stringify([flag, ...read()].slice(0, FLAG_LIMIT)))
-      return Promise.resolve(asLocal(flag))
+      storage().setItem(STORAGE_KEY, JSON.stringify([flag, ...read()].slice(0, FLAG_LIMIT)))
+      return asLocal(flag)
     },
   }
 }

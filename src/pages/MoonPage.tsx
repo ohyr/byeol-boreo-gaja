@@ -4,7 +4,7 @@ import { MoonScene } from '@/scenes/moon/MoonScene'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
 // Everyone's flags come from the room server; see src/lib/flags.ts.
-const flags = createSharedFlagRepository({ fetch: (...args) => fetch(...args), local: createLocalFlagRepository({ storage: localStorage }) })
+const flags = createSharedFlagRepository({ fetch: (...args) => fetch(...args), local: createLocalFlagRepository({ storage: () => localStorage }) })
 
 export default function MoonPage() {
   usePageTitle('달')

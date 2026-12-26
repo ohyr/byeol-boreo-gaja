@@ -26,7 +26,7 @@ function repository(storage = memoryStorage()) {
   let tick = 0
   let id = 0
   return createLocalFlagRepository({
-    storage,
+    storage: () => storage,
     now: () => new Date(Date.UTC(2026, 11, 1, 0, 0, tick++)),
     makeId: () => `flag-${++id}`,
   })
@@ -59,6 +59,16 @@ describe('local flag repository', () => {
     const storage = memoryStorage()
     await repository(storage).plant('별지기', '다시 올게')
     expect((await repository(storage).list())[0]?.message).toBe('다시 올게')
+  })
+
+  it('shows the flags that come with the moon where the browser lets nothing be kept', async () => {
+    const flags = createLocalFlagRepository({
+      storage: () => {
+        throw new Error('SecurityError')
+      },
+    })
+    expect(await flags.list()).toEqual(await repository().list())
+    await expect(flags.plant('별지기', '다녀감')).rejects.toThrow()
   })
 
   it('rejects empty and overlong messages without storing anything', async () => {
