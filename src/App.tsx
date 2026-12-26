@@ -1,5 +1,6 @@
 import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { PageBoundary } from '@/components/PageBoundary'
 import { useKeyboardFit } from '@/hooks/useKeyboardFit'
 import { entryRedirect, type EntryStep } from '@/lib/entry'
 import ExperienceLayout from '@/pages/ExperienceLayout'
@@ -46,43 +47,45 @@ export default function App() {
   useKeyboardFit()
   return (
     <BrowserRouter>
-      <Suspense fallback={<PageFallback />}>
-        <Routes>
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/credits" element={<CreditsPage />} />
-          <Route
-            path="/character"
-            element={
-              <EntryGuard step="character">
-                <CharacterPage />
-              </EntryGuard>
-            }
-          />
-          {/* The world and the places inside it: all need a nickname and a character. */}
-          <Route
-            element={
-              <EntryGuard step="world">
-                <ExperienceLayout />
-              </EntryGuard>
-            }
-          >
-            <Route path="/world" element={<WorldPage />} />
-            <Route path="/worldmap" element={<WorldMapPage />} />
-            <Route path="/observatory" element={<ObservatoryPage />} />
-            <Route path="/observatory/panorama" element={<PanoramaPage />} />
-            <Route path="/observatory/stellarium" element={<StellariumPage />} />
-            <Route path="/horoscope" element={<HoroscopePage />} />
-            <Route path="/library" element={<LibraryPage />} />
-            <Route path="/museum" element={<MuseumPage />} />
-            <Route path="/museum/gallery" element={<GalleryPage />} />
-            <Route path="/museum/space" element={<SpacePage />} />
-            <Route path="/spaceship" element={<SpaceshipPage />} />
-            <Route path="/moon" element={<MoonPage />} />
-          </Route>
-          {AvatarLabPage && <Route path="/dev/avatar" element={<AvatarLabPage />} />}
-          <Route path="*" element={<NotFoundPage />} />
-        </Routes>
-      </Suspense>
+      <PageBoundary>
+        <Suspense fallback={<PageFallback />}>
+          <Routes>
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/credits" element={<CreditsPage />} />
+            <Route
+              path="/character"
+              element={
+                <EntryGuard step="character">
+                  <CharacterPage />
+                </EntryGuard>
+              }
+            />
+            {/* The world and the places inside it: all need a nickname and a character. */}
+            <Route
+              element={
+                <EntryGuard step="world">
+                  <ExperienceLayout />
+                </EntryGuard>
+              }
+            >
+              <Route path="/world" element={<WorldPage />} />
+              <Route path="/worldmap" element={<WorldMapPage />} />
+              <Route path="/observatory" element={<ObservatoryPage />} />
+              <Route path="/observatory/panorama" element={<PanoramaPage />} />
+              <Route path="/observatory/stellarium" element={<StellariumPage />} />
+              <Route path="/horoscope" element={<HoroscopePage />} />
+              <Route path="/library" element={<LibraryPage />} />
+              <Route path="/museum" element={<MuseumPage />} />
+              <Route path="/museum/gallery" element={<GalleryPage />} />
+              <Route path="/museum/space" element={<SpacePage />} />
+              <Route path="/spaceship" element={<SpaceshipPage />} />
+              <Route path="/moon" element={<MoonPage />} />
+            </Route>
+            {AvatarLabPage && <Route path="/dev/avatar" element={<AvatarLabPage />} />}
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </PageBoundary>
     </BrowserRouter>
   )
 }
