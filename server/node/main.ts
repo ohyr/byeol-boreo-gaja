@@ -22,7 +22,9 @@ const address = await server.listen()
 for (const signal of ['SIGTERM', 'SIGINT', 'SIGHUP'] as const) {
   process.on(signal, () => {
     console.log('Shutting down')
-    void server.close()
+    // Ended here rather than left to run out: Node stops listening for signals a moment before it is
+    // gone, and one more of them in that moment would kill it.
+    void server.close().then(() => process.exit())
   })
 }
 console.log(`Listening on ${address}`)
