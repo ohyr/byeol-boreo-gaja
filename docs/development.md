@@ -141,7 +141,7 @@ cloudflared tunnel --url http://127.0.0.1:8080
 - **끄기.** SIGTERM이나 Ctrl+C를 받으면 연결을 모두 닫고 채팅 기록을 저장한 뒤 끝납니다. 길어야 4초쯤 걸리고, 접속해 있던 브라우저는 서버가 돌아오면 스스로 다시 붙습니다. 파일을 받던 중이었다면 끊기므로 새로 고쳐야 합니다.
 - **다시 켜기.** 죽었을 때와 컴퓨터가 켜질 때 서버를 다시 띄우는 일은 systemd, launchd, Docker 같은 것에 맡깁니다.
 - **새 버전.** 사이트는 시작할 때 메모리에 읽어 두므로, `pnpm build` 뒤에 서버를 다시 켜야 바뀝니다.
-- **백업.** 저장되는 것은 SQLite 파일 하나입니다. 켜 둔 채로 복사하면 아직 옮겨 적지 않은 것이 빠지므로 `sqlite3 data/town.sqlite ".backup town-backup.sqlite"`로 받습니다.
+- **백업.** 저장되는 것은 SQLite 파일 하나입니다. 켜 둔 채로 복사하면 아직 옮겨 적지 않은 것이 빠지므로 `sqlite3 data/town.sqlite ".backup data/town-backup.sqlite"`로 받습니다. 대화와 깃발이 들어 있으므로, git이 무시하는 `data/` 안에 둡니다.
 
 ## 남은 일
 
