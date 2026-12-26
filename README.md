@@ -11,7 +11,8 @@
 
 ## 이 프로젝트에서 볼 만한 것
 
-- **상시 서버 없이 도는 실시간 방.** 함께 걷기와 채팅은 Cloudflare Durable Object 하나가 맡습니다. 아무도 움직이지 않으면 방이 메모리에서 내려가므로(hibernation) 무료 요금제 한도 안에서 운영할 수 있습니다. 하트비트는 런타임이 대신 답해 방을 깨우지 않고, 잠든 방에서 나간 사람의 퇴장 알림과 다시 연결한 탭이 둘로 보이지 않는지는 가짜 접속자 점검(`pnpm check:room`)으로 확인합니다. 메시지 규칙은 브라우저와 서버가 같은 파일(`protocol.ts`)을 쓰고, 서버는 받은 메시지를 모두 다시 검사합니다. → [함께 걷기: 실시간 방](docs/architecture.md#함께-걷기-실시간-방)
+- **규칙은 한 벌, 서버는 둘.** 함께 걷기와 채팅의 규칙은 소켓도 저장소도 모르는 TypeScript 코드(`server/core`)이고, Cloudflare Durable Object와 Node 서버가 이를 함께 씁니다. 공개 주소는 Cloudflare에서 돕니다. 아무도 움직이지 않으면 방이 메모리에서 내려가므로(hibernation) 무료 요금제 한도 안에서 운영할 수 있습니다. 직접 돌릴 때는 Node 프로세스 하나가 사이트, WebSocket, 저장까지 맡습니다. 메시지 규칙은 브라우저와 서버가 같은 파일(`protocol.ts`)을 쓰고, 두 서버는 가짜 접속자를 붙이는 같은 점검(`pnpm check:room`)을 통과합니다. → [규칙은 한 벌, 서버는 둘](docs/architecture.md#규칙은-한-벌-서버는-둘)
+- **아무나 들어올 수 있는 방 지키기.** 로그인이 없으므로 주소를 방문자로 보고(IPv6는 /64 하나), 자리, 연결, 들어오는 횟수, 말하는 속도, 깃발에 상한을 둡니다. 인사하지 않는 연결, 끊어도 계속 말하는 연결, 받지 않고 쌓이게 두는 연결을 실제로 붙여 보며 확인했습니다. 막지 못하는 것도 적어 두었습니다. → [서버가 지키는 것](docs/architecture.md#서버가-지키는-것)
 - **초당 60번 바뀌는 값은 React 밖에.** 내 위치와 다른 사람의 위치는 프레임 루프(`useFrame`)가 직접 읽는 변수에 두고, 누가 있는지만 zustand에 둡니다. 위치가 초당 10번씩 도착해도 React는 다시 그리지 않고, 사람이 들어오고 나갈 때만 컴포넌트가 바뀝니다. → [상태를 세 곳에 나눈 이유](docs/architecture.md#상태를-세-곳에-나눈-이유)
 - **에셋 130MB를 1.1MB로, 출처는 하나씩 대조.** 2022년 월드는 에셋만 약 130MB였습니다. glTF Transform으로 만든 변환 스크립트(재질 변환, 메시 병합, WebP 텍스처, meshopt 압축)로 먼저 약 6MB까지 줄였습니다. 그다음 2022년에 팀이 모은 파일을 공개된 원본과 면 개수, 노드 이름, 파일 속 정보로 대조해 출처를 찾았고, 찾지 못했거나 다시 배포할 수 없는 것은 코드로 다시 그리거나 NASA와 CC0 모델로 바꿨습니다. 지금 월드가 받는 에셋은 모델 넷과 하늘 사진 하나, 약 1.1MB입니다. → [3D 장면](docs/architecture.md#3d-장면), [ASSETS.md](ASSETS.md)
 - **녹음 파일 없는 배경음악.** 장소마다 조성, 빠르기, 악기 구성을 규칙으로 적어 두고, 브라우저가 Web Audio로 그 자리에서 곡을 지어 연주합니다. 곡을 만드는 부분은 Web Audio와 떼어 낸 순수 함수라서 단위 테스트로 검증합니다. → [배경음악](docs/architecture.md#배경음악)
@@ -46,8 +47,8 @@
 | 3D | A-Frame 1.3 | React Three Fiber |
 | 캐릭터 | 카메라에 붙은 모델, 충돌 없음 | 물리 기반 캐릭터 컨트롤러, 3인칭 카메라 |
 | 월드 에셋 | 약 130MB | 약 1.1MB(모델 넷과 하늘 사진 하나, 나머지는 코드로 그림) |
-| 서버 | Spring Boot, MySQL, Redis, Kafka | 정적 파일 우선, 필요한 부분만 서버리스 |
-| 실시간 | 채팅만 (WebSocket + Kafka + Redis) | 채팅과 캐릭터 위치 (Durable Object 하나) |
+| 서버 | Spring Boot, MySQL, Redis, Kafka | 정적 파일 우선, 필요한 부분만 서버리스(Node 프로세스 하나로도 돌아감) |
+| 실시간 | 채팅만 (WebSocket + Kafka + Redis) | 채팅과 캐릭터 위치 (WebSocket) |
 | 배경음악 | 장소마다 다른 녹음 곡(출처 불명) | 장소마다 브라우저가 연주하는 곡 |
 | 액자 속 은하 | 거의 흰색인 점 5만 개 | 같은 별 위치에 색, 밝기, 크기를 입혀 노란 중심과 푸른 나선팔이 보이는 은하 |
 
@@ -84,15 +85,17 @@
 
 ## 직접 실행하기
 
-Node 22.22 이상과 pnpm이 필요합니다. Cloudflare 계정은 없어도 됩니다.
+Node 24.12 이상(26이라면 26.15.1 이상)과 pnpm이 필요합니다. Cloudflare 계정은 없어도 됩니다.
 
 ```bash
 pnpm install
 pnpm dev     # 화면과 방 서버가 함께 뜹니다
 pnpm check   # 타입 검사 + 린트 + 테스트
+
+pnpm build && pnpm serve   # 빌드한 것을 Node 서버로 실행: http://127.0.0.1:8080
 ```
 
-함께 걷기는 브라우저 창 두 개를 열어 혼자 확인할 수 있습니다. 개발용 화면, 방 서버 점검, 에셋 다시 만들기, 배포는 [docs/development.md](docs/development.md)에 있습니다.
+함께 걷기는 브라우저 창 두 개를 열어 혼자 확인할 수 있습니다. 개발용 화면, 서버 점검, 에셋 다시 만들기, 배포, Node 서버를 인터넷에 여는 방법은 [docs/development.md](docs/development.md)에 있습니다.
 
 ## 기술 스택
 
@@ -100,7 +103,8 @@ pnpm check   # 타입 검사 + 린트 + 테스트
 |---|---|
 | 화면 | React 19, TypeScript 6, Vite 8, React Router 8, zustand, Tailwind CSS 4, shadcn/ui |
 | 3D | React Three Fiber 9, drei, three.js, @react-three/rapier(캐릭터 컨트롤러와 충돌) |
-| 실시간·저장 | Cloudflare Workers, Durable Objects(SQLite, hibernating WebSocket) |
+| 서버(공개 주소) | Cloudflare Workers, Durable Objects(SQLite, hibernating WebSocket) |
+| 서버(직접 돌릴 때) | Node, ws, node:sqlite |
 | 소리 | Web Audio API |
 | 에셋 변환 | glTF Transform, meshoptimizer, sharp |
 | 품질 | Vitest, ESLint, GitHub Actions |
@@ -111,8 +115,8 @@ pnpm check   # 타입 검사 + 린트 + 테스트
 
 | 문서 | 내용 |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | 구조와 기술 결정: 스택을 고른 이유, 상태 나누기, 실시간 방, 한계와 다시 만든다면 |
-| [docs/development.md](docs/development.md) | 개발과 배포: 로컬에서 확인하기, 방 서버 점검, 에셋 다시 만들기, 배포, 무료 요금제 |
+| [docs/architecture.md](docs/architecture.md) | 구조와 기술 결정: 스택을 고른 이유, 상태 나누기, 실시간 방과 두 서버, 한계와 다시 만든다면 |
+| [docs/development.md](docs/development.md) | 개발과 배포: 로컬에서 확인하기, 서버 점검, 에셋 다시 만들기, Cloudflare에 배포, Node 서버로 돌리기 |
 | [docs/mobile-check.md](docs/mobile-check.md) | iPhone 시뮬레이터 점검 기록 |
 | [ASSETS.md](ASSETS.md) | 에셋 하나하나의 출처, 라이선스, 확인한 근거 |
 
@@ -120,6 +124,7 @@ pnpm check   # 타입 검사 + 린트 + 테스트
 
 - 월드에 들어갈 때 받는 JS가 큽니다(gzip 약 1.2MB). 물리 엔진(rapier)이 WebAssembly를 품고 있어서입니다. 랜딩 페이지는 이를 받지 않습니다(약 120KB).
 - 함께 걷기는 가짜 접속자 점검과 브라우저 여러 창으로 확인했습니다. 여러 사람이 각자의 기기로 동시에 들어온 상태는 아직 확인하지 못했습니다.
+- Node 서버는 제 컴퓨터에서만 돌려 봤습니다. 터널이나 프록시를 앞에 두고 인터넷에 열어 보는 것은 아직입니다.
 - 채팅과 깃발에는 신고, 차단, 지우기 기능이 없습니다.
 - 달 퀴즈는 브라우저에서 채점하므로 마음먹으면 풀지 않고도 깃발을 꽂을 수 있습니다. 대신 꽂는 횟수를 제한합니다.
 
