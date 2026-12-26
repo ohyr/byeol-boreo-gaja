@@ -10,5 +10,7 @@ coverage
 .vite
 .wrangler
 .dev.vars*
+# The Node server's database
+/data
 # 38 MB original of the town's sky: see scripts/optimize-assets.mjs for where to get it
 assets-src/polyhaven/lakeside_night/lakeside_night.jpg

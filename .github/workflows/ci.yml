@@ -26,3 +26,13 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
+      # Both servers with the site as it was just built, talked to the way browsers do.
+      - run: pnpm exec vite build
+      - name: Check the Node server
+        run: |
+          CLIENT_IP_HEADER=cf-connecting-ip pnpm serve &
+          pnpm check:room 127.0.0.1:8080
+      - name: Check the Cloudflare server
+        run: |
+          pnpm preview --port 4173 &
+          pnpm check:room localhost:4173

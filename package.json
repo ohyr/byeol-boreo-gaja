@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "pnpm typecheck && vite build",
     "preview": "vite preview",
+    "serve": "node server/node/main.ts",
     "typecheck": "tsc --noEmit && tsc --noEmit -p tsconfig.cloudflare.json && tsc --noEmit -p tsconfig.node.json",
     "lint": "eslint .",
     "test": "vitest run",
@@ -16,6 +17,9 @@
     "check:room": "node scripts/check-room.mjs",
     "assets": "node scripts/optimize-assets.mjs",
     "release": "pnpm build && wrangler deploy"
+  },
+  "engines": {
+    "node": "^24.12.0 || >=26.15.1"
   },
   "packageManager": "pnpm@12.21.0",
   "dependencies": {
@@ -33,6 +37,7 @@
     "shadcn": "^4.23.1",
     "three": "0.187.0",
     "tw-animate-css": "^1.4.0",
+    "ws": "^8.23.4",
     "zustand": "^5.1.0"
   },
   "devDependencies": {
@@ -47,6 +52,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@types/three": "0.187.0",
+    "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "6.3.0",
     "draco3d": "1.5.9",
     "eslint": "^10.16.0",
