@@ -4,9 +4,6 @@
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "byeol-boreo-gaja",
   "compatibility_date": "2026-11-01",
-  // Room messages are a few hundred bytes of JSON, too small to gain from compression, and a
-  // compressed frame of a few kilobytes can unpack to megabytes before the room gets to look at it.
-  "compatibility_flags": ["no_web_socket_compression"],
   "main": "./server/cloudflare/index.ts",
   // The workers.dev address is the site's only address. Uploaded versions get no preview address
   // of their own: there is one room, and one site in front of it.
