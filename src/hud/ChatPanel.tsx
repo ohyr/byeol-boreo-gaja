@@ -23,13 +23,14 @@ const FOLDED_FADE = ['opacity-45', 'opacity-60', 'opacity-80', 'opacity-100'] as
  */
 const QUICK_PHRASES = ['안녕하세요!', '여기예요!', '따라오세요!', '같이 가요!', '와, 예쁘다!', '고마워요!', 'ㅋㅋㅋ', '잘 가요!'] as const
 
+/** Short enough for the box on a phone; the chip at the top (PresenceChip) says why the visitor is alone. */
 const PLACEHOLDER = {
   idle: '월드에 들어오는 중…',
   connecting: '연결하는 중…',
   online: '메시지 입력 (Enter)',
-  offline: '연결이 끊겼어요. 다시 연결하는 중…',
-  full: '방이 가득 차서 채팅을 쓸 수 없어요',
-  crowded: '접속이 몰려 지금은 채팅을 쓸 수 없어요',
+  offline: '다시 연결하는 중…',
+  full: '채팅을 쓸 수 없어요',
+  crowded: '채팅을 쓸 수 없어요',
 } as const
 
 /**

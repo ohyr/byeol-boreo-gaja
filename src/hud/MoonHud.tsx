@@ -62,6 +62,14 @@ function Pages({ speaker, pages, lastLabel, onLast, credit }: PagesProps) {
   )
 }
 
+/** What the rabbit says when a flag did not go up, by the reason. */
+const REFUSALS = {
+  busy: '깃발을 너무 많이 꽂았어! 조금 쉬었다가 다시 와줘!',
+  invalid: '앗, 이 글귀는 깃발에 새길 수가 없대. 다른 글귀로 해볼래?',
+  // Neither the server nor this browser could keep it.
+  unavailable: '앗, 지금은 깃발을 꽂을 수가 없대. 조금 있다가 다시 와줘!',
+} as const
+
 type QuizPhase = 'ask' | 'reveal' | 'passed' | 'failed' | 'planted'
 
 /** One round of the rabbit's quiz, and the flag at the end of it for a perfect score. */
@@ -104,11 +112,7 @@ function QuizRound({ questions, flags, onRetry, onClose }: { questions: readonly
       setFlags(await flags.list())
       setPhase('planted')
     } catch (error) {
-      setRefusal(
-        error instanceof PlantError && error.reason === 'busy'
-          ? '깃발을 너무 많이 꽂았어! 조금 쉬었다가 다시 와줘!'
-          : '앗, 이 글귀는 깃발에 새길 수가 없대. 다른 글귀로 해볼래?',
-      )
+      setRefusal(REFUSALS[error instanceof PlantError ? error.reason : 'unavailable'])
     } finally {
       setSaving(false)
     }
