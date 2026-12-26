@@ -29,6 +29,7 @@ const PLACEHOLDER = {
   online: '메시지 입력 (Enter)',
   offline: '연결이 끊겼어요. 다시 연결하는 중…',
   full: '방이 가득 차서 채팅을 쓸 수 없어요',
+  crowded: '접속이 몰려 지금은 채팅을 쓸 수 없어요',
 } as const
 
 /**

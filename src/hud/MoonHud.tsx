@@ -190,7 +190,7 @@ function QuizRound({ questions, flags, onRetry, onClose }: { questions: readonly
         </DialogHeader>
         <p className="text-xs text-muted-foreground">
           {plantedLocally
-            ? '지금은 서버에 닿지 않아서 이 브라우저에만 저장했어요. 다른 사람에게는 보이지 않아요.'
+            ? '지금은 서버에 꽂을 수 없어서 이 브라우저에만 저장했어요. 다른 사람에게는 보이지 않아요.'
             : '이제 달에 오는 사람 모두가 이 깃발을 볼 수 있어요.'}
         </p>
         <DialogFooter className="sm:justify-center">

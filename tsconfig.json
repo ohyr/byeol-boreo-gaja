@@ -13,6 +13,10 @@
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
+    // Node runs the server's files as they are (docs/architecture.md): imports there spell out ".ts",
+    // and syntax that is more than types to be erased (enums, parameter properties) is not allowed.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
     "skipLibCheck": true,
     "noEmit": true,
     "paths": { "@/*": ["./src/*"] }

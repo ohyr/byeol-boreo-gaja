@@ -4,7 +4,7 @@ import type { Group } from 'three'
 import { useShallow } from 'zustand/react/shallow'
 import { scarfColor } from '@/lib/scarf'
 import { peerMotion } from '@/realtime/peer-motion'
-import { DEFAULT_POSITION, MOVE_INTERVAL_MS } from '@/realtime/protocol'
+import { DEFAULT_POSITION, MOVE_INTERVAL_MS, type Pace } from '@/realtime/protocol'
 import { reportMove } from '@/realtime/room'
 import { useRoomStore } from '@/realtime/store'
 import { Avatar, type AvatarMotion } from '@/scenes/avatar/Avatar'
@@ -85,30 +85,45 @@ export function Peers() {
 const MOVED = 0.05
 const TURNED = 0.03
 
+/** What the room was last told about the player. Nothing yet, to begin with. */
+const NOTHING_TOLD = { at: 0, x: Number.NaN, y: 0, z: 0, r: 0, m: -1 }
+
+/** Tells the room where the player is, if anything has changed. Returns what the room knows now. */
+function report(told: typeof NOTHING_TOLD, pace: Pace): typeof NOTHING_TOLD {
+  const { x, y, z } = playerPosition
+  const { facing } = playerMotion
+  const same =
+    Math.abs(x - told.x) < MOVED &&
+    Math.abs(y - told.y) < MOVED &&
+    Math.abs(z - told.z) < MOVED &&
+    Math.abs(angleDelta(told.r, facing)) < TURNED &&
+    pace === told.m
+  if (same) return told
+  // Not connected: keep the old record, so the first frame back online reports afresh.
+  if (!reportMove([x, y, z], facing, pace)) return told
+  return { at: performance.now(), x, y, z, r: facing, m: pace }
+}
+
 /**
  * Tells the room where the player is: at most ten times a second, and only when something has
  * changed, so a player standing and looking around sends nothing at all.
  */
 export function MoveReporter() {
-  const last = useRef({ at: 0, x: Number.NaN, y: 0, z: 0, r: 0, m: -1 })
+  const told = useRef(NOTHING_TOLD)
 
   useFrame(() => {
-    const now = performance.now()
-    const told = last.current
-    if (now - told.at < MOVE_INTERVAL_MS) return
-    const { x, y, z } = playerPosition
-    const { facing, pace } = playerMotion
-    const same =
-      Math.abs(x - told.x) < MOVED &&
-      Math.abs(y - told.y) < MOVED &&
-      Math.abs(z - told.z) < MOVED &&
-      Math.abs(angleDelta(told.r, facing)) < TURNED &&
-      pace === told.m
-    if (same) return
-    // Not connected: keep the old record, so the first frame back online reports afresh.
-    if (!reportMove([x, y, z], facing, pace)) return
-    last.current = { at: now, x, y, z, r: facing, m: pace }
+    if (performance.now() - told.current.at >= MOVE_INTERVAL_MS) told.current = report(told.current, playerMotion.pace)
   })
+
+  // A hidden page draws no frames, and the player stops with them. The room has to hear about it, or
+  // somebody who changes tabs in the middle of a walk goes on walking on the spot for everyone else.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') told.current = report(told.current, 0)
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [])
 
   return null
 }

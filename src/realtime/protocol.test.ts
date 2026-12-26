@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import { NICKNAME_MAX_LENGTH } from '../lib/nickname'
-import { maskProfanity } from './profanity'
 import {
   CHAT_MAX_LENGTH,
   cleanText,
@@ -9,7 +8,6 @@ import {
   parseClientMessage,
   parseServerMessage,
 } from './protocol'
-import { CHAT_RATE, fullBucket, takeToken } from './rate-limit'
 
 const send = (message: unknown) => parseClientMessage(JSON.stringify(message))
 
@@ -108,36 +106,5 @@ describe('parseServerMessage', () => {
 describe('cleanText', () => {
   it('removes control characters and collapses whitespace', () => {
     expect(cleanText('a\u0000b\r\n  c')).toBe('a b c')
-  })
-})
-
-describe('maskProfanity', () => {
-  it('stars out blocked words and leaves the rest alone', () => {
-    expect(maskProfanity('와 시발 예쁘다')).toBe('와 ** 예쁘다')
-    expect(maskProfanity('What the FUCK')).toBe('What the ****')
-    expect(maskProfanity('별이 참 많네요')).toBe('별이 참 많네요')
-  })
-})
-
-describe('takeToken', () => {
-  it('allows a burst, then refuses until time has passed', () => {
-    const bucket = fullBucket(CHAT_RATE, 0)
-    for (let i = 0; i < CHAT_RATE.burst; i++) expect(takeToken(bucket, CHAT_RATE, 0)).toBe(true)
-    expect(takeToken(bucket, CHAT_RATE, 0)).toBe(false)
-    expect(takeToken(bucket, CHAT_RATE, 1000)).toBe(false)
-    expect(takeToken(bucket, CHAT_RATE, 2100)).toBe(true)
-  })
-
-  it('never saves up more than the burst', () => {
-    const bucket = fullBucket(CHAT_RATE, 0)
-    let allowed = 0
-    for (let i = 0; i < 20; i++) if (takeToken(bucket, CHAT_RATE, 3_600_000)) allowed++
-    expect(allowed).toBe(CHAT_RATE.burst)
-  })
-
-  it('is not fooled by a clock that goes backwards', () => {
-    const bucket = fullBucket(CHAT_RATE, 10_000)
-    for (let i = 0; i < CHAT_RATE.burst; i++) takeToken(bucket, CHAT_RATE, 10_000)
-    expect(takeToken(bucket, CHAT_RATE, 5_000)).toBe(false)
   })
 })

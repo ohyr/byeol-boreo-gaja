@@ -1,10 +1,13 @@
 // Cloudflare Workers: the static site plus the room server for the shared world.
-// Deployed at https://byeol-boreo-gaja.ohyr.workers.dev: see "배포" in docs/development.md.
+// Deployed at https://byeol-boreo-gaja.ohyr.workers.dev: see "Cloudflare에 배포" in docs/development.md.
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
   "name": "byeol-boreo-gaja",
   "compatibility_date": "2026-11-01",
-  "main": "./worker/index.ts",
+  // Room messages are a few hundred bytes of JSON, too small to gain from compression, and a
+  // compressed frame of a few kilobytes can unpack to megabytes before the room gets to look at it.
+  "compatibility_flags": ["no_web_socket_compression"],
+  "main": "./server/cloudflare/index.ts",
   // The workers.dev address is the site's only address. Uploaded versions get no preview address
   // of their own: there is one room, and one site in front of it.
   "workers_dev": true,
@@ -19,8 +22,13 @@
     "bindings": [
       { "name": "WORLD_ROOM", "class_name": "WorldRoom" },
       { "name": "FLAG_BOARD", "class_name": "FlagBoard" }
-    ]
+    ],
+    // A deploy is a restart. By default objects that are in use would go on with the old code for up
+    // to five minutes, while the Worker that calls them is already the new one.
+    "code_update_strategy": { "mode": "immediate" }
   },
+  // Tells the room which connections were seated by an older deploy (see server/cloudflare/world-room.ts).
+  "version_metadata": { "binding": "VERSION" },
   // SQLite-backed, the kind of Durable Object the free plan includes.
   "migrations": [
     { "tag": "v1", "new_sqlite_classes": ["WorldRoom"] },

@@ -7,7 +7,7 @@ import tseslint from 'typescript-eslint'
 export default tseslint.config(
   { ignores: ['dist', 'public', 'node_modules', '.wrangler'] },
   {
-    files: ['src/**/*.{ts,tsx}', 'worker/**/*.ts', 'vite.config.ts'],
+    files: ['src/**/*.{ts,tsx}', 'server/**/*.ts', 'vite.config.ts'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     languageOptions: { ecmaVersion: 2023, globals: globals.browser },
   },

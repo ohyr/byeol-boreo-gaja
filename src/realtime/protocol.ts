@@ -1,10 +1,14 @@
 // What the browser and the room server say to each other, as JSON over one WebSocket.
 //
-// This file is shared by both sides, so it must stay free of browser and Workers APIs.
+// This file is shared by both sides, so it must stay free of browser and server APIs. The Node
+// server runs it as it is, which is why its imports spell out ".ts".
 
-import { hatOf, type HatId } from '../lib/hat'
-import { NICKNAME_MAX_LENGTH } from '../lib/nickname'
-import { DEFAULT_SCARF, SCARF_COLORS, type ScarfColorId } from '../lib/scarf'
+import { hatOf, type HatId } from '../lib/hat.ts'
+import { NICKNAME_MAX_LENGTH } from '../lib/nickname.ts'
+import { DEFAULT_SCARF, SCARF_COLORS, type ScarfColorId } from '../lib/scarf.ts'
+
+/** Where the room is, on the same host as the page. */
+export const ROOM_ENDPOINT = '/api/room'
 
 /** People in the world at once; later arrivals are told the room is full. */
 export const ROOM_CAPACITY = 20
@@ -15,6 +19,9 @@ export const HISTORY_SIZE = 50
 export const MOVE_INTERVAL_MS = 100
 /** Largest message the server will even try to read. */
 export const MESSAGE_MAX_BYTES = 1024
+/** The heartbeat: these two words as they are, not JSON, so that Cloudflare can answer without waking the room. */
+export const PING = 'ping'
+export const PONG = 'pong'
 
 export type Vec3 = [x: number, y: number, z: number]
 
@@ -46,11 +53,14 @@ export type ClientMessage =
   /**
    * First thing a browser says. It carries where the player stands, so nobody sees them pop in at
    * the crossing first. `key` is a secret the tab made up: saying hello again with the same key
-   * (after the connection dropped) takes the tab's old place instead of adding a second one.
+   * (after the connection dropped) takes the tab's old place back instead of adding a second one.
    */
   | { t: 'hello'; nickname: string; scarf: ScarfColorId; hat: HatId; p: Vec3; r: number; key?: string }
   | { t: 'move'; p: Vec3; r: number; m: Pace }
   | { t: 'chat'; text: string }
+
+/** The whole room is full, or this visitor (one address) already has as many places, or has come in as often, as one may. */
+export type FullReason = 'room' | 'visitor'
 
 export type ServerMessage =
   /** `nickname` is what the room calls the newcomer; `renamed` says a number was added because the name was taken. */
@@ -59,8 +69,8 @@ export type ServerMessage =
   | { t: 'leave'; id: string }
   | { t: 'move'; id: string; p: Vec3; r: number; m: Pace }
   | { t: 'chat'; line: ChatLine }
-  /** The room is at capacity; the connection is closed right after. */
-  | { t: 'full' }
+  /** There is no place for this connection, which is closed right after. */
+  | { t: 'full'; why: FullReason }
   /** A chat line was dropped because the sender is talking too fast. */
   | { t: 'slow' }
 
@@ -104,8 +114,9 @@ function readHeading(value: unknown): number | null {
 }
 
 /**
- * Reads a message from a browser. Everything a stranger can send is checked here: anything
- * malformed, oversized or out of range comes back as null and is ignored by the server.
+ * Reads a message from a browser. Everything a stranger can send is checked here. What makes no
+ * sense, or is too long, comes back as null. A place outside the town becomes the nearest one at its
+ * edge, and a hello whose look or place makes no sense gets the usual one.
  */
 export function parseClientMessage(raw: unknown): ClientMessage | null {
   if (typeof raw !== 'string' || raw.length > MESSAGE_MAX_BYTES) return null

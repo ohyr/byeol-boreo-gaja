@@ -1,0 +1,13 @@
+{
+  // Code that runs on Node: no DOM, and modules resolved the way Node itself does it, so an import
+  // without an extension, or from "@/", is an error here. Includes the rules both servers share.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": ["node"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "paths": {}
+  },
+  "include": ["server/node", "server/core"]
+}

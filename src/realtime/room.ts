@@ -1,9 +1,10 @@
 import { exposeDebug } from '@/lib/debug'
 import type { HatId } from '@/lib/hat'
+import { randomId } from '@/lib/random-id'
 import type { ScarfColorId } from '@/lib/scarf'
 import { openRoom, type RoomConnection } from './connection'
 import { peerMotion } from './peer-motion'
-import { CHAT_MAX_LENGTH, cleanText, type Pace, type Vec3 } from './protocol'
+import { CHAT_MAX_LENGTH, cleanText, ROOM_ENDPOINT, type Pace, type Vec3 } from './protocol'
 import { useRoomStore } from './store'
 
 export interface RoomEntry {
@@ -15,15 +16,15 @@ export interface RoomEntry {
   facing: () => number
 }
 
-/** The room lives on the same host as the page: the Worker that serves the site also runs the room. */
+/** The room lives on the same host as the page: whatever serves the site also runs the room. */
 function roomUrl(): string {
   const scheme = window.location.protocol === 'https:' ? 'wss' : 'ws'
-  return `${scheme}://${window.location.host}/api/room`
+  return `${scheme}://${window.location.host}${ROOM_ENDPOINT}`
 }
 
 let connection: RoomConnection | null = null
 /** This tab's secret: lets it take its own place back after a dropped connection (see the protocol). */
-const key = crypto.randomUUID()
+const key = randomId()
 /** Position reports sent since the page loaded: a development aid for checking that standing still is silent. */
 const sent = { moves: 0 }
 

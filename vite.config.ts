@@ -8,8 +8,8 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    // Runs worker/ (the room server) inside the same dev server, in Cloudflare's own runtime. Unit
-    // tests only cover plain functions and do not need it.
+    // Runs server/cloudflare inside the same dev server, in Cloudflare's own runtime. The unit tests
+    // do without it.
     ...(process.env.VITEST ? [] : [cloudflare({ viteEnvironment: { name: 'worker' }, inspectorPort: false })]),
   ],
   resolve: {
@@ -22,6 +22,6 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'server/**/*.test.ts'],
   },
 })

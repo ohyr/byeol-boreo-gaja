@@ -1,6 +1,4 @@
-// Shared by the room server and its tests: must stay free of browser and Workers APIs.
-
-import { NICKNAME_MAX_LENGTH } from '../lib/nickname'
+import { NICKNAME_MAX_LENGTH } from '../../src/lib/nickname.ts'
 
 /**
  * A name nobody in `taken` is using: `wanted` itself, or `wanted` with the lowest free number

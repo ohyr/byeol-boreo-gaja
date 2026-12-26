@@ -1,11 +1,12 @@
 // Flags planted on the moon.
 //
 // In 2022 they lived in the project's database, so every visitor saw everyone's flags. They do
-// again: the room server keeps them (worker/flag-board.ts) and this file is shared by both sides,
-// so it must stay free of browser and Workers APIs. Flags planted before that, or while the server
-// cannot be reached, are kept in the browser that planted them.
+// again: the server keeps them (server/core/flag-field.ts) and this file is shared by both sides,
+// so it must stay free of browser and server APIs. Flags planted before that, or while the server
+// cannot take them, are kept in the browser that planted them.
 
-import { isValidNickname, normalizeNickname } from './nickname'
+import { isValidNickname, normalizeNickname } from './nickname.ts'
+import { randomId } from './random-id.ts'
 
 export interface Flag {
   id: string
@@ -73,7 +74,7 @@ interface LocalOptions {
 }
 
 /** Keeps flags in web storage: only this browser sees them. */
-export function createLocalFlagRepository({ storage, now = () => new Date(), makeId = () => crypto.randomUUID() }: LocalOptions): FlagRepository {
+export function createLocalFlagRepository({ storage, now = () => new Date(), makeId = randomId }: LocalOptions): FlagRepository {
   const read = (): Flag[] => {
     try {
       const parsed: unknown = JSON.parse(storage.getItem(STORAGE_KEY) ?? '[]')
@@ -121,22 +122,25 @@ export function mergeFlags(...lists: readonly (readonly Flag[])[]): Flag[] {
 
 /** Why a flag could not be planted, in words the rabbit can say. */
 export class PlantError extends Error {
-  constructor(readonly reason: 'invalid' | 'busy') {
+  readonly reason: 'invalid' | 'busy'
+
+  constructor(reason: 'invalid' | 'busy') {
     super(reason === 'busy' ? 'Too many flags from here just now.' : 'The flag was refused.')
+    this.reason = reason
   }
 }
 
 interface SharedOptions {
   fetch: typeof fetch
-  /** Where flags go when the server cannot be reached, and where older ones already are. */
+  /** Where flags go when the server cannot take them, and where older ones already are. */
   local: FlagRepository
   endpoint?: string
 }
 
 /**
- * Flags everyone sees, kept by the room server. Flags this browser planted before the server kept
- * them are shown too (to this browser only), and if the server is down a flag is still planted,
- * in this browser, rather than lost.
+ * Flags everyone sees, kept by the server. Flags this browser planted before the server kept them
+ * are shown too (to this browser only), and if the server is down, or its field has taken enough
+ * flags for now, a flag is still planted, in this browser, rather than lost.
  */
 export function createSharedFlagRepository({ fetch, local, endpoint = FLAGS_ENDPOINT }: SharedOptions): FlagRepository {
   const remote = async (): Promise<Flag[]> => {

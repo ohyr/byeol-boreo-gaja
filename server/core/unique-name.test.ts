@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { NICKNAME_MAX_LENGTH } from '../lib/nickname'
-import { uniqueNickname } from './unique-name'
+import { NICKNAME_MAX_LENGTH } from '../../src/lib/nickname.ts'
+import { uniqueNickname } from './unique-name.ts'
 
 describe('uniqueNickname', () => {
   it('keeps a name nobody else has', () => {

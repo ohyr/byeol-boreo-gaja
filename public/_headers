@@ -1,4 +1,13 @@
-# Read by Cloudflare when the site is deployed; applies to every static file and page.
-# For crawlers that fetch a page or a picture without reading robots.txt first.
+# Read by Cloudflare when the site is deployed, and by the Node server when it starts
+# (server/node/static-files.ts). Applies to every static file and page.
 /*
+  # For crawlers that fetch a page or a picture without reading robots.txt first.
   X-Robots-Tag: noindex, nofollow
+  # No other site may show these pages in a frame: inside one, a visitor would join the room and
+  # plant flags through someone else's page without knowing it.
+  Content-Security-Policy: frame-ancestors 'none'
+  X-Frame-Options: DENY
+  # Files are what their type says they are, never guessed from their content.
+  X-Content-Type-Options: nosniff
+  # Other sites, the embedded planetarium included, are told which site a visitor came from, not which page.
+  Referrer-Policy: strict-origin-when-cross-origin
