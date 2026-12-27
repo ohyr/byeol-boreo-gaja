@@ -38,21 +38,33 @@ export function Starfield({ count = 240 }: { count?: number }) {
         context.arc(star.x * width, star.y * height, star.radius * ratio, 0, Math.PI * 2)
         context.fill()
       }
-      if (!still) frame = requestAnimationFrame(draw)
     }
-    const resize = () => {
+    const twinkle = (time: number) => {
+      draw(time)
+      frame = requestAnimationFrame(twinkle)
+    }
+
+    const fit = () => {
       const ratio = Math.min(window.devicePixelRatio, 2)
       element.width = element.clientWidth * ratio
       element.height = element.clientHeight * ratio
-      if (still) draw(0)
+      draw(performance.now())
     }
-
-    resize()
-    if (!still) frame = requestAnimationFrame(draw)
-    window.addEventListener('resize', resize)
+    // The canvas changes size without the window when an on-screen keyboard comes or goes, and a sky drawn for the
+    // small page would be stretched over the full one. The window tells when it moves to a sharper screen.
+    const observer = new ResizeObserver(fit)
+    observer.observe(element)
+    window.addEventListener('resize', fit)
+    // Emptied when the browser's graphics process dies. Chrome tells the canvas, Safari only a 3D scene on the page.
+    element.addEventListener('contextrestored', fit)
+    window.addEventListener('webglcontextrestored', fit, true)
+    if (!still) frame = requestAnimationFrame(twinkle)
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('resize', resize)
+      observer.disconnect()
+      window.removeEventListener('resize', fit)
+      element.removeEventListener('contextrestored', fit)
+      window.removeEventListener('webglcontextrestored', fit, true)
     }
   }, [count])
 
