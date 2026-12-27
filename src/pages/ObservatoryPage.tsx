@@ -27,7 +27,7 @@ export default function ObservatoryPage() {
   return (
     <main className="relative h-full overflow-y-auto">
       <Starfield />
-      <div className="relative z-10 mx-auto flex min-h-full w-full max-w-4xl flex-col gap-8 p-6">
+      <div className="relative z-10 mx-auto flex min-h-full w-full max-w-4xl flex-col gap-8 page-safe">
         <PlaceHeader title="천문대" subtitle="오늘 밤은 어떤 하늘을 볼까요?" />
         <div className="grid flex-1 content-center gap-6 pb-10 sm:grid-cols-2">
           <ChoiceCard title="Stellarium" description="3D 밤하늘을 웹에서 즐겨보세요!" to="/observatory/stellarium">

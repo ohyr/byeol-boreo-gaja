@@ -81,8 +81,9 @@ function PictureDialog() {
   return (
     <Dialog open={picture !== null} onOpenChange={(open) => !open && close()}>
       {picture && (
-        <DialogContent className="sm:max-w-2xl">
-          <img src={picture.src} alt={`${picture.title} 사진`} className="max-h-[52vh] w-full rounded-lg bg-black object-contain" />
+        // A column, so that on a low screen the picture gives way first, then what is above the buttons scrolls.
+        <DialogContent className="flex flex-col sm:max-w-2xl">
+          <img src={picture.src} alt={`${picture.title} 사진`} className="max-h-[52vh] min-h-48 w-full rounded-lg bg-black object-contain" />
           <DialogHeader>
             <DialogTitle className="text-2xl">{picture.title}</DialogTitle>
             <DialogDescription>
@@ -97,7 +98,9 @@ function PictureDialog() {
           </dl>
           <p className="text-base leading-relaxed break-keep">{picture.note}</p>
           {picture.credit && <p className="text-xs text-muted-foreground">{picture.credit}</p>}
-          <DialogFooter className="sm:justify-center">
+          {/* Stays in view while the rest scrolls on a small phone: for one picture this is the only way into the space
+              behind it. The colour is the usual one of a dialog's foot, but nothing shows through. */}
+          <DialogFooter className="sticky -bottom-4 bg-[color-mix(in_oklab,var(--muted)_50%,var(--popover))] sm:justify-center">
             <Button variant={picture.portal ? 'outline' : 'default'} size="lg" className="px-8" onClick={close}>
               닫기
             </Button>

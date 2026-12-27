@@ -18,7 +18,7 @@ export default function LibraryPage() {
   return (
     <main className="relative h-full overflow-y-auto">
       <Starfield />
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-6 p-6">
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-6 page-safe">
         <PlaceHeader title="도서관" subtitle="관심 있는 책을 골라 읽어 보세요. 도서관에서는 조용히!" />
 
         <div role="tablist" aria-label="책장" className="flex flex-wrap gap-2">

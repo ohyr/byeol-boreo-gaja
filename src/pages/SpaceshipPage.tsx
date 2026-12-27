@@ -47,7 +47,7 @@ export default function SpaceshipPage() {
   return (
     <main className="relative h-full overflow-y-auto">
       <Starfield />
-      <div className="relative z-10 mx-auto flex min-h-full w-full max-w-5xl flex-col gap-8 p-6">
+      <div className="relative z-10 mx-auto flex min-h-full w-full max-w-5xl flex-col gap-8 page-safe">
         <PlaceHeader title="우주선" subtitle="어디로 떠나 볼까요?" />
         <ul className="grid flex-1 content-center gap-6 pb-10 sm:grid-cols-3">
           {DESTINATIONS.map((destination) => (

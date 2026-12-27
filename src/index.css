@@ -4,6 +4,9 @@
 @import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 @custom-variant dark (&:is(.dark *));
+/* A small phone with the browser's bars showing, and a phone held sideways: that one is wide as well. */
+@custom-variant short (@media (max-height: 36rem));
+@custom-variant low (@media (max-height: 26rem) and (min-width: 35rem));
 
 @theme {
     /* A message that slides in, stays a few seconds and leaves without any timer in JS. */
@@ -165,16 +168,37 @@
   }
 }
 
+/* A dialog taller than the screen scrolls: with a phone held sideways, the title of a long one and the
+   button that closes it would otherwise be off the screen. */
+[data-slot='dialog-content'] {
+    max-height: 100dvh;
+    overflow-y: auto;
+}
+
 /* Dialogs with a text box (nickname, moon flag) move into the visible part too, so their buttons
-   are not left under the keyboard. Outside @layer so it wins over the dialog's own utilities. */
+   are not left under the keyboard. At once, not gliding there: useKeyboardFit then scrolls to the box.
+   Outside @layer so it wins over the dialog's own utilities. */
 :root[data-keyboard] [data-slot='dialog-content'] {
     top: calc(var(--visible-top) + var(--visible-height) / 2);
-    max-height: calc(var(--visible-height) - 1rem);
-    overflow-y: auto;
+    max-height: var(--visible-height);
+    transition: none;
+}
+
+/* An iPhone zooms in on a text box with letters under 16px, and stays zoomed in. The generated Input goes
+   down to 14px on a page 768px wide or more, and most phones held sideways are that wide. */
+@media (pointer: coarse) {
+    [data-slot='input'] {
+        font-size: 1rem;
+    }
 }
 
 /* Padding for the layer drawn over a 3D scene: at least 1rem, more where a notch or home bar intrudes. */
 @utility hud-safe {
   padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom))
     max(1rem, env(safe-area-inset-left));
+}
+
+/* Padding for a page of text: 1.5rem, and more at the sides where the camera of a phone held sideways intrudes. */
+@utility page-safe {
+  padding: 1.5rem max(1.5rem, env(safe-area-inset-right)) 1.5rem max(1.5rem, env(safe-area-inset-left));
 }

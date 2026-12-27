@@ -131,7 +131,8 @@ function QuizRound({ questions, flags, onRetry, onClose }: { questions: readonly
               {index + 1} / {questions.length}
             </span>
           </DialogTitle>
-          <DialogDescription className="min-h-16 text-lg leading-relaxed font-semibold break-keep text-foreground">{question.question}</DialogDescription>
+          {/* A phone held sideways has just enough height for the answer and the button under it, so there the spare room goes. */}
+          <DialogDescription className="min-h-16 low:min-h-0 text-lg leading-relaxed font-semibold break-keep text-foreground">{question.question}</DialogDescription>
         </DialogHeader>
         {phase === 'ask' ? (
           <DialogFooter className="grid grid-cols-2 gap-3 sm:justify-normal">
@@ -144,7 +145,7 @@ function QuizRound({ questions, flags, onRetry, onClose }: { questions: readonly
           </DialogFooter>
         ) : (
           <>
-            <div className="rounded-xl bg-secondary/60 p-4" role="status">
+            <div className="rounded-xl bg-secondary/60 p-4 low:py-2" role="status">
               <p className={cn('text-lg font-extrabold', right ? 'text-primary' : 'text-destructive')}>{right ? '정답!' : '오답!'}</p>
               <p className="mt-1 text-base leading-relaxed break-keep">
                 정답은 <strong>{question.answer ? 'O' : 'X'}</strong>. {question.explanation}
@@ -279,7 +280,7 @@ function FlagDialog() {
               {flag.local && ' · 이 브라우저에서만 보여요'}
             </DialogDescription>
           </DialogHeader>
-          <p className="rounded-xl bg-secondary/60 p-5 text-center text-lg leading-relaxed font-semibold break-keep">{flag.message}</p>
+          <p className="rounded-xl bg-secondary/60 p-5 text-center text-lg leading-relaxed font-semibold break-keep wrap-anywhere">{flag.message}</p>
           <DialogFooter className="sm:justify-center">
             <Button size="lg" className="px-8" onClick={close}>
               멋진 글귀구만!

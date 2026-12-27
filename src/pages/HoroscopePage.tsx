@@ -73,7 +73,7 @@ export default function HoroscopePage() {
   return (
     <main className="relative h-full overflow-y-auto">
       <Starfield />
-      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-6 p-6">
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col gap-6 page-safe">
         <PlaceHeader title="별자리 운세" subtitle="생일에 맞는 별자리를 골라 오늘의 운세를 확인해 보세요" />
 
         <section className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card/90 p-4 backdrop-blur" aria-label="내 별자리 찾기">

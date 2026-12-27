@@ -74,10 +74,18 @@ export default function LandingPage() {
   const coarse = useCoarsePointer()
 
   return (
-    <main className="relative flex h-full flex-col items-center justify-center overflow-hidden bg-[radial-gradient(ellipse_at_50%_120%,oklch(0.3_0.09_275),transparent_60%)]">
+    <main className="relative flex h-full flex-col overflow-hidden bg-[radial-gradient(ellipse_at_50%_120%,oklch(0.3_0.09_275),transparent_60%)]">
       <Starfield />
-      <div className="relative z-10 flex flex-col items-center gap-7 px-6 text-center">
-        <img src="/images/logo.webp" alt="" width={480} height={470} className="w-52 drop-shadow-[0_0_40px_oklch(0.6_0.15_275/0.5)] sm:w-60" />
+      {/* The padding on top makes up for the footer, so this sits in the middle of the screen. On a short one the
+          logo gives way, never the button: it shrinks, and with a phone held sideways it is gone. */}
+      <div className="relative z-10 flex min-h-0 flex-1 flex-col items-center justify-center gap-7 px-6 pt-17 pb-3 text-center low:pt-2">
+        <img
+          src="/images/logo.webp"
+          alt=""
+          width={480}
+          height={470}
+          className="min-h-0 w-52 object-contain drop-shadow-[0_0_40px_oklch(0.6_0.15_275/0.5)] sm:w-60 low:hidden"
+        />
         <div>
           <h1 className="text-5xl font-extrabold tracking-tight text-primary sm:text-6xl">별 보러 가자</h1>
           <p className="mt-3 text-base text-foreground/80">걸어 다니며 즐기는 천문 체험 월드</p>
@@ -99,7 +107,7 @@ export default function LandingPage() {
           )}
         </div>
       </div>
-      <footer className="absolute inset-x-0 bottom-4 z-10 px-4 text-center text-xs leading-relaxed text-foreground/60">
+      <footer className="relative z-10 px-4 pb-4 text-center text-xs leading-relaxed text-foreground/60">
         <p>
           원작 © 2022 별보러가자 팀 ·{' '}
           <a className="underline underline-offset-2 hover:text-foreground" href={ORIGINAL_REPOSITORY} target="_blank" rel="noreferrer">
