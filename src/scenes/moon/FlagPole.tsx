@@ -1,5 +1,6 @@
 import { useTexture } from '@react-three/drei'
-import { CanvasTexture, CylinderGeometry, DoubleSide, PlaneGeometry, SphereGeometry, SRGBColorSpace, type Texture } from 'three'
+import { CylinderGeometry, DoubleSide, PlaneGeometry, SphereGeometry, type Texture } from 'three'
+import { paintedTexture } from '@/scenes/shared/painted-texture'
 import type { Vec3 } from '@/scenes/shared/placement'
 import { FLAG_CLOTH_IMAGE, FLAG_HEIGHT } from './layout'
 
@@ -31,19 +32,15 @@ function rippled(plane: PlaneGeometry): PlaneGeometry {
   return plane
 }
 
-const cloths = new WeakMap<Texture, CanvasTexture>()
+const cloths = new WeakMap<Texture, Texture>()
 
 /** The logo printed in the middle of a cream cloth. Every flag shares the one picture. */
-function clothOf(logo: Texture): CanvasTexture {
+function clothOf(logo: Texture): Texture {
   const known = cloths.get(logo)
   if (known) return known
 
   const size = 512
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const context = canvas.getContext('2d')
-  if (context) {
+  const cloth = paintedTexture(size, size, (context) => {
     const image = logo.image as CanvasImageSource & { width: number; height: number }
     const scale = (size * 0.9) / Math.max(image.width, image.height)
     const width = image.width * scale
@@ -51,9 +48,7 @@ function clothOf(logo: Texture): CanvasTexture {
     context.fillStyle = '#fbfaf5'
     context.fillRect(0, 0, size, size)
     context.drawImage(image, (size - width) / 2, (size - height) / 2, width, height)
-  }
-  const cloth = new CanvasTexture(canvas)
-  cloth.colorSpace = SRGBColorSpace
+  })
   cloth.anisotropy = 4
   cloths.set(logo, cloth)
   return cloth

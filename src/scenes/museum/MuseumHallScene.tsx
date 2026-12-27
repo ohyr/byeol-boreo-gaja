@@ -1,4 +1,4 @@
-import { Stars, useGLTF } from '@react-three/drei'
+import { Stars } from '@react-three/drei'
 import { CuboidCollider, Physics, RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { Suspense, useMemo } from 'react'
 import { CylinderGeometry, Vector3 } from 'three'
@@ -12,6 +12,7 @@ import { ProximityWatcher } from '@/scenes/shared/ProximityWatcher'
 import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
 import { StaticModel } from '@/scenes/shared/StaticModel'
+import { preloadModel } from '@/scenes/shared/useModel'
 import { usePlacedModel } from '@/scenes/shared/usePlacedModel'
 import { museumPaused, useMuseumStore, type MuseumTarget } from '@/store/museum'
 import { Elevator } from './Elevator'
@@ -197,4 +198,4 @@ export function MuseumHallScene({ fromLift }: { fromLift: boolean }) {
   )
 }
 
-for (const url of MUSEUM_MODEL_URLS) useGLTF.preload(url)
+for (const url of MUSEUM_MODEL_URLS) preloadModel(url)

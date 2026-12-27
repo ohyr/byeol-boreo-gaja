@@ -1,6 +1,7 @@
 import { PerformanceMonitor, Stats } from '@react-three/drei'
 import { Canvas, type CanvasProps } from '@react-three/fiber'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { distrustOldPaint } from './painted-texture'
 
 interface SceneCanvasProps extends Omit<CanvasProps, 'dpr'> {
   /** What the scene shows, for people who cannot see it. */
@@ -23,6 +24,8 @@ const SHOW_STATS = import.meta.env.DEV && new URLSearchParams(window.location.se
 export function SceneCanvas({ label, children, ...props }: SceneCanvasProps) {
   const [limit] = useState(maxDpr)
   const [dpr, setDpr] = useState(limit)
+  // Before the scene paints anything of its own: that waits until the canvas has been measured.
+  useEffect(distrustOldPaint, [])
 
   return (
     <Canvas role="img" aria-label={label} dpr={dpr} {...props}>

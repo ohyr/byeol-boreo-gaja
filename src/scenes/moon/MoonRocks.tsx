@@ -1,7 +1,7 @@
-import { useGLTF } from '@react-three/drei'
 import { ConvexHullCollider, RigidBody } from '@react-three/rapier'
 import { useLayoutEffect, useMemo, useRef } from 'react'
 import { BufferAttribute, BufferGeometry, Euler, Matrix3, Matrix4, Quaternion, Vector3, type InstancedMesh, type Material, type Mesh } from 'three'
+import { useModel } from '@/scenes/shared/useModel'
 import { ROCK_URL } from './layout'
 import { groundAt, ROCKS, SOLID_ROCK_SIZE, type RockSpot } from './terrain'
 
@@ -52,7 +52,7 @@ const MATRICES = ROCKS.map(placed)
 const SOLID = ROCKS.map((rock, index) => ({ rock, matrix: MATRICES[index]! })).filter(({ rock }) => rock.size >= SOLID_ROCK_SIZE)
 
 export function MoonRocks() {
-  const { scene } = useGLTF(ROCK_URL)
+  const { scene } = useModel(ROCK_URL)
   const instances = useRef<InstancedMesh>(null)
 
   const stone = useMemo(() => {

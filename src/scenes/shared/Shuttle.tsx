@@ -1,9 +1,9 @@
-import { useGLTF } from '@react-three/drei'
 import { RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { useMemo } from 'react'
 import { Group, MathUtils, type Mesh } from 'three'
 import { SHUTTLE_URL, type ShuttleSpot } from './shuttle-spot'
 import { buildTrimesh } from './transforms'
+import { useModel } from './useModel'
 
 // The orbiter is NASA's model, which is in its launch trim: no landing gear. The three legs it
 // stands on are built here. Everything below is in metres, in the ship's own space: nose toward
@@ -63,7 +63,7 @@ interface ShuttleProps {
 
 /** The space shuttle, parked on its landing gear. Solid: the hull cannot be walked through. */
 export function Shuttle({ spot, castShadow = false, receiveShadow = false }: ShuttleProps) {
-  const { scene } = useGLTF(SHUTTLE_URL)
+  const { scene } = useModel(SHUTTLE_URL)
 
   // A private copy of the hull, lifted onto its legs.
   const craft = useMemo(() => {

@@ -1,6 +1,7 @@
 import { useFrame } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
-import { BackSide, CanvasTexture, SRGBColorSpace, type Mesh } from 'three'
+import { BackSide, type Mesh, type Texture } from 'three'
+import { paintedTexture } from '@/scenes/shared/painted-texture'
 import type { Vec3 } from '@/scenes/shared/placement'
 
 /** Small seeded generator, so the planet looks the same on every visit. */
@@ -18,16 +19,12 @@ function generator(seed: number): () => number {
  * Paints a stylised Earth: oceans, a handful of continents, ice caps and clouds. It is drawn rather
  * than photographed so the project ships no picture whose origin it cannot name.
  */
-function paintEarth(): CanvasTexture {
+function paintEarth(): Texture {
   const width = 1024
   const height = 512
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const context = canvas.getContext('2d')
-  const random = generator(20220527)
 
-  if (context) {
+  return paintedTexture(width, height, (context) => {
+    const random = generator(20220527)
     const ocean = context.createLinearGradient(0, 0, 0, height)
     ocean.addColorStop(0, '#0c3b8c')
     ocean.addColorStop(0.5, '#1766c2')
@@ -65,11 +62,7 @@ function paintEarth(): CanvasTexture {
     for (let i = 0; i < 70; i++) {
       blob(random() * width, height * (0.1 + random() * 0.8), 30 + random() * 70, 4 + random() * 9)
     }
-  }
-
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
-  return texture
+  })
 }
 
 /** The Earth hanging in the lunar sky, slowly turning. */

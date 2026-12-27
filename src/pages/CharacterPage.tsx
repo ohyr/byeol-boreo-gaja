@@ -8,6 +8,7 @@ import { hatOf, HATS, type HatId } from '@/lib/hat'
 import { DEFAULT_SCARF, SCARF_COLORS, scarfColor, type ScarfColorId } from '@/lib/scarf'
 import { cn } from '@/lib/utils'
 import { Avatar, type AvatarMotion } from '@/scenes/avatar/Avatar'
+import { distrustOldPaint } from '@/scenes/shared/painted-texture'
 import { useSessionStore } from '@/store/session'
 import { usePageTitle } from '@/hooks/usePageTitle'
 
@@ -53,6 +54,7 @@ export default function CharacterPage() {
   const color = scarfColor(selected)
   const hat = hatOf(selectedHat)
   const [drawn, setDrawn] = useState(false)
+  useEffect(distrustOldPaint, [])
 
   // Start fetching the world (code and models) while the visitor is choosing, once the preview is up:
   // started earlier, the download and parsing held the preview back on slow phones.

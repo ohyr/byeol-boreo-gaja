@@ -1,9 +1,9 @@
-import { useGLTF } from '@react-three/drei'
 import { RigidBody, TrimeshCollider } from '@react-three/rapier'
 import { useMemo } from 'react'
 import type { Mesh } from 'three'
 import type { Placement } from './placement'
 import { buildTrimesh, legacyRotation } from './transforms'
+import { useModel } from './useModel'
 
 interface StaticModelProps {
   placement: Placement
@@ -15,7 +15,7 @@ interface StaticModelProps {
 
 /** A model that never moves: ground, buildings, NPC bodies, exhibits. */
 export function StaticModel({ placement, solid = false, castShadow = false, receiveShadow = false }: StaticModelProps) {
-  const { scene } = useGLTF(placement.url)
+  const { scene } = useModel(placement.url)
   const scale = placement.scale ?? 1
 
   // Clone so shadow flags and placement never leak into drei's cached copy of the file.

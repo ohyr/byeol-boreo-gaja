@@ -1,9 +1,9 @@
-import { useGLTF } from '@react-three/drei'
 import { CuboidCollider, CylinderCollider, RigidBody } from '@react-three/rapier'
 import { useMemo } from 'react'
 import { BoxGeometry, MathUtils, type Mesh } from 'three'
 import { Label } from '@/scenes/shared/Label'
 import type { LabelOptions } from '@/scenes/shared/label-texture'
+import { useModel } from '@/scenes/shared/useModel'
 import { around, lathe, spread } from './shapes'
 import { MUSEUM, MUSEUM_DOME_URL } from './world-data'
 
@@ -69,7 +69,7 @@ const SIGN: LabelOptions = {
 
 /** The museum of satellites and nebulae. Solid: the drum and its porch cannot be walked through. */
 export function Museum() {
-  const { scene } = useGLTF(MUSEUM_DOME_URL)
+  const { scene } = useModel(MUSEUM_DOME_URL)
   const dome = useMemo(() => {
     const copy = scene.clone(true)
     copy.traverse((child) => {

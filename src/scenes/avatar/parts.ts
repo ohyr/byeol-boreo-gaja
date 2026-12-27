@@ -2,7 +2,6 @@ import {
   BackSide,
   Box3,
   BufferGeometry,
-  CanvasTexture,
   CapsuleGeometry,
   Color,
   ExtrudeGeometry,
@@ -12,12 +11,12 @@ import {
   MeshMatcapMaterial,
   Shape,
   SphereGeometry,
-  SRGBColorSpace,
   TorusGeometry,
   Vector2,
   Vector3,
 } from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { paintedTexture } from '@/scenes/shared/painted-texture'
 
 // The mascot is drawn the way the logo draws it: flat colour, one band of shadow at the lower
 // right, and a dark line around every part. None of it reacts to the lights of the scene, so the
@@ -256,20 +255,14 @@ export function toonMaterial(base: string, shade: string = shadeOf(base)): MeshM
   if (known) return known
 
   const size = 128
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const context = canvas.getContext('2d')
-  if (context) {
+  const matcap = paintedTexture(size, size, (context) => {
     context.fillStyle = shade
     context.fillRect(0, 0, size, size)
     context.fillStyle = base
     context.beginPath()
     context.arc(size * 0.4, size * 0.4, size * 0.56, 0, Math.PI * 2)
     context.fill()
-  }
-  const matcap = new CanvasTexture(canvas)
-  matcap.colorSpace = SRGBColorSpace
+  })
   const material = new MeshMatcapMaterial({ matcap, toneMapped: false })
   materials.set(key, material)
   return material

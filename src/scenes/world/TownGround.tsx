@@ -3,7 +3,6 @@ import { useEffect, useMemo } from 'react'
 import {
   BoxGeometry,
   BufferAttribute,
-  CanvasTexture,
   CylinderGeometry,
   MathUtils,
   Path,
@@ -11,10 +10,11 @@ import {
   RepeatWrapping,
   Shape,
   ShapeGeometry,
-  SRGBColorSpace,
   type BufferGeometry,
+  type Texture,
 } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { paintedTexture } from '@/scenes/shared/painted-texture'
 import { LAMP_REACH, LAMPS } from './town-decor'
 import {
   ASPHALT,
@@ -125,9 +125,11 @@ function noise(seed: number): number {
   return value - Math.floor(value)
 }
 
-function tiling(canvas: HTMLCanvasElement): CanvasTexture {
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
+/** Side of the painted squares that repeat over the ground, in pixels. */
+const TILE_PIXELS = 256
+
+function tiling(paint: (context: CanvasRenderingContext2D) => void): Texture {
+  const texture = paintedTexture(TILE_PIXELS, TILE_PIXELS, paint)
   texture.wrapS = RepeatWrapping
   texture.wrapT = RepeatWrapping
   texture.anisotropy = 8
@@ -135,43 +137,31 @@ function tiling(canvas: HTMLCanvasElement): CanvasTexture {
 }
 
 /** A flat colour with small specks of other shades scattered over it: asphalt, or bare earth. */
-function speckled(base: string, specks: readonly string[], count: number): CanvasTexture {
-  const size = 256
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const context = canvas.getContext('2d')
-  if (context) {
+function speckled(base: string, specks: readonly string[], count: number): Texture {
+  return tiling((context) => {
     context.fillStyle = base
-    context.fillRect(0, 0, size, size)
+    context.fillRect(0, 0, TILE_PIXELS, TILE_PIXELS)
     for (let i = 0; i < count; i++) {
       context.fillStyle = specks[i % specks.length]!
       const dot = 1 + Math.floor(noise(i + 0.5) * 2)
-      context.fillRect(Math.floor(noise(i) * size), Math.floor(noise(i + 0.25) * size), dot, dot)
+      context.fillRect(Math.floor(noise(i) * TILE_PIXELS), Math.floor(noise(i + 0.25) * TILE_PIXELS), dot, dot)
     }
-  }
-  return tiling(canvas)
+  })
 }
 
 /** Square paving stones, `across` to a side, each a slightly different shade, with a thin joint between them. */
-function paved(shades: readonly string[], joint: string, across: number): CanvasTexture {
-  const size = 256
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const context = canvas.getContext('2d')
-  if (context) {
+function paved(shades: readonly string[], joint: string, across: number): Texture {
+  return tiling((context) => {
     context.fillStyle = joint
-    context.fillRect(0, 0, size, size)
-    const stone = size / across
+    context.fillRect(0, 0, TILE_PIXELS, TILE_PIXELS)
+    const stone = TILE_PIXELS / across
     for (let i = 0; i < across; i++) {
       for (let j = 0; j < across; j++) {
         context.fillStyle = shades[Math.floor(noise(i * 7 + j * 13 + 1) * shades.length)]!
         context.fillRect(i * stone + 1, j * stone + 1, stone - 2, stone - 2)
       }
     }
-  }
-  return tiling(canvas)
+  })
 }
 
 /** Canvas pixels per scene unit in the lamplight texture. */
@@ -180,14 +170,12 @@ const LIGHT_SCALE = 2
 const LIGHT_RADIUS = 24
 
 /** The pools of light under the street lamps, painted over the whole town at once. */
-function lamplight(): CanvasTexture {
-  const canvas = document.createElement('canvas')
-  canvas.width = TOWN_WIDTH * LIGHT_SCALE
-  canvas.height = TOWN_LENGTH * LIGHT_SCALE
-  const context = canvas.getContext('2d')
-  if (context) {
+function lamplight(): Texture {
+  const width = TOWN_WIDTH * LIGHT_SCALE
+  const height = TOWN_LENGTH * LIGHT_SCALE
+  const texture = paintedTexture(width, height, (context) => {
     context.fillStyle = '#000'
-    context.fillRect(0, 0, canvas.width, canvas.height)
+    context.fillRect(0, 0, width, height)
     context.globalCompositeOperation = 'lighter'
     for (const lamp of LAMPS) {
       const facing = MathUtils.degToRad(lamp.facingDeg)
@@ -201,9 +189,7 @@ function lamplight(): CanvasTexture {
       context.fillStyle = glow
       context.fillRect(x - LIGHT_RADIUS * LIGHT_SCALE, y - LIGHT_RADIUS * LIGHT_SCALE, LIGHT_RADIUS * LIGHT_SCALE * 2, LIGHT_RADIUS * LIGHT_SCALE * 2)
     }
-  }
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
+  })
   // It is laid over the town with the second set of texture coordinates (`uv1`); row 0 of the
   // canvas is the north edge of the town, where that is 0.
   texture.channel = 1

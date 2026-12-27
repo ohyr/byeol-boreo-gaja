@@ -1,4 +1,4 @@
-import { Stars, useGLTF, useTexture } from '@react-three/drei'
+import { Stars, useTexture } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { CapsuleCollider, CuboidCollider, CylinderCollider, Physics, RigidBody } from '@react-three/rapier'
 import { Suspense, useMemo, useRef } from 'react'
@@ -18,6 +18,7 @@ import { ProximityWatcher } from '@/scenes/shared/ProximityWatcher'
 import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
 import { Shuttle } from '@/scenes/shared/Shuttle'
+import { preloadModel } from '@/scenes/shared/useModel'
 import { moonPaused, useMoonStore, type MoonTarget } from '@/store/moon'
 import { Earth } from './Earth'
 import { FlagPole } from './FlagPole'
@@ -205,6 +206,6 @@ export function MoonScene() {
   )
 }
 
-for (const url of MOON_MODEL_URLS) useGLTF.preload(url)
+for (const url of MOON_MODEL_URLS) preloadModel(url)
 useTexture.preload(FLAG_CLOTH_IMAGE)
 useTexture.preload([DUST_TEXTURES.color, DUST_TEXTURES.normal])

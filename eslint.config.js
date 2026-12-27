@@ -16,6 +16,22 @@ export default tseslint.config(
     extends: [reactHooks.configs.flat.recommended, reactRefresh.configs.vite],
   },
   {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/scenes/shared/painted-texture.ts', 'src/scenes/shared/useModel.ts'],
+    rules: {
+      // Both go black when the browser's graphics process dies and comes back.
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            { name: 'three', importNames: ['CanvasTexture'], message: 'Use paintedTexture (src/scenes/shared/painted-texture.ts).' },
+            { name: '@react-three/drei', importNames: ['useGLTF', 'Gltf'], message: 'Use useModel or preloadModel (src/scenes/shared/useModel.ts).' },
+          ],
+        },
+      ],
+    },
+  },
+  {
     // shadcn/ui files are kept as generated; they export variant helpers next to the component.
     files: ['src/components/ui/**/*.tsx'],
     rules: { 'react-refresh/only-export-components': 'off' },

@@ -1,8 +1,8 @@
-import { useGLTF } from '@react-three/drei'
 import { useMemo } from 'react'
 import { Box3, Vector3, type Mesh, type Object3D } from 'three'
 import type { Placement } from './placement'
 import { legacyRotation } from './transforms'
+import { useModel } from './useModel'
 
 export interface PlacedModel {
   /** A private copy of the model, already moved, turned and scaled into place. Render it with <primitive>. */
@@ -17,7 +17,7 @@ export interface PlacedModel {
  * <StaticModel> when something else (a click target, a box collider) must line up with the model.
  */
 export function usePlacedModel(placement: Placement, castShadow = false): PlacedModel {
-  const { scene } = useGLTF(placement.url)
+  const { scene } = useModel(placement.url)
 
   return useMemo(() => {
     const object = scene.clone(true)

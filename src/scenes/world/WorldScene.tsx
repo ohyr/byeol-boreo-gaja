@@ -1,4 +1,3 @@
-import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 import { Physics } from '@react-three/rapier'
 import { Suspense, useRef, useState } from 'react'
@@ -9,6 +8,7 @@ import { SceneCanvas } from '@/scenes/shared/SceneCanvas'
 import { SceneReady } from '@/scenes/shared/SceneReady'
 import { Shuttle } from '@/scenes/shared/Shuttle'
 import { StaticModel } from '@/scenes/shared/StaticModel'
+import { preloadModel } from '@/scenes/shared/useModel'
 import { isPaused, useUiStore } from '@/store/ui'
 import { SelfBubble } from './ChatBubble'
 import { Lights } from './Lights'
@@ -98,4 +98,4 @@ export function WorldScene() {
   )
 }
 
-for (const url of WORLD_MODEL_URLS) useGLTF.preload(url)
+for (const url of WORLD_MODEL_URLS) preloadModel(url)

@@ -1,7 +1,8 @@
 import { CuboidCollider, RigidBody } from '@react-three/rapier'
 import { useEffect, useMemo } from 'react'
-import { BoxGeometry, BufferGeometry, CanvasTexture, DoubleSide, Float32BufferAttribute, RepeatWrapping, SRGBColorSpace } from 'three'
+import { BoxGeometry, BufferGeometry, DoubleSide, Float32BufferAttribute, RepeatWrapping, type Texture } from 'three'
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { paintedTexture } from '@/scenes/shared/painted-texture'
 import {
   BEAMS,
   FRAMES,
@@ -53,20 +54,14 @@ const FOOT_GEOMETRY = boxes(PANEL_FEET)
 const SUN_GEOMETRY = patches(SUN_PATCHES)
 
 /** One pale stone tile with a thin joint round it, repeated across the floor. */
-function tiles(): CanvasTexture {
+function tiles(): Texture {
   const size = 256
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const context = canvas.getContext('2d')
-  if (context) {
+  const texture = paintedTexture(size, size, (context) => {
     context.fillStyle = '#a4abb9'
     context.fillRect(0, 0, size, size)
     context.fillStyle = '#c2c8d3'
     context.fillRect(2, 2, size - 4, size - 4)
-  }
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
+  })
   texture.wrapS = RepeatWrapping
   texture.wrapT = RepeatWrapping
   texture.repeat.set((2 * HALF_WIDTH) / TILE, (2 * HALF_LENGTH) / TILE)

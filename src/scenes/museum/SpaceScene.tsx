@@ -1,4 +1,4 @@
-import { OrbitControls, Stars, useGLTF } from '@react-three/drei'
+import { OrbitControls, Stars } from '@react-three/drei'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import {
@@ -6,16 +6,17 @@ import {
   Box3,
   BufferAttribute,
   BufferGeometry,
-  CanvasTexture,
   ShaderMaterial,
-  SRGBColorSpace,
   Vector3,
   type Group,
   type Object3D,
   type PerspectiveCamera,
   type Points,
+  type Texture,
 } from 'three'
 import { ClickTarget } from '@/scenes/shared/ClickTarget'
+import { paintedTexture } from '@/scenes/shared/painted-texture'
+import { preloadModel, useModel } from '@/scenes/shared/useModel'
 import { buildGalaxy, GIANT_SIZE, GLOW_FALLOFF } from './galaxy'
 import { GALAXY_URL, SPACE_SHIP_URL } from './layout'
 
@@ -100,13 +101,9 @@ function readCloud(model: Object3D): { points: Float32Array; tints: Float32Array
 }
 
 /** A soft round patch of warm light for the middle of the galaxy. */
-function makeCoreTexture(): CanvasTexture {
+function makeCoreTexture(): Texture {
   const size = 128
-  const canvas = document.createElement('canvas')
-  canvas.width = size
-  canvas.height = size
-  const context = canvas.getContext('2d')
-  if (context) {
+  return paintedTexture(size, size, (context) => {
     const fade = context.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2)
     fade.addColorStop(0, 'rgba(255, 232, 196, 1)')
     fade.addColorStop(0.18, 'rgba(255, 208, 150, 0.5)')
@@ -114,10 +111,7 @@ function makeCoreTexture(): CanvasTexture {
     fade.addColorStop(1, 'rgba(255, 176, 116, 0)')
     context.fillStyle = fade
     context.fillRect(0, 0, size, size)
-  }
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
-  return texture
+  })
 }
 
 /**
@@ -127,7 +121,7 @@ function makeCoreTexture(): CanvasTexture {
 function Galaxy() {
   const spin = useRef<Group>(null)
   const stars = useRef<Points<BufferGeometry, ShaderMaterial>>(null)
-  const { scene } = useGLTF(GALAXY_URL)
+  const { scene } = useModel(GALAXY_URL)
 
   const { geometry, material, core, turn } = useMemo(() => {
     const cloud = readCloud(scene)
@@ -211,7 +205,7 @@ function FitToScreen() {
 function ReturnShip({ onReturn }: { onReturn: () => void }) {
   const ship = useRef<Group>(null)
   const time = useRef(0)
-  const { scene } = useGLTF(SPACE_SHIP_URL)
+  const { scene } = useModel(SPACE_SHIP_URL)
 
   const { object, offset, scale } = useMemo(() => {
     const clone = scene.clone(true)
@@ -265,5 +259,5 @@ export function SpaceScene({ onReturn }: { onReturn: () => void }) {
   )
 }
 
-useGLTF.preload(GALAXY_URL)
-useGLTF.preload(SPACE_SHIP_URL)
+preloadModel(GALAXY_URL)
+preloadModel(SPACE_SHIP_URL)
