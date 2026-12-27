@@ -37,7 +37,7 @@ function Joystick() {
     <div
       role="group"
       aria-label="이동 조이스틱"
-      className="pointer-events-auto relative size-32 touch-none rounded-full border-2 border-white/25 bg-card/50 shadow-lg backdrop-blur select-none"
+      className="pointer-events-auto relative size-32 shrink-0 touch-none rounded-full border-2 border-white/25 bg-card/50 shadow-lg backdrop-blur select-none"
       onPointerDown={(event) => {
         const box = event.currentTarget.getBoundingClientRect()
         centre.current = { x: box.left + box.width / 2, y: box.top + box.height / 2 }

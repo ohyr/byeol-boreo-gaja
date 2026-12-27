@@ -189,7 +189,8 @@ export function MuseumHud({ floor }: { floor: MuseumFloor }) {
         </header>
         <footer className="flex items-end justify-between gap-4">
           <MoveControls />
-          <div className="absolute inset-x-0 bottom-6 flex justify-center">
+          {/* On a narrow phone it stands in the row above the stick and the jump button, or it would lie over both. */}
+          <div className="absolute inset-x-0 bottom-6 flex justify-center max-[35rem]:bottom-[calc(max(1rem,env(safe-area-inset-bottom))+8.5rem)]">
             <KeyPrompt active={near !== null && !busy} onActivate={() => near && activate(near)}>
               {near && promptFor(near)}
             </KeyPrompt>

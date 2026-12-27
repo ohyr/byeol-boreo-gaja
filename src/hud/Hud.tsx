@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { useRoomStore } from '@/realtime/store'
 import { useSessionStore } from '@/store/session'
 import { useUiStore } from '@/store/ui'
@@ -35,12 +36,16 @@ export function Hud() {
   const nickname = useSessionStore((session) => session.nickname)
   // In the room the name may carry a number (someone else had it first): show what the others see.
   const roomName = useRoomStore((room) => room.selfName)
+  const chatTyping = useUiStore((state) => state.chatTyping)
 
   return (
     <>
-      <div className="hud-safe pointer-events-none absolute inset-0 z-10 flex flex-col justify-between">
-        <header className="flex items-start justify-between gap-4">
-          <div className="min-w-0">
+      {/* Above the keyboard of a phone held sideways there is room for a line or two: the message box takes it, and
+          the header steps aside. */}
+      <div className={cn('hud-safe pointer-events-none absolute inset-0 z-10 flex flex-col justify-between', chatTyping && 'low:justify-end low:pb-0')}>
+        <header className={cn('flex items-start justify-between gap-4', chatTyping && 'low:hidden')}>
+          {/* With a phone held sideways this corner is needed for what people say, which stacks up from below. */}
+          <div className="min-w-0 low:invisible">
             <p className="text-xl font-extrabold tracking-tight text-primary drop-shadow">별 보러 가자</p>
             <p className="text-xs text-foreground/70">느낌표가 떠 있는 주민에게 말을 걸어 보세요</p>
           </div>
@@ -52,8 +57,9 @@ export function Hud() {
         <div className="absolute inset-x-0 top-24 flex justify-center px-4">
           <WelcomeToast />
         </div>
-        <footer className="flex items-end justify-between gap-4">
-          <div className="flex min-w-0 flex-col items-start gap-3">
+        {/* Short of height, this grows upwards: the stick and the menu stay where they are, on the screen. */}
+        <footer className="flex min-h-0 items-end justify-between gap-4">
+          <div className="flex max-h-full min-w-0 flex-col items-start justify-end gap-3">
             <ChatPanel />
             <MoveControls />
           </div>

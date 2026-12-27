@@ -61,7 +61,10 @@ function useChat() {
   return { status, entries, unread, markRead, mine }
 }
 
-/** The last few lines, faint and see-through, while the chat is folded away. Touches pass to the scene. */
+/**
+ * The last few lines, faint and see-through, while the chat is folded away. Touches pass to the scene.
+ * With a phone held sideways there is height for two, one row each.
+ */
 function RecentLines({ entries, mine }: { entries: ChatEntry[]; mine: (entry: ChatEntry) => boolean }) {
   const recent = entries.slice(-FOLDED_LINES)
   if (recent.length === 0) return null
@@ -70,7 +73,7 @@ function RecentLines({ entries, mine }: { entries: ChatEntry[]; mine: (entry: Ch
       {recent.map((entry, index) => (
         <div
           key={entry.key}
-          className={cn('line-clamp-2 break-words', FOLDED_FADE[FOLDED_LINES - recent.length + index], index === recent.length - 1 && 'animate-in fade-in slide-in-from-bottom-1 duration-300')}
+          className={cn('line-clamp-2 break-words low:line-clamp-1 low:nth-last-[n+3]:hidden', FOLDED_FADE[FOLDED_LINES - recent.length + index], index === recent.length - 1 && 'animate-in fade-in slide-in-from-bottom-1 duration-300')}
         >
           <Line entry={entry} mine={mine(entry)} />
         </div>
@@ -200,7 +203,7 @@ function DeskChat() {
   }
 
   return (
-    <section aria-label="채팅" className="pointer-events-auto flex w-72 max-w-[calc(100vw-7.5rem)] flex-col rounded-xl border bg-card/80 text-sm text-card-foreground shadow-lg backdrop-blur">
+    <section aria-label="채팅" className="pointer-events-auto flex min-h-27 w-72 max-w-[calc(100vw-7.5rem)] flex-col rounded-xl border bg-card/80 text-sm text-card-foreground shadow-lg backdrop-blur">
       <header className="flex items-center justify-between border-b px-3 py-1.5">
         <h2 className="flex items-center gap-1.5 text-xs font-semibold">
           <MessageCircle className="size-3.5" aria-hidden />
@@ -267,7 +270,12 @@ function PhoneChat() {
     <ul
       id="quick-phrases"
       aria-label="빠른 말"
-      className={cn('pointer-events-auto flex gap-1.5', single ? 'overflow-x-auto overscroll-contain [mask-image:linear-gradient(to_right,black_85%,transparent)] [scrollbar-width:none]' : 'flex-wrap')}
+      className={cn(
+        'pointer-events-auto flex gap-1.5',
+        single
+          ? 'overflow-x-auto overscroll-contain [mask-image:linear-gradient(to_right,black_85%,transparent)] pr-[15%] [scrollbar-width:none]'
+          : 'flex-wrap low:flex-nowrap low:overflow-x-auto low:overscroll-contain low:[scrollbar-width:none]',
+      )}
     >
       {QUICK_PHRASES.map((phrase) => (
         <li key={phrase} className="shrink-0">
@@ -276,7 +284,7 @@ function PhoneChat() {
             disabled={!online}
             {...(typing ? keepFocus : {})}
             onClick={() => say(phrase)}
-            className="rounded-full border bg-card/85 px-3 py-1.5 text-xs font-medium shadow backdrop-blur outline-none active:bg-primary active:text-primary-foreground disabled:opacity-50 focus-visible:ring-3 focus-visible:ring-ring/50"
+            className="rounded-full border bg-card/85 px-3 py-1.5 text-xs font-medium shadow backdrop-blur outline-none low:px-2 active:bg-primary active:text-primary-foreground disabled:opacity-50 focus-visible:ring-3 focus-visible:ring-ring/50"
           >
             {phrase}
           </button>
@@ -297,13 +305,15 @@ function PhoneChat() {
       >
         {/* With the keyboard up only a strip of the world is left, the character in its middle: the
             conversation goes to the top, under the HUD header (placed against the HUD layer, like
-            the welcome message), and the box stays at the bottom. */}
+            the welcome message), and the box stays at the bottom. With the phone held sideways there
+            is no room for it: a screen reader still reads it out, and the last lines are back as soon
+            as the keyboard goes. */}
         <div
           ref={log}
           role="log"
           aria-live="polite"
           aria-label="대화 내용"
-          className="absolute inset-x-4 top-[calc(max(1rem,env(safe-area-inset-top))+4rem)] mx-auto flex max-h-[3.6rem] max-w-sm flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-lg bg-card/70 px-2.5 py-1.5 text-xs shadow backdrop-blur-sm select-text"
+          className="absolute inset-x-4 top-[calc(max(1rem,env(safe-area-inset-top))+4rem)] mx-auto flex max-h-[3.6rem] max-w-sm flex-col gap-0.5 overflow-y-auto overscroll-contain rounded-lg bg-card/70 px-2.5 py-1.5 text-xs shadow backdrop-blur-sm select-text low:sr-only"
         >
           {entries.length === 0 ? (
             <p className="text-muted-foreground">아직 대화가 없어요. 먼저 인사해 보세요!</p>
@@ -324,7 +334,7 @@ function PhoneChat() {
   }
 
   return (
-    <div className="flex max-w-[min(20rem,calc(100vw-7.5rem))] flex-col items-start gap-2">
+    <div className={cn('flex max-w-[min(20rem,calc(100vw-7.5rem))] flex-col items-start gap-2', mode === 'phrases' && 'low:max-w-full')}>
       {mode === 'phrases' ? phrases(false) : <RecentLines entries={entries} mine={mine} />}
       <div className="flex gap-1.5">
         <ChatButton unread={unread} onClick={startTyping} />
