@@ -101,6 +101,11 @@ export function isTyping(target: EventTarget | null): boolean {
   return target.isContentEditable || target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT'
 }
 
+/** True while the key press is for an open dialog. */
+function inDialog(target: EventTarget | null): boolean {
+  return target instanceof Element && target.closest('[role=dialog]') !== null
+}
+
 const HANDLED = new Set([...FORWARD, ...BACK, ...LEFT, ...RIGHT, 'Space', 'ShiftLeft', 'ShiftRight'])
 
 /** Tracks which movement keys are held. The set is mutated in place and read every frame. */
@@ -112,9 +117,11 @@ export function useKeyboard(): RefObject<Set<string>> {
     const onKeyDown = (event: KeyboardEvent) => {
       // defaultPrevented: an open menu or dialog already used this key (arrow keys in a menu, say).
       if (!HANDLED.has(event.code) || event.defaultPrevented || isTyping(event.target)) return
+      keys.add(event.code)
+      // In a dialog the arrows scroll and space presses a button, unless space is still held down from jumping.
+      if (inDialog(event.target) && !(event.code === 'Space' && event.repeat)) return
       // Arrow keys and space would otherwise scroll the page or press the focused button.
       if (event.code.startsWith('Arrow') || event.code === 'Space') event.preventDefault()
-      keys.add(event.code)
       if (event.code === 'Space' && !event.repeat) jumpPress.at = performance.now()
     }
     const onKeyUp = (event: KeyboardEvent) => keys.delete(event.code)
