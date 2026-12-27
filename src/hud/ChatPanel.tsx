@@ -166,9 +166,13 @@ function DeskChat() {
 
   // While the log is on screen, the newest line stays in view and nothing counts as unread.
   useEffect(() => {
-    if (!open) return
-    log.current?.scrollTo({ top: log.current.scrollHeight })
+    const box = log.current
+    if (!open || !box) return
     markRead()
+    // Tells the size at once, then whenever a lower window leaves less of the log.
+    const observer = new ResizeObserver(() => box.scrollTo({ top: box.scrollHeight }))
+    observer.observe(box)
+    return () => observer.disconnect()
   }, [open, entries, markRead])
 
   useEffect(() => {

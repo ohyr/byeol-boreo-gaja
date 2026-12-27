@@ -45,7 +45,7 @@ export function Hud() {
       <div className={cn('hud-safe pointer-events-none absolute inset-0 z-10 flex flex-col justify-between', chatTyping && 'low:justify-end low:pb-0')}>
         <header className={cn('flex items-start justify-between gap-4', chatTyping && 'low:hidden')}>
           {/* With a phone held sideways this corner is needed for what people say, which stacks up from below. */}
-          <div className="min-w-0 low:invisible">
+          <div className="min-w-0 pointer-coarse:low:invisible">
             <p className="text-xl font-extrabold tracking-tight text-primary drop-shadow">별 보러 가자</p>
             <p className="text-xs text-foreground/70">느낌표가 떠 있는 주민에게 말을 걸어 보세요</p>
           </div>
