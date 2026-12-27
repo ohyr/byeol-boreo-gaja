@@ -98,7 +98,9 @@
 }
 
 .dark {
-    /* Night-sky palette: deep navy surfaces, star-yellow primary. The app is always dark. */
+    /* Night-sky palette: deep navy surfaces, star-yellow primary. The app is always dark. Browsers are told so too,
+       or scrollbars that take up width (Windows) would be white. */
+    color-scheme: dark;
     --background: oklch(0.17 0.04 265);
     --foreground: oklch(0.97 0.01 95);
     --card: oklch(0.22 0.045 265);

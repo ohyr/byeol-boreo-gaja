@@ -37,10 +37,11 @@ export default function StellariumPage() {
           </Button>
         </PlaceHeader>
       </div>
+      {/* Its page does not say that it is dark. Without scheme-light, browsers lay white under it until it has loaded. */}
       <iframe
         src={STELLARIUM_URL}
         title="Stellarium Web"
-        className="w-full flex-1 border-0 bg-black"
+        className="w-full flex-1 border-0 bg-black scheme-light"
         allow="geolocation; fullscreen"
         referrerPolicy="no-referrer"
       />
